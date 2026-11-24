@@ -2,10 +2,10 @@ from dataclasses import replace
 
 import numpy as np
 
-from app.biomechanics.filters import SmoothedPoint
-from app.exercises.base import RuleStatus
-from app.exercises.registry import EXERCISES, create_analyzer, describe_all, load_config
-from app.pose.fake_estimator import FakePoseEstimator
+from core.biomechanics.filters import SmoothedPoint
+from core.exercises.base import RuleStatus
+from core.exercises.registry import EXERCISES, create_analyzer, describe_all, load_config
+from core.pose.fake_estimator import FakePoseEstimator
 
 
 def test_all_configs_load_and_thresholds_pending():

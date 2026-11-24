@@ -1,7 +1,7 @@
 import math
 
-from app.biomechanics.filters import LandmarkSmoother, OneEuroFilter
-from app.biomechanics.phases import MotionDirection, Phase, RepetitionCounter
+from core.biomechanics.filters import LandmarkSmoother, OneEuroFilter
+from core.biomechanics.phases import MotionDirection, Phase, RepetitionCounter
 
 
 def test_one_euro_reduces_noise():

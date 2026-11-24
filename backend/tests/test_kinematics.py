@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from app.biomechanics.kinematics import (
+from core.biomechanics.kinematics import (
     Differentiator,
     best_side,
     inclination_from_vertical,
