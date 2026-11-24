@@ -1,30 +1,18 @@
-/// Pantalla principal: selección de ejercicio, control de la cámara y
-/// superposición del esqueleto detectado en tiempo real.
+/// Vista previa local: cámara y esqueleto detectado con Google ML Kit en el
+/// teléfono, sin servidor.
 ///
-/// Equivalente móvil de `interfaz/ventana_principal.py` en la versión de
-/// escritorio.
+/// Solo sirve para comprobar encuadre, iluminación y visibilidad del cuerpo
+/// antes de una sesión. NO es una evaluación técnica: no calcula variables ni
+/// aplica reglas. La evaluación oficial se hace únicamente en el backend.
 library;
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 
-import '../ejercicios/analizador_base.dart';
-import '../ejercicios/peso_muerto/analizador_peso_muerto.dart';
-import '../ejercicios/press_banca/analizador_press_banca.dart';
-import '../ejercicios/sentadilla/analizador_sentadilla.dart';
 import '../modelos/detector_pose.dart';
 import '../procesamiento/keypoints.dart';
 import '../tema/paleta.dart';
-import 'pantalla_resultados.dart';
-
-/// Ejercicios disponibles y su analizador correspondiente. Se construye una
-/// única vez; cada analizador es un objeto sencillo sin estado de cámara.
-final List<AnalizadorEjercicio> _analizadoresDisponibles = [
-  AnalizadorSentadilla(),
-  AnalizadorPressBanca(),
-  AnalizadorPesoMuerto(),
-];
 
 class PantallaModoLocal extends StatefulWidget {
   const PantallaModoLocal({super.key});
@@ -38,8 +26,6 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
   CameraController? _controladorCamara;
   DetectorPose? _detectorPose;
   List<CameraDescription> _camarasDisponibles = [];
-
-  AnalizadorEjercicio _analizadorSeleccionado = _analizadoresDisponibles.first;
 
   Map<PoseLandmarkType, PoseLandmark>? _ultimosKeypoints;
   Size _tamanioImagenAnalizada = Size.zero;
@@ -214,20 +200,6 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
     }
   }
 
-  void _verResultados() {
-    final keypoints = _ultimosKeypoints;
-    if (keypoints == null) return;
-    final resultado = _analizadorSeleccionado.analizar(keypoints);
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => PantallaResultados(
-          nombreEjercicio: _analizadorSeleccionado.nombre,
-          resultado: resultado,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -247,7 +219,7 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
             Icon(Icons.fitness_center, color: Colors.white),
             SizedBox(width: 10),
             Text(
-              'Modo local (ML Kit)',
+              'Vista previa local (ML Kit)',
               style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ],
@@ -264,7 +236,7 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
       ),
       body: Column(
         children: [
-          _construirSelectorEjercicio(),
+          _construirAvisoVistaPrevia(),
           if (_mensajeError != null) _construirBannerError(),
           Expanded(
             child: Container(
@@ -286,76 +258,42 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
           ),
         ],
       ),
-      floatingActionButton: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          if (_camaraActiva && _ultimosKeypoints != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
-              child: FloatingActionButton.extended(
-                heroTag: 'resultados',
-                onPressed: _verResultados,
-                backgroundColor: turquesa,
-                foregroundColor: Colors.black,
-                icon: const Icon(Icons.assessment),
-                label: const Text('Analizar'),
-              ),
-            ),
-          FloatingActionButton(
+      floatingActionButton: FloatingActionButton(
             heroTag: 'camara',
             onPressed: _alternarCamara,
             backgroundColor: _camaraActiva ? const Color(0xFFFF5252) : azulPrincipal,
             foregroundColor: Colors.white,
             child: Icon(_camaraActiva ? Icons.stop : Icons.videocam),
           ),
-        ],
-      ),
     );
   }
 
-  /// Fila horizontal de "chips" para elegir el ejercicio, con un ícono
-  /// distinto por ejercicio. Reemplaza el menú desplegable anterior por
-  /// algo más visual, sin cambiar la lógica de selección (sigue usando
-  /// `_analizadorSeleccionado` y la lista `_analizadoresDisponibles`).
-  Widget _construirSelectorEjercicio() {
+  /// Aviso permanente: esta pantalla no evalúa la técnica.
+  Widget _construirAvisoVistaPrevia() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-      child: SizedBox(
-        height: 42,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: _analizadoresDisponibles.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
-          itemBuilder: (context, indice) {
-            final analizador = _analizadoresDisponibles[indice];
-            final seleccionado = analizador == _analizadorSeleccionado;
-            return ChoiceChip(
-              avatar: Icon(
-                _iconoEjercicio(analizador.nombre),
-                size: 18,
-                color: seleccionado ? Colors.black : turquesa,
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.amber.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.info_outline, color: Colors.amber),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Vista previa de la detección de pose. No es una evaluación técnica: '
+                'para evaluar un ejercicio usa la sesión con el servidor.',
+                style: TextStyle(color: Colors.white, fontSize: 13),
               ),
-              label: Text(analizador.nombre),
-              selected: seleccionado,
-              onSelected: (_) => setState(() => _analizadorSeleccionado = analizador),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );
-  }
-
-  IconData _iconoEjercicio(String nombre) {
-    switch (nombre) {
-      case 'Sentadilla':
-        return Icons.accessibility_new;
-      case 'Press de banca':
-        return Icons.fitness_center;
-      case 'Peso muerto':
-        return Icons.sports_gymnastics;
-      default:
-        return Icons.fitness_center;
-    }
   }
 
   Widget _construirBannerError() {

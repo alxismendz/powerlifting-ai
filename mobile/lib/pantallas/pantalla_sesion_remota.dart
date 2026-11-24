@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import '../camara/conversor_jpeg.dart';
 import '../camara/rotacion.dart';
 import '../config/ajustes_conexion.dart';
-import '../ejercicios/analizador_base.dart';
+import '../modelos/resultado_analisis.dart';
 import '../procesamiento/esqueleto_remoto.dart';
 import '../red/cliente_stream.dart';
 import '../red/protocolo.dart';

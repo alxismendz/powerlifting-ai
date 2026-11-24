@@ -39,12 +39,13 @@ lib/
   camara/rotacion.dart            Rotación sensor/dispositivo (compartida)
   pantallas/pantalla_conexion.dart      Conexión y selección de ejercicio
   pantallas/pantalla_sesion_remota.dart Cámara + esqueleto + resultados
-  pantallas/pantalla_modo_local.dart    Modo ML Kit del v3 (sin servidor)
+  pantallas/pantalla_modo_local.dart    Vista previa ML Kit (sin servidor, sin evaluación)
   pantallas/pantalla_resultados.dart    Resumen (v3, reutilizada)
   procesamiento/esqueleto_remoto.dart   Dibujo del esqueleto del servidor
-  procesamiento/, ejercicios/, modelos/ Código del v3 para el modo local
+  procesamiento/, modelos/              Código del v3 para la vista previa local
 android/app/src/main/kotlin/.../MainActivity.kt  Canal nativo de conversión JPEG
 ```
 
-> Este código no pudo compilarse en el entorno donde se generó (sin SDK de
-> Flutter). Ejecute `flutter analyze` primero y reporte cualquier error.
+> Etapa 5: `flutter analyze` (0 errores, 0 advertencias) y `flutter test`
+> (2 de 2) pasan con Flutter 3.50.1 en Linux. Falta verificar la compilación
+> y la instalación en Windows y en el Redmi 13.

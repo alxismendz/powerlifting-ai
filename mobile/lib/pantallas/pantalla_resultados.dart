@@ -1,15 +1,10 @@
-/// Pantalla de resultados: muestra las variables cinemáticas calculadas,
-/// su evaluación técnica y los mensajes de retroalimentación producidos por
-/// el analizador del ejercicio seleccionado.
-///
-/// Equivalente móvil de `interfaz/resultados.py` en la versión de
-/// escritorio (allí, un panel embebido; aquí, una pantalla independiente,
-/// más apropiada para el tamaño de una pantalla de teléfono).
+/// Pantalla de resultados: muestra el resumen de la sesión calculado por el
+/// servidor (variables, estado de cada regla y mensajes).
 library;
 
 import 'package:flutter/material.dart';
 
-import '../ejercicios/analizador_base.dart';
+import '../modelos/resultado_analisis.dart';
 
 class PantallaResultados extends StatelessWidget {
   final String nombreEjercicio;

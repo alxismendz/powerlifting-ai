@@ -210,7 +210,7 @@ class _PantallaConexionState extends State<PantallaConexion> {
                   onPressed: () => Navigator.of(context)
                       .push(MaterialPageRoute(builder: (_) => const PantallaModoLocal())),
                   icon: const Icon(Icons.phone_android),
-                  label: const Text('Modo local sin servidor (ML Kit en el teléfono)'),
+                  label: const Text('Vista previa local de la pose (sin evaluación)'),
                 ),
               ],
             ),

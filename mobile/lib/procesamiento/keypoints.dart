@@ -1,12 +1,8 @@
 /// Extracción, normalización y dibujo de keypoints a partir del resultado
 /// de Google ML Kit Pose Detection.
 ///
-/// Este archivo es el equivalente móvil de `procesamiento/keypoints.py` en
-/// la versión de escritorio del proyecto: ambos definen el mismo
-/// subconjunto de puntos articulares relevantes para powerlifting y la
-/// misma lógica de extracción, para que los módulos de cada ejercicio
-/// (`ejercicios/`) puedan razonar sobre los mismos nombres sin importar la
-/// plataforma.
+/// Se usa solo en la vista previa local (`pantalla_modo_local.dart`) para
+/// dibujar el esqueleto. La evaluación técnica no se hace en el teléfono.
 library;
 
 import 'package:camera/camera.dart';
