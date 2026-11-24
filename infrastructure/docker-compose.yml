@@ -1,0 +1,32 @@
+# Uso local con Docker Desktop (opcional; en la laptop basta con scripts\run_backend.bat).
+#   docker compose -f infrastructure/docker-compose.yml up --build                 (SQLite)
+#   docker compose -f infrastructure/docker-compose.yml --profile postgres up --build
+# Nota: dentro de Docker el descubrimiento UDP no funciona; escriba la IP en la app.
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: infrastructure/docker/Dockerfile.backend
+    ports: ["8000:8000"]
+    env_file: [../.env]
+    environment:
+      DISCOVERY_ENABLED: "false"
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////srv/powerlifting_ai/data/powerlifting.db}
+    volumes:
+      - ../data:/srv/powerlifting_ai/data
+      - ../datasets:/srv/powerlifting_ai/datasets
+      - ../logs:/srv/powerlifting_ai/logs
+    restart: unless-stopped
+
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:16
+    environment:
+      POSTGRES_USER: powerlifting
+      POSTGRES_PASSWORD: cambie_esta_clave
+      POSTGRES_DB: powerlifting
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+
+volumes:
+  pgdata:

@@ -1,0 +1,66 @@
+# Configuración del módulo de sentadilla.
+#
+# IMPORTANTE: los valores "null" son deliberados. Los umbrales técnicos y de
+# conteo deben definirse a partir del Reglamento Técnico IPF y de la
+# calibración experimental frente al criterio de referencia (Capítulos III y IV).
+# Mientras sean null, el sistema informa "no_configurado" en lugar de inventar
+# un criterio.
+
+id: squat
+name: Sentadilla
+recommended_view: lateral
+
+# Señal usada para segmentar repeticiones (ángulo de rodilla, en grados).
+counter:
+  signal: knee_angle
+  high: null          # umbral alto (posición de bloqueo) – calibrar
+  low: null           # umbral bajo (punto crítico) – calibrar
+  rest_high: true     # en reposo la rodilla está extendida (señal alta)
+  min_duration_s: 0.5 # descarta oscilaciones breves (parámetro de señal)
+
+# Fase excéntrica/concéntrica a partir de la velocidad de la señal.
+direction:
+  deadband_per_s: 15.0          # °/s; por debajo se considera "estable" (ruido)
+  descending_is_eccentric: true
+
+rules:
+  - id: squat_depth
+    description: Pliegue de la cadera por debajo del borde superior de la rodilla
+    feature: max_depth_offset
+    comparator: ">"
+    threshold: null   # p. ej. 0 + margen de tolerancia calibrado (centro articular ≠ pliegue)
+    source: "IPF Reglamento Técnico 2026, sec. 4.1, punto 3"
+    feedback_fail: "Falta profundidad: la cadera no bajó del nivel de la rodilla"
+    feedback_pass: "Profundidad adecuada"
+
+  - id: squat_lockout_start
+    description: Rodillas bloqueadas al inicio
+    feature: knee_angle_start
+    comparator: ">="
+    threshold: null
+    source: "IPF Reglamento Técnico 2026, sec. 4.1.1, punto 3"
+    feedback_fail: "Inicia con las rodillas completamente extendidas"
+
+  - id: squat_lockout_end
+    description: Rodillas bloqueadas al final
+    feature: knee_angle_end
+    comparator: ">="
+    threshold: null
+    source: "IPF Reglamento Técnico 2026, sec. 4.1.1, punto 3"
+    feedback_fail: "Termina con las rodillas completamente extendidas"
+
+  - id: squat_no_downward_movement
+    description: Sin movimiento descendente durante la subida
+    feature: ascent_reversal
+    comparator: "<="
+    threshold: null
+    source: "IPF Reglamento Técnico 2026, sec. 4.1.1"
+    feedback_fail: "Se detectó un descenso durante la subida (doble rebote)"
+
+  - id: squat_trunk_inclination
+    description: Inclinación máxima del tronco (criterio biomecánico, no reglamentario)
+    feature: max_trunk_inclination
+    comparator: "<="
+    threshold: null
+    source: "Literatura biomecánica (Cap. II, 2.1.3)"
+    feedback_fail: "Inclinación del tronco elevada"

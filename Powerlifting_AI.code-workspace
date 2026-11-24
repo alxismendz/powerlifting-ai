@@ -1,0 +1,13 @@
+{
+  "folders": [
+    { "name": "Powerlifting_AI (raíz)", "path": "." },
+    { "name": "backend (Python)", "path": "backend" },
+    { "name": "mobile (Flutter)", "path": "mobile" }
+  ],
+  "settings": {
+    "files.exclude": { "**/__pycache__": true, "**/.pytest_cache": true, "**/.ruff_cache": true },
+    "python.defaultInterpreterPath": "${workspaceFolder:backend (Python)}/.venv/Scripts/python.exe",
+    "python.testing.pytestEnabled": true,
+    "python.testing.cwd": "${workspaceFolder:backend (Python)}"
+  }
+}

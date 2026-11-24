@@ -1,0 +1,37 @@
+name: powerlifting_ai_movil
+description: >
+  Powerlifting AI (móvil) — cliente Android: captura la cámara, envía los
+  fotogramas al servidor local (laptop) por Wi-Fi y muestra el esqueleto,
+  las variables y la retroalimentación técnica. Conserva un modo local con
+  Google ML Kit que funciona sin servidor.
+publish_to: 'none'
+version: 0.2.0+2
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Acceso a la cámara del teléfono y a su flujo de frames en vivo.
+  camera: ^0.12.1
+
+  # Estimación de pose humana en el dispositivo (Google ML Kit, gratuito,
+  # sin conexión a internet en tiempo de ejecución). Usa la misma topología
+  # de 33 puntos articulares (BlazePose) que MediaPipe Pose, empleado en la
+  # versión de escritorio del proyecto.
+  google_mlkit_pose_detection: ^0.16.1
+  google_mlkit_commons: ^0.13.0
+
+  # Guarda la IP del servidor y los ajustes de captura en el teléfono.
+  shared_preferences: ^2.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

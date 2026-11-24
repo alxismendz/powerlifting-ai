@@ -1,0 +1,23 @@
+# Entorno y secretos
+.env
+backend/.venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Datos generados localmente
+data/
+logs/
+datasets/raw/
+datasets/processed/
+
+# Modelos (se descargan con scripts/download_models.py)
+models/pose/*.task
+models/pose/*.pt
+models/custom/
+
+# Editores / SO
+.DS_Store
+Thumbs.db

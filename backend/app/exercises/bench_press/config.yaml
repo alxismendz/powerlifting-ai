@@ -1,0 +1,55 @@
+# Configuración del módulo de press de banca. Ver nota en squat/config.yaml:
+# los "null" son umbrales pendientes de definir y validar.
+
+id: bench_press
+name: Press de banca
+recommended_view: por definir (lateral o frontal superior)
+
+counter:
+  signal: elbow_angle
+  high: null          # bloqueo de codos – calibrar
+  low: null           # barra en el pecho – calibrar
+  rest_high: true
+  min_duration_s: 0.5
+
+direction:
+  deadband_per_s: 15.0
+  descending_is_eccentric: true
+
+params:
+  # Velocidad vertical máxima de la muñeca (antebrazos/s) para considerar la
+  # barra "inmóvil" durante la pausa. null = no se calcula la pausa.
+  pause_max_wrist_speed: null
+
+rules:
+  - id: bench_lockout
+    description: Codos bloqueados al final
+    feature: elbow_angle_end
+    comparator: ">="
+    threshold: null
+    source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
+    feedback_fail: "Extiende completamente los codos al final"
+
+  - id: bench_elbow_depth
+    description: Codos al nivel del hombro o por debajo en el punto crítico
+    feature: max_elbow_below_shoulder
+    comparator: ">="
+    threshold: null
+    source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
+    feedback_fail: "Baja más: los codos no llegaron al nivel de los hombros"
+
+  - id: bench_pause
+    description: Pausa inmóvil de la barra en el pecho
+    feature: pause_duration_s
+    comparator: ">="
+    threshold: null
+    source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
+    feedback_fail: "Mantén la barra inmóvil en el pecho antes de empujar"
+
+  - id: bench_symmetry
+    description: Simetría entre ambos brazos (criterio biomecánico)
+    feature: max_symmetry_index
+    comparator: "<="
+    threshold: null
+    source: "Literatura biomecánica (Cap. II, 2.3.2)"
+    feedback_fail: "Empuje asimétrico entre los brazos"

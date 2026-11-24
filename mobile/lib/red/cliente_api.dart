@@ -1,0 +1,68 @@
+/// Consultas HTTP simples al servidor (estado y descubrimiento en la red).
+library;
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+const int puertoDescubrimiento = 37020;
+const String mensajeDescubrimiento = 'POWERLIFTING_AI_DISCOVER';
+
+class ServidorEncontrado {
+  final String host;
+  final int puerto;
+  final String nombre;
+  const ServidorEncontrado(this.host, this.puerto, this.nombre);
+}
+
+/// GET /api/v1/health. Lanza una excepción si el servidor no responde.
+Future<Map<String, dynamic>> consultarEstado(Uri urlBase, {String token = ''}) async {
+  final cliente = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+  try {
+    final peticion = await cliente.getUrl(urlBase.replace(path: '/api/v1/health'));
+    if (token.isNotEmpty) peticion.headers.set('X-API-Key', token);
+    final respuesta = await peticion.close().timeout(const Duration(seconds: 4));
+    final cuerpo = await respuesta.transform(utf8.decoder).join();
+    if (respuesta.statusCode != 200) {
+      throw HttpException('El servidor respondió ${respuesta.statusCode}');
+    }
+    return jsonDecode(cuerpo) as Map<String, dynamic>;
+  } finally {
+    cliente.close(force: true);
+  }
+}
+
+/// Busca el servidor en la red Wi-Fi mediante un mensaje UDP de difusión.
+/// Devuelve `null` si nadie responde (p. ej., si el router bloquea el
+/// broadcast); en ese caso el usuario escribe la IP manualmente.
+Future<ServidorEncontrado?> buscarServidor({Duration espera = const Duration(seconds: 3)}) async {
+  final socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
+  socket.broadcastEnabled = true;
+  final completer = Completer<ServidorEncontrado?>();
+  final suscripcion = socket.listen((evento) {
+    if (evento != RawSocketEvent.read) return;
+    final datagrama = socket.receive();
+    if (datagrama == null || completer.isCompleted) return;
+    try {
+      final datos = jsonDecode(utf8.decode(datagrama.data)) as Map<String, dynamic>;
+      if (datos['service'] == 'powerlifting_ai') {
+        completer.complete(ServidorEncontrado(
+          datagrama.address.address,
+          datos['port'] as int? ?? 8000,
+          datos['name'] as String? ?? 'servidor',
+        ));
+      }
+    } catch (_) {
+      // Respuesta ajena al sistema: se ignora.
+    }
+  });
+  socket.send(utf8.encode(mensajeDescubrimiento), InternetAddress('255.255.255.255'), puertoDescubrimiento);
+  final temporizador = Timer(espera, () {
+    if (!completer.isCompleted) completer.complete(null);
+  });
+  final resultado = await completer.future;
+  temporizador.cancel();
+  await suscripcion.cancel();
+  socket.close();
+  return resultado;
+}

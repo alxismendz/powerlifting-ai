@@ -1,0 +1,32 @@
+# Registro de modelos: qué modelo, de dónde viene, qué versión y con qué licencia.
+# Al entrenar un modelo propio, añádalo aquí con su versión y el dataset usado.
+pose:
+  - id: mediapipe-pose-full
+    backend: mediapipe
+    file: pose/pose_landmarker_full.task
+    source: https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task
+    keypoints: 33
+    license: Apache-2.0
+    default: true
+  - id: mediapipe-pose-lite
+    backend: mediapipe
+    file: pose/pose_landmarker_lite.task
+    source: https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task
+    keypoints: 33
+    license: Apache-2.0
+  - id: mediapipe-pose-heavy
+    backend: mediapipe
+    file: pose/pose_landmarker_heavy.task
+    source: https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task
+    keypoints: 33
+    license: Apache-2.0
+  - id: yolo11n-pose
+    backend: yolo
+    file: pose/yolo11n-pose.pt
+    source: https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n-pose.pt
+    sha256: 869e83fcdffdc7371fa4e34cd8e51c838cc729571d1635e5141e3075e9319dc0
+    keypoints: 17
+    license: AGPL-3.0   # requiere licencia comercial de Ultralytics para producto cerrado
+
+# Modelos propios (técnica) — se agregarán tras recolectar datos etiquetados:
+technique: []

@@ -1,0 +1,54 @@
+from dataclasses import replace
+
+import numpy as np
+
+from app.biomechanics.filters import SmoothedPoint
+from app.exercises.base import RuleStatus
+from app.exercises.registry import EXERCISES, create_analyzer, describe_all, load_config
+from app.pose.fake_estimator import FakePoseEstimator
+
+
+def test_all_configs_load_and_thresholds_pending():
+    for ex in EXERCISES:
+        cfg = load_config(ex)
+        assert cfg.rules, ex
+        # Ningún umbral técnico viene "inventado" de fábrica.
+        assert all(r.threshold is None for r in cfg.rules)
+    assert {d["id"] for d in describe_all()} == set(EXERCISES)
+
+
+def _run_fake_squat(cfg, seconds=10.0, fs=30):
+    est = FakePoseEstimator(period_s=2.5)
+    an = create_analyzer("squat", cfg)
+    img = np.zeros((720, 480, 3), np.uint8)
+    for i in range(int(seconds * fs)):
+        ts = int(i * 1000 / fs)
+        pose = est.estimate(img, ts)
+        pts = {n: SmoothedPoint(x, y, c) for n, (x, y, c) in pose.to_pixels().items()}
+        an.process(pts, ts / 1000)
+    return an
+
+
+def test_squat_metrics_and_not_configured_rules():
+    cfg = load_config("squat")
+    cfg = replace(cfg, high=150.0, low=110.0)  # umbrales de conteo solo para la prueba
+    an = _run_fake_squat(cfg)
+    assert an.counter.count >= 3
+    rep = an.rep_results[0]
+    assert rep["features"]["max_depth_offset"] > 0  # el simulador baja la cadera bajo la rodilla
+    assert all(r["status"] == RuleStatus.NOT_CONFIGURED.value for r in rep["rules"])
+
+
+def test_squat_rule_evaluates_when_configured():
+    cfg = load_config("squat")
+    rules = [replace(r, threshold=0.0) if r.id == "squat_depth" else r for r in cfg.rules]
+    cfg = replace(cfg, high=150.0, low=110.0, rules=rules)
+    an = _run_fake_squat(cfg)
+    depth = [r for r in an.rep_results[0]["rules"] if r["rule_id"] == "squat_depth"][0]
+    assert depth["status"] == RuleStatus.PASS.value
+
+
+def test_empty_frame_is_safe():
+    for ex in EXERCISES:
+        res = create_analyzer(ex).process({}, 0.0)
+        assert res.reps == 0 and res.metrics == {}

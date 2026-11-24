@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Backend: instalar (setup)", "type": "shell", "command": "scripts\\setup_backend.bat", "problemMatcher": [] },
+    { "label": "Backend: ejecutar", "type": "shell", "command": "scripts\\run_backend.bat", "problemMatcher": [] },
+    { "label": "Backend: pruebas", "type": "shell", "command": ".venv\\Scripts\\python -m pytest", "options": { "cwd": "${workspaceFolder}/backend" }, "group": "test", "problemMatcher": [] },
+    { "label": "Mostrar IP de la laptop", "type": "shell", "command": "backend\\.venv\\Scripts\\python scripts\\show_ip.py", "problemMatcher": [] },
+    { "label": "Móvil: analizar código", "type": "shell", "command": "flutter analyze", "options": { "cwd": "${workspaceFolder}/mobile" }, "problemMatcher": [] },
+    { "label": "Móvil: pruebas", "type": "shell", "command": "flutter test", "options": { "cwd": "${workspaceFolder}/mobile" }, "group": "test", "problemMatcher": [] }
+  ]
+}

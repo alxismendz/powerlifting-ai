@@ -1,0 +1,50 @@
+# Configuración del módulo de peso muerto. Ver nota en squat/config.yaml:
+# los "null" son umbrales pendientes de definir y validar.
+
+id: deadlift
+name: Peso muerto
+recommended_view: lateral
+
+counter:
+  signal: hip_angle
+  high: null          # posición de bloqueo – calibrar
+  low: null           # posición inicial con la barra en el suelo – calibrar
+  rest_high: false    # el levantamiento empieza abajo (cadera flexionada)
+  min_duration_s: 0.5
+
+direction:
+  deadband_per_s: 15.0
+  descending_is_eccentric: true  # al bajar el ángulo de cadera, se desciende la barra
+
+rules:
+  - id: deadlift_knee_lockout
+    description: Rodillas bloqueadas en la posición final
+    feature: knee_angle_at_lockout
+    comparator: ">="
+    threshold: null
+    source: "IPF Reglamento Técnico 2026, sec. 4.3, punto 2"
+    feedback_fail: "Bloquea las rodillas al final"
+
+  - id: deadlift_hip_lockout
+    description: Posición erguida (cadera extendida) en la posición final
+    feature: hip_angle_at_lockout
+    comparator: ">="
+    threshold: null
+    source: "IPF Reglamento Técnico 2026, sec. 4.3.1, punto 2"
+    feedback_fail: "Termina erguido, con la cadera completamente extendida"
+
+  - id: deadlift_shoulders_back
+    description: Hombros hacia atrás (deltoides detrás de la proyección de la barra)
+    feature: shoulder_ahead_at_lockout
+    comparator: "<="
+    threshold: null
+    source: "IPF Reglamento Técnico 2026, sec. 4.3, punto 2"
+    feedback_fail: "Lleva los hombros hacia atrás en el bloqueo"
+
+  - id: deadlift_no_downward_movement
+    description: Sin movimiento descendente de la barra antes de la posición final
+    feature: ascent_reversal
+    comparator: "<="
+    threshold: null
+    source: "IPF Reglamento Técnico 2026, sec. 4.3.1, punto 1"
+    feedback_fail: "La barra descendió durante la subida"

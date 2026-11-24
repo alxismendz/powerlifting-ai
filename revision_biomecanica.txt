@@ -1,0 +1,381 @@
+﻿===== KINEMATICS =====
+"""Variables cinemÃ¡ticas 2D (plano de la imagen, eje y hacia abajo).
+
+Las ecuaciones corresponden al CapÃ­tulo II, apartado 2.3.1 de la tesis
+(Ã¡ngulo articular con atan2, inclinaciÃ³n del tronco, profundidad
+normalizada, Ã­ndice de simetrÃ­a y velocidad por diferencias).
+Todas las funciones devuelven ``None`` si falta algÃºn punto: el sistema
+prefiere declarar "no evaluable" antes que calcular con datos incompletos.
+"""
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping
+from typing import Protocol
+
+
+class PointLike(Protocol):
+    x: float
+    y: float
+    confidence: float
+
+
+Points = Mapping[str, PointLike]
+
+
+def joint_angle(points: Points, a: str, b: str, c: str) -> float | None:
+    """Ãngulo en el vÃ©rtice ``b`` entre los segmentos b->a y b->c (0-180Â°)."""
+    if a not in points or b not in points or c not in points:
+        return None
+    pa, pb, pc = points[a], points[b], points[c]
+    ax, ay = pa.x - pb.x, pa.y - pb.y
+    cx, cy = pc.x - pb.x, pc.y - pb.y
+    if (ax == 0 and ay == 0) or (cx == 0 and cy == 0):
+        return None
+    cross = abs(ax * cy - ay * cx)
+    dot = ax * cx + ay * cy
+    return math.degrees(math.atan2(cross, dot))
+
+
+def inclination_from_vertical(points: Points, lower: str, upper: str) -> float | None:
+    """InclinaciÃ³n del segmento lower->upper respecto a la vertical (0Â° = vertical).
+
+    VÃ¡lido solo si la cÃ¡mara estÃ¡ nivelada.
+    """
+    if lower not in points or upper not in points:
+        return None
+    dx = points[upper].x - points[lower].x
+    dy = points[upper].y - points[lower].y
+    if dx == 0 and dy == 0:
+        return None
+    return math.degrees(math.atan2(abs(dx), -dy))
+
+
+def segment_length(points: Points, a: str, b: str) -> float | None:
+    if a not in points or b not in points:
+        return None
+    return math.hypot(points[a].x - points[b].x, points[a].y - points[b].y)
+
+
+def normalized_vertical_offset(points: Points, a: str, b: str, ref_a: str, ref_b: str) -> float | None:
+    """(y_a - y_b) / longitud(ref_a, ref_b). Positivo = ``a`` estÃ¡ mÃ¡s abajo que ``b``.
+
+    Ejemplo: profundidad de sentadilla = offset(cadera, rodilla) normalizado
+    por la longitud del muslo.
+    """
+    if a not in points or b not in points:
+        return None
+    length = segment_length(points, ref_a, ref_b)
+    if not length:
+        return None
+    return (points[a].y - points[b].y) / length
+
+
+def normalized_horizontal_offset(points: Points, a: str, b: str, ref_a: str, ref_b: str) -> float | None:
+    """(x_a - x_b) / longitud de referencia. El signo depende del lado de la vista."""
+    if a not in points or b not in points:
+        return None
+    length = segment_length(points, ref_a, ref_b)
+    if not length:
+        return None
+    return (points[a].x - points[b].x) / length
+
+
+def symmetry_index(left: float | None, right: float | None) -> float | None:
+    """Ãndice de simetrÃ­a en % (0 = simÃ©trico)."""
+    if left is None or right is None:
+        return None
+    mean = (left + right) / 2
+    if mean == 0:
+        return None
+    return abs(left - right) / mean * 100.0
+
+
+def best_side(points: Points, joints: tuple[str, ...]) -> str | None:
+    """Lado ("left"/"right") con mayor confianza media en los ``joints`` dados.
+
+    En vista lateral, la extremidad lejana estÃ¡ ocluida por el propio cuerpo.
+    """
+    scores: dict[str, float] = {}
+    for side in ("left", "right"):
+        vals = [points[f"{side}_{j}"].confidence for j in joints if f"{side}_{j}" in points]
+        if len(vals) == len(joints):
+            scores[side] = sum(vals) / len(vals)
+    if not scores:
+        return None
+    return max(scores, key=scores.get)  # type: ignore[arg-type]
+
+
+class Differentiator:
+    """Derivada temporal por diferencias hacia atrÃ¡s sobre una seÃ±al ya filtrada."""
+
+    def __init__(self) -> None:
+        self._prev: tuple[float, float] | None = None
+
+    def reset(self) -> None:
+        self._prev = None
+
+    def __call__(self, value: float | None, t: float) -> float | None:
+        if value is None:
+            self._prev = None
+            return None
+        prev = self._prev
+        self._prev = (value, t)
+        if prev is None or t <= prev[1]:
+            return None
+        return (value - prev[0]) / (t - prev[1])
+===== PHASES =====
+"""DetecciÃ³n de fases del movimiento y conteo de repeticiones.
+
+* ``MotionDirection``: clasifica cada instante como excÃ©ntrico, concÃ©ntrico o
+  estable segÃºn el signo de la velocidad de la seÃ±al (con una banda muerta
+  para no reaccionar al ruido).
+* ``RepetitionCounter``: mÃ¡quina de estados con histÃ©resis (dos umbrales).
+
+Los umbrales NO estÃ¡n fijados en el cÃ³digo: se leen de la configuraciÃ³n de
+cada ejercicio (``exercises/*/config.yaml``). Mientras sean ``null`` el conteo
+queda desactivado; deben calibrarse experimentalmente (CapÃ­tulo III).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from enum import Enum
+
+
+class Phase(str, Enum):
+    UNKNOWN = "desconocida"
+    STABLE = "estable"
+    ECCENTRIC = "excentrica"
+    CONCENTRIC = "concentrica"
+
+
+class MotionDirection:
+    """``descending_is_eccentric``: True si al bajar la seÃ±al el mÃºsculo trabaja
+    en excÃ©ntrico (p. ej., Ã¡ngulo de rodilla en sentadilla)."""
+
+    def __init__(self, deadband_per_s: float, descending_is_eccentric: bool = True) -> None:
+        self.deadband = deadband_per_s
+        self.descending_is_eccentric = descending_is_eccentric
+
+    def classify(self, velocity: float | None) -> Phase:
+        if velocity is None:
+            return Phase.UNKNOWN
+        if abs(velocity) <= self.deadband:
+            return Phase.STABLE
+        descending = velocity < 0
+        if descending == self.descending_is_eccentric:
+            return Phase.ECCENTRIC
+        return Phase.CONCENTRIC
+
+
+@dataclass
+class Repetition:
+    index: int
+    start_t: float
+    turn_t: float
+    end_t: float
+    extreme_value: float
+    samples: list[dict] = field(default_factory=list)
+
+    @property
+    def duration_s(self) -> float:
+        return self.end_t - self.start_t
+
+
+class RepetitionCounter:
+    """Cuenta repeticiones sobre una seÃ±al escalar con histÃ©resis.
+
+    ``rest_high=True`` (sentadilla, press): en reposo la seÃ±al es alta; una
+    repeticiÃ³n = bajar de ``high`` -> cruzar ``low`` -> volver sobre ``high``.
+    ``rest_high=False`` (peso muerto desde el suelo): en reposo la seÃ±al es
+    baja; una repeticiÃ³n = superar ``low`` -> alcanzar ``high`` (bloqueo) ->
+    volver por debajo de ``low``.
+    """
+
+    def __init__(
+        self,
+        high: float | None,
+        low: float | None,
+        rest_high: bool = True,
+        min_duration_s: float = 0.0,
+    ) -> None:
+        self.high = high
+        self.low = low
+        self.rest_high = rest_high
+        self.min_duration_s = min_duration_s
+        self.count = 0
+        self.reps: list[Repetition] = []
+        self._state = "rest"
+        self._start_t = 0.0
+        self._turn_t = 0.0
+        self._extreme = 0.0
+        self._samples: list[dict] = []
+
+    @property
+    def enabled(self) -> bool:
+        return self.high is not None and self.low is not None and self.high > self.low
+
+    @property
+    def state(self) -> str:
+        return self._state
+
+    def _away(self, v: float) -> bool:  # saliÃ³ de la zona de reposo
+        return v < self.high if self.rest_high else v > self.low  # type: ignore[operator]
+
+    def _deep(self, v: float) -> bool:  # alcanzÃ³ la zona de inversiÃ³n
+        return v <= self.low if self.rest_high else v >= self.high  # type: ignore[operator]
+
+    def _back(self, v: float) -> bool:  # volviÃ³ a la zona de reposo
+        return v >= self.high if self.rest_high else v <= self.low  # type: ignore[operator]
+
+    def _more_extreme(self, v: float) -> bool:
+        return v < self._extreme if self.rest_high else v > self._extreme
+
+    def update(self, value: float | None, t: float, sample: dict | None = None) -> Repetition | None:
+        """Procesa una muestra; devuelve la repeticiÃ³n si acaba de completarse."""
+        if not self.enabled or value is None:
+            return None
+        if self._state == "rest":
+            if self._away(value):
+                self._state, self._start_t, self._extreme = "moving", t, value
+                self._samples = []
+        if self._state in ("moving", "turned"):
+            if sample is not None:
+                self._samples.append(sample)
+            if self._more_extreme(value):
+                self._extreme, self._turn_t = value, t
+            if self._state == "moving" and self._deep(value):
+                self._state = "turned"
+            elif self._state == "moving" and self._back(value):
+                self._state = "rest"  # movimiento parcial: no cuenta
+            elif self._state == "turned" and self._back(value):
+                self._state = "rest"
+                if t - self._start_t >= self.min_duration_s:
+                    self.count += 1
+                    rep = Repetition(
+                        self.count, self._start_t, self._turn_t, t, self._extreme, self._samples
+                    )
+                    self.reps.append(rep)
+                    return rep
+        return None
+===== SQUAT ANALYZER =====
+"""MÃ³dulo 1: sentadilla (vista lateral recomendada)."""
+from __future__ import annotations
+
+from app.biomechanics.kinematics import (
+    best_side,
+    inclination_from_vertical,
+    joint_angle,
+    normalized_vertical_offset,
+    segment_length,
+)
+from app.biomechanics.phases import Repetition
+from app.exercises.base import ExerciseAnalyzer
+
+
+class SquatAnalyzer(ExerciseAnalyzer):
+    required_joints = ("shoulder", "hip", "knee", "ankle")
+
+    def compute_metrics(self, points: dict, t: float) -> dict[str, float | None]:
+        side = best_side(points, self.required_joints)
+        if side is None:
+            return {}
+        s, h, k, a = (f"{side}_{j}" for j in self.required_joints)
+        thigh = segment_length(points, h, k)
+        return {
+            "knee_angle": joint_angle(points, h, k, a),
+            "hip_angle": joint_angle(points, s, h, k),
+            "trunk_inclination": inclination_from_vertical(points, h, s),
+            # > 0: la cadera estÃ¡ por debajo de la rodilla (criterio IPF de profundidad).
+            "depth_offset": normalized_vertical_offset(points, h, k, h, k),
+            # Altura del hombro (aprox. barra) normalizada por el muslo, y hacia abajo.
+            "shoulder_y_norm": (points[s].y / thigh) if thigh else None,
+        }
+
+    def rep_features(self, rep: Repetition) -> dict[str, float | None]:
+        first, last = rep.samples[0] if rep.samples else {}, rep.samples[-1] if rep.samples else {}
+        # Mayor retroceso hacia abajo del hombro durante el ascenso (doble rebote).
+        ascent = [s for s in rep.samples if s["t"] >= rep.turn_t and s.get("shoulder_y_norm") is not None]
+        reversal = None
+        if len(ascent) >= 2:
+            best = ascent[0]["shoulder_y_norm"]  # y decrece al subir
+            reversal = 0.0
+            for s in ascent[1:]:
+                y = s["shoulder_y_norm"]
+                reversal = max(reversal, y - best)
+                best = min(best, y)
+        return {
+            "min_knee_angle": self.extreme(rep, "knee_angle", min),
+            "max_depth_offset": self.extreme(rep, "depth_offset", max),
+            "max_trunk_inclination": self.extreme(rep, "trunk_inclination", max),
+            "knee_angle_start": first.get("knee_angle"),
+            "knee_angle_end": last.get("knee_angle"),
+            "ascent_reversal": reversal,
+        }
+===== SQUAT CONFIG =====
+# ConfiguraciÃ³n del mÃ³dulo de sentadilla.
+#
+# IMPORTANTE: los valores "null" son deliberados. Los umbrales tÃ©cnicos y de
+# conteo deben definirse a partir del Reglamento TÃ©cnico IPF y de la
+# calibraciÃ³n experimental frente al criterio de referencia (CapÃ­tulos III y IV).
+# Mientras sean null, el sistema informa "no_configurado" en lugar de inventar
+# un criterio.
+
+id: squat
+name: Sentadilla
+recommended_view: lateral
+
+# SeÃ±al usada para segmentar repeticiones (Ã¡ngulo de rodilla, en grados).
+counter:
+  signal: knee_angle
+  high: null          # umbral alto (posiciÃ³n de bloqueo) â€“ calibrar
+  low: null           # umbral bajo (punto crÃ­tico) â€“ calibrar
+  rest_high: true     # en reposo la rodilla estÃ¡ extendida (seÃ±al alta)
+  min_duration_s: 0.5 # descarta oscilaciones breves (parÃ¡metro de seÃ±al)
+
+# Fase excÃ©ntrica/concÃ©ntrica a partir de la velocidad de la seÃ±al.
+direction:
+  deadband_per_s: 15.0          # Â°/s; por debajo se considera "estable" (ruido)
+  descending_is_eccentric: true
+
+rules:
+  - id: squat_depth
+    description: Pliegue de la cadera por debajo del borde superior de la rodilla
+    feature: max_depth_offset
+    comparator: ">"
+    threshold: null   # p. ej. 0 + margen de tolerancia calibrado (centro articular â‰  pliegue)
+    source: "IPF Reglamento TÃ©cnico 2026, sec. 4.1, punto 3"
+    feedback_fail: "Falta profundidad: la cadera no bajÃ³ del nivel de la rodilla"
+    feedback_pass: "Profundidad adecuada"
+
+  - id: squat_lockout_start
+    description: Rodillas bloqueadas al inicio
+    feature: knee_angle_start
+    comparator: ">="
+    threshold: null
+    source: "IPF Reglamento TÃ©cnico 2026, sec. 4.1.1, punto 3"
+    feedback_fail: "Inicia con las rodillas completamente extendidas"
+
+  - id: squat_lockout_end
+    description: Rodillas bloqueadas al final
+    feature: knee_angle_end
+    comparator: ">="
+    threshold: null
+    source: "IPF Reglamento TÃ©cnico 2026, sec. 4.1.1, punto 3"
+    feedback_fail: "Termina con las rodillas completamente extendidas"
+
+  - id: squat_no_downward_movement
+    description: Sin movimiento descendente durante la subida
+    feature: ascent_reversal
+    comparator: "<="
+    threshold: null
+    source: "IPF Reglamento TÃ©cnico 2026, sec. 4.1.1"
+    feedback_fail: "Se detectÃ³ un descenso durante la subida (doble rebote)"
+
+  - id: squat_trunk_inclination
+    description: InclinaciÃ³n mÃ¡xima del tronco (criterio biomecÃ¡nico, no reglamentario)
+    feature: max_trunk_inclination
+    comparator: "<="
+    threshold: null
+    source: "Literatura biomecÃ¡nica (Cap. II, 2.1.3)"
+    feedback_fail: "InclinaciÃ³n del tronco elevada"

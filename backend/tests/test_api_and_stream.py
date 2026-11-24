@@ -1,0 +1,56 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api.protocol import ProtocolError, pack_frame, unpack_frame
+from app.main import app
+
+
+@pytest.fixture(scope="module")
+def client():
+    with TestClient(app) as c:
+        yield c
+
+
+def test_protocol_roundtrip(jpeg_bytes):
+    data = pack_frame({"seq": 3, "ts": 1000, "rotation": 90}, jpeg_bytes)
+    h, j = unpack_frame(data)
+    assert h.seq == 3 and h.rotation == 90 and j == jpeg_bytes
+    with pytest.raises(ProtocolError):
+        unpack_frame(b"\x00\x00\x00\x05abc")
+
+
+def test_health_and_info(client):
+    r = client.get("/api/v1/health").json()
+    assert r["status"] == "ok" and r["pose_backend"] == "fake" and r["model"]["ready"]
+    assert client.get("/api/v1/info").json()["ws_path"] == "/ws/v1/stream"
+    assert len(client.get("/api/v1/exercises").json()) == 3
+
+
+def test_stream_end_to_end(client, jpeg_bytes):
+    with client.websocket_connect("/ws/v1/stream") as ws:
+        ws.send_json({"type": "start", "exercise": "squat", "client": {"device_id": "test-phone"}})
+        ready = ws.receive_json()
+        assert ready["type"] == "ready" and "right_knee" in ready["skeleton"]
+        for i in range(5):
+            ws.send_bytes(pack_frame({"seq": i, "ts": i * 33, "rotation": 90}, jpeg_bytes))
+            msg = ws.receive_json()
+            assert msg["type"] == "pose" and msg["seq"] == i and msg["detected"]
+            # imagen 640x480 girada 90° -> 480x640
+            assert msg["image"] == {"w": 480, "h": 640}
+            assert "knee_angle" in msg["metrics"]
+        ws.send_bytes(b"basura")
+        assert ws.receive_json()["code"] == "bad_frame"
+        ws.send_json({"type": "ping", "ts": 1})
+        assert ws.receive_json()["type"] == "pong"
+        ws.send_json({"type": "stop"})
+        summary = ws.receive_json()
+        assert summary["type"] == "summary" and summary["frames_received"] == 5
+        session_id = ready["session_id"]
+    detail = client.get(f"/api/v1/sessions/{session_id}").json()
+    assert detail["exercise"] == "squat" and detail["frames"] == 5
+
+
+def test_bad_start_message(client):
+    with client.websocket_connect("/ws/v1/stream") as ws:
+        ws.send_json({"type": "start", "exercise": "curl_biceps"})
+        assert ws.receive_json()["code"] == "bad_start"

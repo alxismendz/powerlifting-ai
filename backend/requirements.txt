@@ -1,0 +1,11 @@
+# Backend Powerlifting AI - dependencias base (CPU). Python 3.11 o 3.12 recomendado.
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30
+pydantic>=2.7,<3
+pydantic-settings>=2.3
+sqlalchemy>=2.0.30
+pyyaml>=6.0
+numpy>=1.26
+# MediaPipe instala su propio OpenCV (opencv-contrib-python). No instalar
+# además opencv-python: dos paquetes de OpenCV en el mismo entorno chocan.
+mediapipe>=0.10.14,<2

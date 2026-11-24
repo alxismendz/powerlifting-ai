@@ -1,0 +1,76 @@
+# Protocolo de comunicación (versión 1)
+
+## Descubrimiento (opcional)
+
+El teléfono envía `POWERLIFTING_AI_DISCOVER` por UDP broadcast a `255.255.255.255:37020`. El servidor responde por unicast:
+
+```json
+{"service": "powerlifting_ai", "name": "LAPTOP-ALEXIS", "port": 8000, "version": "0.2.0", "auth_required": false}
+```
+
+Algunas redes (Wi-Fi de universidades o con "aislamiento de clientes") bloquean el broadcast: en ese caso se escribe la IP a mano.
+
+## HTTP
+
+| Método | Ruta | Uso |
+|---|---|---|
+| GET | `/api/v1/health` | Estado del servidor y del modelo |
+| GET | `/api/v1/info` | IP locales, puerto, ruta del WebSocket |
+| GET | `/api/v1/exercises` | Ejercicios, reglas y si están configuradas |
+| GET | `/api/v1/sessions` | Sesiones registradas |
+| GET | `/api/v1/sessions/{id}` | Detalle con repeticiones |
+| PUT | `/api/v1/repetitions/{id}/reference` | Etiqueta del entrenador (criterio de referencia) |
+
+Documentación interactiva: `http://IP:8000/docs`. Con `API_TOKEN` definido, enviar la cabecera `X-API-Key`.
+
+## WebSocket `ws://IP:8000/ws/v1/stream[?token=...]`
+
+**1. Inicio (texto, teléfono → servidor):**
+```json
+{"type": "start", "protocol": 1, "exercise": "squat", "camera": "back", "record": false,
+ "client": {"device_id": "android-3fa1c2d9", "platform": "android", "app_version": "0.2.0"}}
+```
+`exercise`: `squat` | `bench_press` | `deadlift`.
+
+**2. Listo (servidor → teléfono):**
+```json
+{"type": "ready", "session_id": "…", "pose_backend": "mediapipe", "model": {...},
+ "skeleton": ["nose", "left_eye", …], "connections": [["left_shoulder","right_shoulder"], …],
+ "counter_enabled": false}
+```
+
+**3. Fotograma (binario, teléfono → servidor):**
+```
+[uint32 big-endian: N][N bytes JSON {"seq": 12, "ts": 4033, "rotation": 90}][JPEG]
+```
+`ts`: milisegundos desde que empezó la captura (reloj monotónico del teléfono). `rotation`: grados horarios para poner la imagen vertical.
+
+**4. Resultado (servidor → teléfono), uno por fotograma:**
+```json
+{"type": "pose", "seq": 12, "ts": 4033, "detected": true, "image": {"w": 480, "h": 720},
+ "landmarks": {"right_knee": [0.512, 0.633, 0.98, 0], …},
+ "metrics": {"knee_angle": 118.4, "depth_offset": -0.12, …},
+ "phase": "excentrica", "reps": 3, "counter_enabled": true,
+ "feedback": ["Falta profundidad: la cadera no bajó del nivel de la rodilla"],
+ "timing_ms": {"decode": 2.1, "inference": 24.7, "analysis": 0.3, "total": 27.5},
+ "completed_rep": {...}}
+```
+Cada punto: `[x, y, confianza, interpolado]` con x, y normalizados (0–1) sobre la imagen ya girada. `completed_rep` aparece solo en el fotograma en que termina una repetición.
+
+**5. Control:** `{"type":"ping","ts":…}` → `{"type":"pong"}`; `{"type":"stop"}` → `{"type":"summary", …}`.
+
+**Errores:** `{"type":"error","code":"…","message":"…"}`. Códigos: `bad_start`, `model_missing`, `model_error`, `busy` (fatales), `bad_frame`, `bad_json`, `unknown_type` (no fatales).
+
+## Estabilidad
+
+| Mecanismo | Dónde |
+|---|---|
+| Un fotograma en vuelo (sin acumulación de latencia) | `cliente_stream.dart` |
+| Vigilante: respuesta > 2 s ⇒ fotograma perdido, se continúa | `cliente_stream.dart` |
+| Ping WebSocket cada 5 s (detecta conexiones muertas) | `cliente_stream.dart` |
+| Reconexión con espera 1-2-4-8-16 s | `cliente_stream.dart` |
+| Fotogramas fuera de orden descartados (`skip`) | `stream_session.py` |
+| Límite de sesiones simultáneas (`MAX_CONCURRENT_STREAMS`) | `ws_stream.py` |
+| Inferencia en hilo aparte (la API sigue respondiendo) | `ws_stream.py` |
+
+Cualquier cambio incompatible del protocolo debe incrementar `PROTOCOL_VERSION` (backend) y `versionProtocolo` (app).

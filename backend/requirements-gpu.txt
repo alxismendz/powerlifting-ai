@@ -1,0 +1,6 @@
+# OPCIONAL: motor YOLO-pose en la GPU NVIDIA (GTX 1650, 4 GB).
+# 1) Instale PyTorch con CUDA desde https://pytorch.org/get-started/locally/
+#    Ejemplo (CUDA 12.1):  pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# 2) Luego:              pip install -r requirements-gpu.txt
+# Licencia: Ultralytics es AGPL-3.0 (ver docs/06_modelos_y_entrenamiento.md).
+ultralytics>=8.3

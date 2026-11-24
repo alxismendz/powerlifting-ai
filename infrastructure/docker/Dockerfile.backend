@@ -1,0 +1,23 @@
+# Imagen del backend para servidores Linux (local con Docker Desktop o nube).
+# Construir desde la raíz del proyecto:
+#   docker build -f infrastructure/docker/Dockerfile.backend -t powerlifting-ai-backend .
+FROM python:3.11-slim
+
+# Dependencias de sistema que necesita OpenCV (incluido por MediaPipe).
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /srv/powerlifting_ai
+COPY backend/requirements.txt backend/requirements.txt
+RUN pip install --no-cache-dir -r backend/requirements.txt "psycopg[binary]>=3.1"
+
+COPY backend/ backend/
+COPY scripts/download_models.py scripts/download_models.py
+COPY models/registry.yaml models/registry.yaml
+# El modelo se descarga en la construcción para que la imagen sea autónoma.
+RUN python scripts/download_models.py
+
+ENV HOST=0.0.0.0 PORT=8000 DISCOVERY_ENABLED=false
+EXPOSE 8000
+WORKDIR /srv/powerlifting_ai/backend
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "charliermarsh.ruff",
+    "Dart-Code.flutter",
+    "Dart-Code.dart-code",
+    "redhat.vscode-yaml",
+    "bierner.markdown-mermaid"
+  ]
+}

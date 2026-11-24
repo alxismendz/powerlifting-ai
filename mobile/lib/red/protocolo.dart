@@ -1,0 +1,96 @@
+/// Protocolo de comunicación con el servidor (versión 1).
+/// Debe mantenerse sincronizado con `backend/app/api/protocol.py` y con
+/// `docs/03_protocolo_comunicacion.md`.
+library;
+
+import 'dart:convert';
+import 'dart:typed_data';
+
+const int versionProtocolo = 1;
+
+/// Ejercicios soportados: identificador del servidor -> nombre visible.
+const Map<String, String> ejerciciosDisponibles = {
+  'squat': 'Sentadilla',
+  'bench_press': 'Press de banca',
+  'deadlift': 'Peso muerto',
+};
+
+/// Empaqueta un fotograma: [4 bytes longitud][encabezado JSON][JPEG].
+Uint8List empaquetarFotograma({
+  required int seq,
+  required int ts,
+  required int rotacion,
+  required Uint8List jpeg,
+}) {
+  final encabezado = utf8.encode(jsonEncode({'seq': seq, 'ts': ts, 'rotation': rotacion}));
+  final salida = BytesBuilder(copy: false);
+  final longitud = ByteData(4)..setUint32(0, encabezado.length, Endian.big);
+  salida.add(longitud.buffer.asUint8List());
+  salida.add(encabezado);
+  salida.add(jpeg);
+  return salida.takeBytes();
+}
+
+class PuntoRemoto {
+  final double x; // normalizado 0-1 respecto a la imagen ya girada
+  final double y;
+  final double confianza;
+  final bool interpolado;
+  const PuntoRemoto(this.x, this.y, this.confianza, this.interpolado);
+}
+
+class ResultadoPose {
+  final int seq;
+  final bool detectado;
+  final Map<String, PuntoRemoto> puntos;
+  final Map<String, double?> metricas;
+  final String fase;
+  final int repeticiones;
+  final bool conteoActivo;
+  final List<String> retroalimentacion;
+  final double tiempoInferenciaMs;
+  final Map<String, dynamic>? repeticionCompletada;
+
+  const ResultadoPose({
+    required this.seq,
+    required this.detectado,
+    required this.puntos,
+    required this.metricas,
+    required this.fase,
+    required this.repeticiones,
+    required this.conteoActivo,
+    required this.retroalimentacion,
+    required this.tiempoInferenciaMs,
+    this.repeticionCompletada,
+  });
+
+  factory ResultadoPose.desdeJson(Map<String, dynamic> j) {
+    final puntos = <String, PuntoRemoto>{};
+    (j['landmarks'] as Map<String, dynamic>? ?? {}).forEach((nombre, valor) {
+      final v = valor as List<dynamic>;
+      puntos[nombre] = PuntoRemoto(
+        (v[0] as num).toDouble(),
+        (v[1] as num).toDouble(),
+        (v[2] as num).toDouble(),
+        v.length > 3 && v[3] == 1,
+      );
+    });
+    final metricas = <String, double?>{};
+    (j['metrics'] as Map<String, dynamic>? ?? {}).forEach((k, v) {
+      metricas[k] = v == null ? null : (v as num).toDouble();
+    });
+    final tiempos = j['timing_ms'] as Map<String, dynamic>? ?? {};
+    return ResultadoPose(
+      seq: j['seq'] as int,
+      detectado: j['detected'] as bool? ?? false,
+      puntos: puntos,
+      metricas: metricas,
+      fase: j['phase'] as String? ?? 'desconocida',
+      repeticiones: j['reps'] as int? ?? 0,
+      conteoActivo: j['counter_enabled'] as bool? ?? false,
+      retroalimentacion: (j['feedback'] as List<dynamic>? ?? []).cast<String>(),
+      tiempoInferenciaMs: (tiempos['inference'] as num?)?.toDouble() ?? 0,
+      repeticionCompletada: j['completed_rep'] as Map<String, dynamic>?,
+    );
+  }
+}
