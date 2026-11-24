@@ -60,7 +60,8 @@ class _PantallaConexionState extends State<PantallaConexion> {
     try {
       final s = await buscarServidor();
       if (s == null) {
-        _estado = 'No se encontró automáticamente. Escriba la IP que muestra la laptop.';
+        _estado =
+            'No se encontró automáticamente. Escriba la IP que muestra la laptop.';
       } else {
         _controladorHost.text = s.host;
         _controladorPuerto.text = '${s.puerto}';
@@ -94,7 +95,8 @@ class _PantallaConexionState extends State<PantallaConexion> {
       await a.guardar();
     } catch (e) {
       _servidorListo = false;
-      _estado = 'Sin respuesta de ${a.host}:${a.puerto}. Revise que la laptop y el teléfono '
+      _estado =
+          'Sin respuesta de ${a.host}:${a.puerto}. Revise que la laptop y el teléfono '
           'estén en la misma Wi-Fi y que el firewall permita el puerto. ($e)';
     }
     if (mounted) setState(() => _ocupado = false);
@@ -105,7 +107,8 @@ class _PantallaConexionState extends State<PantallaConexion> {
     await _ajustes!.guardar();
     if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => PantallaSesionRemota(ajustes: _ajustes!, ejercicio: _ejercicio),
+      builder: (_) =>
+          PantallaSesionRemota(ajustes: _ajustes!, ejercicio: _ejercicio),
     ));
   }
 
@@ -114,106 +117,208 @@ class _PantallaConexionState extends State<PantallaConexion> {
     final a = _ajustes;
     return Scaffold(
       appBar: AppBar(
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(colors: [azulProfundo, turquesaOscuro]),
-          ),
+        titleSpacing: 20,
+        title: const Row(
+          children: [
+            Icon(Icons.fitness_center, color: acentoInterfaz, size: 25),
+            SizedBox(width: 10),
+            Text('Powerlifting AI'),
+          ],
         ),
-        title: const Row(children: [
-          Icon(Icons.fitness_center, color: Colors.white),
-          SizedBox(width: 10),
-          Text('Powerlifting AI', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        ]),
         actions: [
           IconButton(
             tooltip: 'Ajustes de captura',
-            icon: const Icon(Icons.tune, color: Colors.white),
+            icon: const Icon(Icons.tune),
             onPressed: a == null ? null : () => _mostrarAjustes(context, a),
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: a == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
               children: [
+                _encabezadoSeccion(
+                  'Conexión',
+                  'Configura el servidor que procesa las sesiones.',
+                ),
+                const SizedBox(height: 14),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('Servidor (laptop)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 12),
-                      Row(children: [
-                        Expanded(
-                          flex: 3,
-                          child: TextField(
-                            controller: _controladorHost,
-                            keyboardType: TextInputType.url,
-                            decoration: const InputDecoration(labelText: 'IP de la laptop', hintText: '192.168.1.20'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.laptop_mac, color: acentoInterfaz),
+                            SizedBox(width: 9),
+                            Text(
+                              'Servidor de procesamiento',
+                              style: TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: TextField(
+                                controller: _controladorHost,
+                                keyboardType: TextInputType.url,
+                                decoration: const InputDecoration(
+                                  labelText: 'IP de la laptop',
+                                  hintText: '192.168.1.20',
+                                  prefixIcon: Icon(Icons.computer),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: TextField(
+                                controller: _controladorPuerto,
+                                keyboardType: TextInputType.number,
+                                decoration:
+                                    const InputDecoration(labelText: 'Puerto'),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 8,
+                          children: [
+                            OutlinedButton.icon(
+                              onPressed: _ocupado ? null : _buscar,
+                              icon: const Icon(Icons.wifi_find, size: 19),
+                              label: const Text('Buscar servidor'),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: _ocupado ? null : _probar,
+                              icon: const Icon(Icons.network_check, size: 19),
+                              label: const Text('Probar conexión'),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: fondoOscuro,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                _servidorListo
+                                    ? Icons.check_circle
+                                    : Icons.info_outline,
+                                color: _servidorListo
+                                    ? acentoInterfaz
+                                    : textoSecundario,
+                                size: 19,
+                              ),
+                              const SizedBox(width: 9),
+                              Expanded(
+                                child: Text(
+                                  _estado,
+                                  style: const TextStyle(
+                                    color: textoSecundario,
+                                    height: 1.35,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                              if (_ocupado) ...[
+                                const SizedBox(width: 8),
+                                const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: TextField(
-                            controller: _controladorPuerto,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(labelText: 'Puerto'),
-                          ),
-                        ),
-                      ]),
-                      const SizedBox(height: 12),
-                      Row(children: [
-                        OutlinedButton.icon(
-                          onPressed: _ocupado ? null : _buscar,
-                          icon: const Icon(Icons.wifi_find),
-                          label: const Text('Buscar'),
-                        ),
-                        const SizedBox(width: 8),
-                        OutlinedButton.icon(
-                          onPressed: _ocupado ? null : _probar,
-                          icon: const Icon(Icons.network_check),
-                          label: const Text('Probar'),
-                        ),
-                      ]),
-                      const SizedBox(height: 12),
-                      Row(children: [
-                        Icon(_servidorListo ? Icons.check_circle : Icons.info_outline,
-                            color: _servidorListo ? turquesa : Colors.white54, size: 18),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(_estado, style: const TextStyle(color: Colors.white70))),
-                      ]),
-                    ]),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                const Text('Ejercicio', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 8),
+                const SizedBox(height: 26),
+                _encabezadoSeccion(
+                  'Ejercicio',
+                  'Selecciona el movimiento que deseas analizar.',
+                ),
+                const SizedBox(height: 12),
                 Wrap(
-                  spacing: 8,
-                  children: ejerciciosDisponibles.entries
-                      .map((e) => ChoiceChip(
-                            label: Text(e.value),
-                            selected: _ejercicio == e.key,
-                            onSelected: (_) => setState(() => _ejercicio = e.key),
-                          ))
-                      .toList(),
+                  spacing: 9,
+                  runSpacing: 9,
+                  children: ejerciciosDisponibles.entries.map((e) {
+                    final seleccionado = _ejercicio == e.key;
+                    return ChoiceChip(
+                      avatar: Icon(
+                        seleccionado
+                            ? Icons.check_circle
+                            : Icons.fitness_center,
+                        size: 18,
+                        color: seleccionado
+                            ? const Color(0xFF07131D)
+                            : textoSecundario,
+                      ),
+                      label: Text(e.value),
+                      selected: seleccionado,
+                      onSelected: (_) => setState(() => _ejercicio = e.key),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 8),
+                    );
+                  }).toList(),
                 ),
                 const SizedBox(height: 24),
                 FilledButton.icon(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                   onPressed: _servidorListo && !_ocupado ? _iniciar : null,
-                  icon: const Icon(Icons.videocam),
-                  label: const Text('Iniciar sesión con el servidor'),
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: const Text('Iniciar sesión con servidor'),
                 ),
                 const SizedBox(height: 12),
-                TextButton.icon(
-                  onPressed: () => Navigator.of(context)
-                      .push(MaterialPageRoute(builder: (_) => const PantallaModoLocal())),
-                  icon: const Icon(Icons.phone_android),
-                  label: const Text('Vista previa local de la pose (sin evaluación)'),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (_) => const PantallaModoLocal()),
+                  ),
+                  icon: const Icon(Icons.center_focus_strong),
+                  label: const Text('Abrir vista previa de pose'),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'La vista previa local permite comprobar el encuadre y la detección. '
+                  'La evaluación técnica se realiza mediante una sesión con el servidor.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      color: textoSecundario, fontSize: 12, height: 1.4),
                 ),
               ],
             ),
+    );
+  }
+
+  Widget _encabezadoSeccion(String titulo, String subtitulo) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(titulo,
+            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Text(subtitulo,
+            style: const TextStyle(color: textoSecundario, fontSize: 13)),
+      ],
     );
   }
 
@@ -224,44 +329,71 @@ class _PantallaConexionState extends State<PantallaConexion> {
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => Padding(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Ajustes de captura', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              initialValue: a.resolucion,
-              decoration: const InputDecoration(labelText: 'Resolución'),
-              items: const [
-                DropdownMenuItem(value: 'low', child: Text('Baja (~320x240, menos datos)')),
-                DropdownMenuItem(value: 'medium', child: Text('Media (~720x480, recomendado)')),
-              ],
-              onChanged: (v) => setLocal(() => a.resolucion = v ?? 'medium'),
-            ),
-            Text('Calidad JPEG: ${a.calidadJpeg}'),
-            Slider(min: 30, max: 95, divisions: 13, value: a.calidadJpeg.toDouble(),
-                onChanged: (v) => setLocal(() => a.calidadJpeg = v.round())),
-            Text('Fotogramas por segundo máximos: ${a.fpsMaximo}'),
-            Slider(min: 5, max: 30, divisions: 5, value: a.fpsMaximo.toDouble(),
-                onChanged: (v) => setLocal(() => a.fpsMaximo = v.round())),
-            DropdownButtonFormField<int>(
-              initialValue: a.correccionRotacion,
-              decoration: const InputDecoration(labelText: 'Corrección de rotación (si el esqueleto sale girado)'),
-              items: const [0, 90, 180, 270]
-                  .map((g) => DropdownMenuItem(value: g, child: Text('$g°')))
-                  .toList(),
-              onChanged: (v) => setLocal(() => a.correccionRotacion = v ?? 0),
-            ),
-            TextField(controller: token, decoration: const InputDecoration(labelText: 'Token del servidor (opcional)')),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () async {
-                a.token = token.text.trim();
-                await a.guardar();
-                if (ctx.mounted) Navigator.of(ctx).pop();
-              },
-              child: const Text('Guardar'),
-            ),
-          ]),
+          padding: EdgeInsets.fromLTRB(
+              16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Ajustes de captura',
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  initialValue: a.resolucion,
+                  decoration: const InputDecoration(labelText: 'Resolución'),
+                  items: const [
+                    DropdownMenuItem(
+                        value: 'low',
+                        child: Text('Baja (~320x240, menos datos)')),
+                    DropdownMenuItem(
+                        value: 'medium',
+                        child: Text('Media (~720x480, recomendado)')),
+                  ],
+                  onChanged: (v) =>
+                      setLocal(() => a.resolucion = v ?? 'medium'),
+                ),
+                Text('Calidad JPEG: ${a.calidadJpeg}'),
+                Slider(
+                    min: 30,
+                    max: 95,
+                    divisions: 13,
+                    value: a.calidadJpeg.toDouble(),
+                    onChanged: (v) =>
+                        setLocal(() => a.calidadJpeg = v.round())),
+                Text('Fotogramas por segundo máximos: ${a.fpsMaximo}'),
+                Slider(
+                    min: 5,
+                    max: 30,
+                    divisions: 5,
+                    value: a.fpsMaximo.toDouble(),
+                    onChanged: (v) => setLocal(() => a.fpsMaximo = v.round())),
+                DropdownButtonFormField<int>(
+                  initialValue: a.correccionRotacion,
+                  decoration: const InputDecoration(
+                      labelText:
+                          'Corrección de rotación (si el esqueleto sale girado)'),
+                  items: const [0, 90, 180, 270]
+                      .map(
+                          (g) => DropdownMenuItem(value: g, child: Text('$g°')))
+                      .toList(),
+                  onChanged: (v) =>
+                      setLocal(() => a.correccionRotacion = v ?? 0),
+                ),
+                TextField(
+                    controller: token,
+                    decoration: const InputDecoration(
+                        labelText: 'Token del servidor (opcional)')),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () async {
+                    a.token = token.text.trim();
+                    await a.guardar();
+                    if (ctx.mounted) Navigator.of(ctx).pop();
+                  },
+                  child: const Text('Guardar'),
+                ),
+              ]),
         ),
       ),
     );

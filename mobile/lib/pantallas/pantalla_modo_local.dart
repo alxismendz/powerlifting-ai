@@ -42,8 +42,10 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
   /// Solo se ofrece el botón de alternar cámara si el dispositivo tiene
   /// tanto cámara trasera como frontal disponibles.
   bool get _tieneAmbasCamaras =>
-      _camarasDisponibles.any((c) => c.lensDirection == CameraLensDirection.back) &&
-      _camarasDisponibles.any((c) => c.lensDirection == CameraLensDirection.front);
+      _camarasDisponibles
+          .any((c) => c.lensDirection == CameraLensDirection.back) &&
+      _camarasDisponibles
+          .any((c) => c.lensDirection == CameraLensDirection.front);
 
   @override
   void initState() {
@@ -76,7 +78,8 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
   void didChangeAppLifecycleState(AppLifecycleState estado) {
     // Libera la cámara al pasar a segundo plano y la reinicia al volver,
     // siguiendo la práctica recomendada del paquete `camera`.
-    if (estado == AppLifecycleState.inactive || estado == AppLifecycleState.paused) {
+    if (estado == AppLifecycleState.inactive ||
+        estado == AppLifecycleState.paused) {
       _detenerCamara();
     } else if (estado == AppLifecycleState.resumed && _camaraActiva) {
       _iniciarCamara();
@@ -98,9 +101,10 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
   /// inicio.
   Future<void> _cambiarDireccionCamara() async {
     setState(() {
-      _direccionCamaraPreferida = _direccionCamaraPreferida == CameraLensDirection.back
-          ? CameraLensDirection.front
-          : CameraLensDirection.back;
+      _direccionCamaraPreferida =
+          _direccionCamaraPreferida == CameraLensDirection.back
+              ? CameraLensDirection.front
+              : CameraLensDirection.back;
     });
     if (_camaraActiva) {
       await _detenerCamara();
@@ -168,23 +172,27 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
     // Evita encolar frames si el anterior aún se está procesando: en un
     // dispositivo modesto, el detector puede ser más lento que la tasa de
     // frames de la cámara.
-    if (_procesandoFrame || _detectorPose == null || _controladorCamara == null) {
+    if (_procesandoFrame ||
+        _detectorPose == null ||
+        _controladorCamara == null) {
       return;
     }
     _procesandoFrame = true;
     try {
       final camara = _controladorCamara!.description;
-      final orientacionDispositivo = _controladorCamara!.value.deviceOrientation;
+      final orientacionDispositivo =
+          _controladorCamara!.value.deviceOrientation;
 
-      final (poses, rotacion) =
-          await _detectorPose!.procesarFrame(imagen, camara, orientacionDispositivo);
+      final (poses, rotacion) = await _detectorPose!
+          .procesarFrame(imagen, camara, orientacionDispositivo);
 
       final keypoints = poses.isNotEmpty ? extraerKeypoints(poses.first) : null;
 
       if (mounted) {
         setState(() {
           _ultimosKeypoints = keypoints;
-          _tamanioImagenAnalizada = Size(imagen.width.toDouble(), imagen.height.toDouble());
+          _tamanioImagenAnalizada =
+              Size(imagen.width.toDouble(), imagen.height.toDouble());
           _ultimaRotacion = rotacion;
         });
       }
@@ -204,31 +212,12 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 64,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [azulProfundo, turquesaOscuro],
-            ),
-          ),
-        ),
-        title: const Row(
-          children: [
-            Icon(Icons.fitness_center, color: Colors.white),
-            SizedBox(width: 10),
-            Text(
-              'Vista previa local (ML Kit)',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
+        title: const Text('Vista previa de pose'),
         actions: [
           if (_tieneAmbasCamaras)
             IconButton(
-              icon: const Icon(Icons.cameraswitch, color: Colors.white),
-              tooltip: 'Cambiar entre cámara frontal y trasera',
+              tooltip: 'Cambiar cámara',
+              icon: const Icon(Icons.cameraswitch_outlined),
               onPressed: _cambiarDireccionCamara,
             ),
           const SizedBox(width: 4),
@@ -236,61 +225,86 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
       ),
       body: Column(
         children: [
-          _construirAvisoVistaPrevia(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+              decoration: BoxDecoration(
+                color: superficieOscura,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFF2B3A4F)),
+              ),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.info_outline, color: textoSecundario, size: 19),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Modo de comprobación. Permite revisar el encuadre y la detección '
+                      'de pose; no realiza una evaluación técnica.',
+                      style: TextStyle(
+                        color: textoSecundario,
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           if (_mensajeError != null) _construirBannerError(),
           Expanded(
             child: Container(
-              margin: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: turquesaOscuro.withOpacity(0.7), width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: azulProfundo.withOpacity(0.45),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+                color: superficieOscura,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFF2B3A4F)),
               ),
               child: _construirVistaCamara(),
             ),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-            heroTag: 'camara',
-            onPressed: _alternarCamara,
-            backgroundColor: _camaraActiva ? const Color(0xFFFF5252) : azulPrincipal,
-            foregroundColor: Colors.white,
-            child: Icon(_camaraActiva ? Icons.stop : Icons.videocam),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+          decoration: const BoxDecoration(
+            color: fondoOscuro,
+            border: Border(top: BorderSide(color: Color(0xFF263449))),
           ),
-    );
-  }
-
-  /// Aviso permanente: esta pantalla no evalúa la técnica.
-  Widget _construirAvisoVistaPrevia() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: Colors.amber.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
-        ),
-        child: const Row(
-          children: [
-            Icon(Icons.info_outline, color: Colors.amber),
-            SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Vista previa de la detección de pose. No es una evaluación técnica: '
-                'para evaluar un ejercicio usa la sesión con el servidor.',
-                style: TextStyle(color: Colors.white, fontSize: 13),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _alternarCamara,
+                  icon: Icon(_camaraActiva
+                      ? Icons.stop_rounded
+                      : Icons.videocam_outlined),
+                  label:
+                      Text(_camaraActiva ? 'Detener cámara' : 'Iniciar cámara'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor:
+                        _camaraActiva ? colorError : acentoInterfaz,
+                    foregroundColor: const Color(0xFF07131D),
+                  ),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 5),
+              Text(
+                _camaraActiva ? 'Detección local activa' : 'Cámara inactiva',
+                style: const TextStyle(color: textoSecundario, fontSize: 11),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -298,20 +312,24 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
 
   Widget _construirBannerError() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: Container(
-        padding: const EdgeInsets.all(10),
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFFF5252).withOpacity(0.12),
+          color: colorError.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFFF5252).withOpacity(0.4)),
+          border: Border.all(color: colorError.withValues(alpha: 0.35)),
         ),
         child: Row(
           children: [
-            const Icon(Icons.error_outline, color: Color(0xFFFF5252)),
-            const SizedBox(width: 8),
+            const Icon(Icons.error_outline, color: colorError, size: 19),
+            const SizedBox(width: 9),
             Expanded(
-              child: Text(_mensajeError!, style: const TextStyle(color: Color(0xFFFFCDD2))),
+              child: Text(
+                _mensajeError!,
+                style: const TextStyle(color: Color(0xFFFFC7C5), fontSize: 12),
+              ),
             ),
           ],
         ),
@@ -322,29 +340,37 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
   Widget _construirVistaCamara() {
     final controlador = _controladorCamara;
     if (controlador == null || !controlador.value.isInitialized) {
-      return Container(
-        color: superficieOscura,
-        child: Center(
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.videocam_off, size: 56, color: turquesa.withOpacity(0.6)),
-              const SizedBox(height: 12),
-              const Text(
+              Icon(Icons.camera_alt_outlined, size: 48, color: acentoInterfaz),
+              SizedBox(height: 16),
+              Text(
                 'Cámara detenida',
-                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: textoPrincipal,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              const SizedBox(height: 4),
-              const Text(
-                'Pulsa el botón de la cámara para iniciar',
-                style: TextStyle(color: Colors.white70, fontSize: 13),
+              SizedBox(height: 6),
+              Text(
+                'Inicia la cámara para comprobar el encuadre y visualizar los puntos de pose.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    color: textoSecundario, fontSize: 13, height: 1.4),
               ),
             ],
           ),
         ),
       );
     }
-    final esFrontal = controlador.description.lensDirection == CameraLensDirection.front;
+
+    final esFrontal =
+        controlador.description.lensDirection == CameraLensDirection.front;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -361,26 +387,60 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
             ),
           ),
         Positioned(
-          top: 10,
-          left: 10,
+          top: 12,
+          left: 12,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.45),
-              borderRadius: BorderRadius.circular(20),
+              color: const Color(0xD9101827),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  esFrontal ? Icons.camera_front : Icons.camera_rear,
-                  size: 14,
-                  color: turquesa,
+                  esFrontal
+                      ? Icons.camera_front_outlined
+                      : Icons.camera_rear_outlined,
+                  size: 15,
+                  color: acentoInterfaz,
                 ),
-                const SizedBox(width: 5),
+                const SizedBox(width: 6),
                 Text(
                   esFrontal ? 'Frontal' : 'Trasera',
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                  style: const TextStyle(
+                    color: textoPrincipal,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          top: 12,
+          right: 12,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xD9101827),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.circle, color: acentoInterfaz, size: 8),
+                SizedBox(width: 6),
+                Text(
+                  'LOCAL',
+                  style: TextStyle(
+                    color: textoPrincipal,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ],
             ),
