@@ -9,19 +9,22 @@ Sistema de evaluación técnica de **sentadilla, press de banca y peso muerto** 
 ```
 Powerlifting_AI/
 ├── backend/                 Servidor Python (FastAPI)
-│   ├── app/
-│   │   ├── api/             HTTP, WebSocket y protocolo
-│   │   ├── core/            Configuración (.env), seguridad, logs, red
-│   │   ├── services/        Sesión de streaming, descubrimiento UDP
+│   ├── core/                Núcleo de evaluación (sin FastAPI ni base de datos)
 │   │   ├── vision/          Decodificación y rotación de fotogramas
 │   │   ├── pose/            Motores de pose (MediaPipe, YOLO, simulado) + esqueleto canónico
 │   │   ├── biomechanics/    Filtros, cinemática, fases y repeticiones
-│   │   ├── exercises/       squat/ bench_press/ deadlift/ (analyzer.py + config.yaml)
+│   │   ├── evaluation/      Segmentación, reglas y contratos de extractores
+│   │   ├── exercises/       squat/ bench_press/ deadlift/ (metrics.py + features.py + config.yaml)
+│   │   └── pipeline.py      Cadena única por fotograma (vivo y video)
+│   ├── app/                 Aplicación FastAPI que usa el núcleo
+│   │   ├── api/             HTTP, WebSocket y protocolo
+│   │   ├── core/            Configuración (.env), seguridad, logs, red
+│   │   ├── services/        Sesión de streaming, descubrimiento UDP
 │   │   ├── database/        SQLAlchemy (SQLite → PostgreSQL)
 │   │   └── storage/         Archivos y grabación de datasets
 │   ├── tests/               Pruebas automatizadas (pytest)
 │   └── requirements*.txt
-├── mobile/                  Cliente Flutter (basado en el v3)
+├── mobile/                  Cliente Flutter (sesión con el servidor + vista previa ML Kit)
 ├── models/                  Modelos descargados + registry.yaml
 ├── datasets/                Datos grabados (con consentimiento)
 ├── scripts/                 Instalación, ejecución, firewall, IP, cliente de prueba
@@ -43,19 +46,28 @@ cd mobile && flutter pub get && flutter run
 En la app: **Buscar** → **Probar** → elegir ejercicio → **Iniciar sesión con el servidor**.
 Guía completa y solución de problemas: [docs/04_guia_instalacion_windows.md](docs/04_guia_instalacion_windows.md).
 
-## Estado (v0.2.0)
+## Estado (etapa 5, rama `etapa-5/refactor`)
 
 | Componente | Estado |
 |---|---|
-| Backend, API, WebSocket, descubrimiento | Implementado y probado (21 pruebas) |
-| Pose MediaPipe / YOLO / simulado | Implementado (MediaPipe y YOLO pendientes de prueba con su modelo en la laptop) |
-| Filtrado, ángulos, fases, conteo de repeticiones | Implementado; umbrales de conteo pendientes de calibrar |
-| Reglas por ejercicio (IPF) | Estructura y fuentes listas; **umbrales en `null` a propósito** |
-| Cliente Flutter: conexión, streaming, esqueleto, resumen | Implementado; **pendiente de compilar** con `flutter analyze` |
-| Modo local ML Kit (v3) | Conservado |
-| Persistencia de sesiones y etiquetas del entrenador | Implementado (SQLite) |
+| Núcleo `backend/core` separado de FastAPI y BD | Implementado; independencia comprobada por prueba |
+| Pruebas del backend | 33 pasan + 1 `xfail` (P1) en Linux; **pendiente en Windows con Python 3.11** |
+| Pose MediaPipe | Verificado con el modelo `full` en una imagen real; YOLO sin probar |
+| Fases y conteo | Solo por velocidad e histéresis; umbrales sin calibrar |
+| Reglas por ejercicio | Estructura con `kind` (reglamentario/biomecánico); **umbrales en `null` a propósito**; fuentes IPF sin verificar |
+| Análisis de videos grabados | Pendiente (etapa 6) |
+| App Flutter | `flutter analyze` y `flutter test` sin errores en Linux; **pendiente compilar e instalar en el Redmi 13** |
+| Vista previa ML Kit | Solo esqueleto; no evalúa |
+
+Verificación en Windows: `scripts\verify_windows.bat` (resultado en `logs\verificacion_windows.txt`).
 
 ## Documentación
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) — arquitectura vigente
+- [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) — registro de decisiones
+- [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) — etapas y criterios de salida
+
+Documentos heredados de v0.2.0 (contexto histórico):
 
 1. [Auditoría de los ZIP](docs/01_auditoria.md)
 2. [Arquitectura y decisiones](docs/02_arquitectura.md)

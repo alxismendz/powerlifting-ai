@@ -1,4 +1,6 @@
-# Etapa 2 — Arquitectura
+# Etapa 2 — Arquitectura (v0.2.0)
+
+> Documento histórico. La arquitectura vigente está en [ARCHITECTURE.md](../ARCHITECTURE.md): desde la etapa 5, `pose/`, `vision/`, `biomechanics/` y `exercises/` están en `backend/core/`.
 
 ## Vista general
 
