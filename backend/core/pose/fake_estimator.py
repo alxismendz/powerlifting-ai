@@ -14,7 +14,7 @@ import math
 
 import numpy as np
 
-from app.pose.base import Landmark, ModelInfo, PoseEstimator, PoseResult
+from core.pose.base import Landmark, ModelInfo, PoseEstimator, PoseResult
 
 
 class FakePoseEstimator(PoseEstimator):

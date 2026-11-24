@@ -1,14 +1,9 @@
-"""Procesamiento de una sesión de video (una conexión del teléfono).
+"""Sesión de streaming (una conexión del teléfono).
 
-Cadena por fotograma::
-
-    JPEG -> decodificar/girar -> modelo de pose -> píxeles -> control de
-    confianza + suavizado -> variables cinemáticas -> fases/repeticiones ->
-    reglas -> mensaje de resultado
-
-Este módulo no sabe nada de WebSocket ni de base de datos: recibe bytes y
-devuelve diccionarios. Por eso puede reutilizarse igual desde una API de
-carga de videos, un proceso por lotes o un servidor en la nube.
+Adapta el protocolo de red a la cadena del núcleo (``core.pipeline``):
+controla el orden de los fotogramas, decodifica el JPEG, llama a
+``FramePipeline`` y arma el mensaje de respuesta. No conoce el WebSocket ni la
+base de datos.
 """
 from __future__ import annotations
 
@@ -17,13 +12,13 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.api.protocol import FrameHeader
-from app.biomechanics.filters import LandmarkSmoother
 from app.core.config import Settings
-from app.exercises.base import ExerciseAnalyzer
-from app.pose.base import PoseEstimator
-from app.pose.skeleton import CONNECTIONS, JOINTS
 from app.storage.files import SessionRecorder
-from app.vision.frame_decoder import decode_jpeg, prepare_frame
+from core.exercises.base import ExerciseAnalyzer
+from core.pipeline import FramePipeline
+from core.pose.base import PoseEstimator
+from core.pose.skeleton import CONNECTIONS, JOINTS
+from core.vision.frame_decoder import decode_jpeg, prepare_frame
 
 
 @dataclass
@@ -49,16 +44,17 @@ class StreamSession:
         recorder: SessionRecorder | None = None,
     ) -> None:
         self.settings = settings
-        self.estimator = estimator
-        self.analyzer = analyzer
+        self.pipeline = FramePipeline(estimator, analyzer, settings.signal_config())
         self.recorder = recorder
-        self.smoother = LandmarkSmoother(
-            settings.keypoint_min_confidence,
-            settings.keypoint_max_hold_frames,
-            settings.one_euro_min_cutoff,
-            settings.one_euro_beta,
-        )
         self.stats = SessionStats()
+
+    @property
+    def estimator(self) -> PoseEstimator:
+        return self.pipeline.estimator
+
+    @property
+    def analyzer(self) -> ExerciseAnalyzer:
+        return self.pipeline.analyzer
 
     def ready_message(self, session_id: str) -> dict[str, Any]:
         info = self.estimator.info
@@ -85,13 +81,9 @@ class StreamSession:
         rgb = prepare_frame(bgr, header.rotation, False, self.settings.max_input_side)
         t_decoded = time.perf_counter()
 
-        pose = self.estimator.estimate(rgb, header.ts)
-        t_pose = time.perf_counter()
-
-        t = header.ts / 1000.0  # tiempo de captura en el teléfono (s)
-        smoothed = self.smoother.update(pose.to_pixels() if pose.detected else {}, t)
-        analysis = self.analyzer.process(smoothed, t)
+        r = self.pipeline.process(rgb, header.ts)  # ts = tiempo de captura en el teléfono (ms)
         t_end = time.perf_counter()
+        pose, analysis = r.pose, r.analysis
 
         self.stats.frames += 1
         self.stats.detected += int(pose.detected)
@@ -100,7 +92,7 @@ class StreamSession:
         w, h = pose.image_width, pose.image_height
         landmarks = {
             name: [round(p.x / w, 4), round(p.y / h, 4), round(p.confidence, 3), int(p.interpolated)]
-            for name, p in smoothed.items()
+            for name, p in r.points.items()
         }
         metrics = {k: (round(v, 2) if v is not None else None) for k, v in analysis.metrics.items()}
         message: dict[str, Any] = {
@@ -117,8 +109,8 @@ class StreamSession:
             "feedback": analysis.feedback,
             "timing_ms": {
                 "decode": round((t_decoded - t_start) * 1000, 1),
-                "inference": round((t_pose - t_decoded) * 1000, 1),
-                "analysis": round((t_end - t_pose) * 1000, 1),
+                "inference": round(r.pose_ms, 1),
+                "analysis": round(r.analysis_ms, 1),
                 "total": round((t_end - t_start) * 1000, 1),
             },
         }
@@ -126,8 +118,8 @@ class StreamSession:
             message["completed_rep"] = analysis.completed_rep
         if self.recorder is not None:
             self.recorder.record(
-                header.seq, t, {"detected": pose.detected, "landmarks": landmarks, "metrics": metrics},
-                jpeg,
+                header.seq, header.ts / 1000.0,
+                {"detected": pose.detected, "landmarks": landmarks, "metrics": metrics}, jpeg,
             )
         return message
 
@@ -142,4 +134,4 @@ class StreamSession:
         return s
 
     def close(self) -> None:
-        self.estimator.close()
+        self.pipeline.close()

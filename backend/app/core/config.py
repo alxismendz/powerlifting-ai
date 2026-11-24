@@ -14,6 +14,9 @@ from typing import Literal
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from core.pipeline import SignalConfig
+from core.pose.factory import PoseConfig
+
 # backend/app/core/config.py -> raíz del proyecto (Powerlifting_AI/)
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
@@ -79,6 +82,25 @@ class Settings(BaseSettings):
     @property
     def yolo_model_path(self) -> Path:
         return self.models_dir / self.yolo_model
+
+    def signal_config(self) -> SignalConfig:
+        return SignalConfig(
+            keypoint_min_confidence=self.keypoint_min_confidence,
+            keypoint_max_hold_frames=self.keypoint_max_hold_frames,
+            one_euro_min_cutoff=self.one_euro_min_cutoff,
+            one_euro_beta=self.one_euro_beta,
+        )
+
+    def pose_config(self) -> PoseConfig:
+        """Traduce la configuración de la aplicación al contrato del núcleo."""
+        return PoseConfig(
+            backend=self.pose_backend,
+            mediapipe_model_path=self.mediapipe_model_path,
+            yolo_model_path=self.yolo_model_path,
+            yolo_device=self.yolo_device,
+            min_detection_confidence=self.min_detection_confidence,
+            min_tracking_confidence=self.min_tracking_confidence,
+        )
 
 
 @lru_cache

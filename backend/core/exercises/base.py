@@ -1,0 +1,152 @@
+"""Orquestación de un módulo de ejercicio.
+
+Cada fotograma pasa por cuatro componentes independientes:
+
+1. ``MetricsExtractor`` (propio del ejercicio): variables cinemáticas.
+2. ``PhaseSegmenter`` (común): fase instantánea y repeticiones completas.
+3. ``FeatureExtractor`` (propio del ejercicio): características por repetición.
+4. ``RuleEngine`` (común): reglas declaradas en ``config.yaml``.
+
+``ExerciseAnalyzer`` solo los conecta y acumula resultados. No conoce el
+modelo de pose (recibe puntos del esqueleto canónico), ni FastAPI, ni la base
+de datos.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from core.biomechanics.phases import Phase
+from core.evaluation.extractors import FeatureExtractor, MetricsExtractor
+from core.evaluation.rules import RuleEngine, RuleSpec, RuleStatus
+from core.evaluation.segmentation import PhaseSegmenter, SegmentationConfig
+
+__all__ = ["ExerciseAnalyzer", "ExerciseConfig", "FrameAnalysis", "RuleStatus"]
+
+
+@dataclass
+class ExerciseConfig:
+    id: str
+    name: str
+    recommended_view: str
+    signal: str
+    high: float | None
+    low: float | None
+    rest_high: bool
+    min_duration_s: float
+    deadband_per_s: float
+    descending_is_eccentric: bool
+    rules: list[RuleSpec]
+    params: dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def load(cls, path: Path) -> ExerciseConfig:
+        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        c, d = raw["counter"], raw["direction"]
+        try:
+            rules = [RuleSpec(**r) for r in raw.get("rules", [])]
+        except ValueError as exc:
+            raise ValueError(f"{path}: {exc}") from exc
+        return cls(
+            id=raw["id"], name=raw["name"], recommended_view=raw.get("recommended_view", ""),
+            signal=c["signal"], high=c.get("high"), low=c.get("low"),
+            rest_high=bool(c.get("rest_high", True)),
+            min_duration_s=float(c.get("min_duration_s", 0.0)),
+            deadband_per_s=float(d.get("deadband_per_s", 5.0)),
+            descending_is_eccentric=bool(d.get("descending_is_eccentric", True)),
+            rules=rules, params=raw.get("params", {}) or {},
+        )
+
+    def segmentation(self) -> SegmentationConfig:
+        return SegmentationConfig(
+            self.signal, self.high, self.low, self.rest_high, self.min_duration_s,
+            self.deadband_per_s, self.descending_is_eccentric,
+        )
+
+
+@dataclass
+class FrameAnalysis:
+    metrics: dict[str, float | None]
+    phase: Phase
+    reps: int
+    counter_enabled: bool
+    feedback: list[str] = field(default_factory=list)
+    completed_rep: dict[str, Any] | None = None
+
+
+class ExerciseAnalyzer:
+    def __init__(self, config: ExerciseConfig, metrics: MetricsExtractor, features: FeatureExtractor) -> None:
+        self.config = config
+        self.metrics = metrics
+        self.features = features
+        self.segmenter = PhaseSegmenter(config.segmentation())
+        self.rules = RuleEngine(config.rules)
+        self.rep_results: list[dict[str, Any]] = []
+        self.frames = 0
+        self.frames_with_pose = 0
+
+    @property
+    def exercise_id(self) -> str:
+        return self.config.id
+
+    @property
+    def required_joints(self) -> tuple[str, ...]:
+        return self.metrics.required_joints
+
+    @property
+    def counter(self):
+        """Contador de repeticiones (expuesto para compatibilidad)."""
+        return self.segmenter.counter
+
+    def process(self, points: dict, t: float) -> FrameAnalysis:
+        self.frames += 1
+        if points:
+            self.frames_with_pose += 1
+        metrics = self.metrics.compute(points, t) if points else {}
+        feedback: list[str] = []
+        missing = [j for j in self.required_joints if not self._joint_visible(points, j)]
+        if missing:
+            feedback.append("No se ven bien: " + ", ".join(missing))
+
+        step = self.segmenter.update(metrics, t)
+        completed = None
+        if step.completed is not None:
+            rep = step.completed
+            features = self.features.extract(rep)
+            features["duration_s"] = rep.duration_s
+            results = self.rules.evaluate(features)
+            completed = {
+                "index": rep.index,
+                "start_t": rep.start_t,
+                "end_t": rep.end_t,
+                "features": features,
+                "rules": [r.to_dict() for r in results],
+            }
+            self.rep_results.append(completed)
+            feedback.extend(r.message for r in results if r.status == RuleStatus.FAIL and r.message)
+        return FrameAnalysis(metrics, step.phase, self.segmenter.count, self.segmenter.enabled,
+                             feedback, completed)
+
+    @staticmethod
+    def _joint_visible(points: dict, joint: str) -> bool:
+        return f"left_{joint}" in points or f"right_{joint}" in points or joint in points
+
+    def summary(self) -> dict[str, Any]:
+        statuses: dict[str, dict[str, int]] = {}
+        for rep in self.rep_results:
+            for r in rep["rules"]:
+                s = statuses.setdefault(r["rule_id"], {})
+                s[r["status"]] = s.get(r["status"], 0) + 1
+        return {
+            "exercise": self.config.id,
+            "repetitions": self.segmenter.count,
+            "counter_enabled": self.segmenter.enabled,
+            "frames": self.frames,
+            "frames_with_pose": self.frames_with_pose,
+            "detection_rate": (self.frames_with_pose / self.frames) if self.frames else 0.0,
+            "rules_summary": statuses,
+            "reps": self.rep_results,
+        }

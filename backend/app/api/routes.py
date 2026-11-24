@@ -15,8 +15,8 @@ from app.core.network import local_ipv4_addresses
 from app.core.security import require_api_key
 from app.database import repositories as repo
 from app.database.session import get_db
-from app.exercises.registry import describe_all
-from app.pose.factory import model_status
+from core.exercises.registry import describe_all
+from core.pose.factory import model_status
 
 router = APIRouter(prefix="/api/v1")
 _STARTED = time.time()
@@ -30,7 +30,7 @@ def health() -> dict[str, Any]:
         "version": s.app_version,
         "protocol": PROTOCOL_VERSION,
         "pose_backend": s.pose_backend,
-        "model": model_status(s),
+        "model": model_status(s.pose_config()),
         "uptime_s": round(time.time() - _STARTED, 1),
     }
 

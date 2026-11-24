@@ -1,0 +1,103 @@
+"""Motor de reglas técnicas (común a los tres ejercicios).
+
+Cada regla se declara en ``exercises/<id>/config.yaml``: característica,
+comparador, umbral, tipo de criterio y fuente. Este módulo solo compara; no
+calcula variables ni decide cuándo empieza o termina una repetición.
+
+Tipos de criterio (``kind``):
+
+* ``reglamentario``: deriva de la normativa deportiva oficial (IPF).
+* ``biomecanico``: parámetro complementario sustentado en literatura
+  biomecánica; no equivale a una falta reglamentaria.
+
+Un umbral ``null`` significa "pendiente de definir": la regla devuelve
+``no_configurado`` en lugar de inventar un criterio.
+"""
+from __future__ import annotations
+
+import operator
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from enum import Enum
+from typing import Any
+
+COMPARATORS = {">=": operator.ge, "<=": operator.le, ">": operator.gt, "<": operator.lt}
+
+
+class RuleStatus(str, Enum):
+    PASS = "cumple"
+    FAIL = "no_cumple"
+    NOT_EVALUABLE = "no_evaluable"
+    NOT_CONFIGURED = "no_configurado"
+
+
+class RuleKind(str, Enum):
+    REGULATORY = "reglamentario"
+    BIOMECHANICAL = "biomecanico"
+
+
+@dataclass
+class RuleResult:
+    rule_id: str
+    description: str
+    kind: RuleKind
+    status: RuleStatus
+    value: float | None
+    threshold: float | None
+    source: str
+    message: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "rule_id": self.rule_id,
+            "description": self.description,
+            "kind": self.kind.value,
+            "status": self.status.value,
+            "value": self.value,
+            "threshold": self.threshold,
+            "source": self.source,
+            "message": self.message,
+        }
+
+
+@dataclass
+class RuleSpec:
+    id: str
+    description: str
+    feature: str
+    comparator: str
+    threshold: float | None
+    kind: RuleKind  # obligatorio: distingue criterio reglamentario de biomecánico
+    source: str = ""
+    feedback_fail: str = ""
+    feedback_pass: str = ""
+
+    def __post_init__(self) -> None:
+        if self.comparator not in COMPARATORS:
+            raise ValueError(f"Comparador inválido en la regla {self.id}: {self.comparator}")
+        self.kind = RuleKind(self.kind)
+
+    def evaluate(self, features: Mapping[str, float | None]) -> RuleResult:
+        value = features.get(self.feature)
+        if self.threshold is None:
+            return RuleResult(self.id, self.description, self.kind, RuleStatus.NOT_CONFIGURED, value,
+                              None, self.source, "Criterio pendiente de definir y validar")
+        if value is None:
+            return RuleResult(self.id, self.description, self.kind, RuleStatus.NOT_EVALUABLE, None,
+                              self.threshold, self.source,
+                              "No evaluable: puntos clave insuficientes o no visibles")
+        ok = COMPARATORS[self.comparator](value, self.threshold)
+        return RuleResult(
+            self.id, self.description, self.kind, RuleStatus.PASS if ok else RuleStatus.FAIL, value,
+            self.threshold, self.source, self.feedback_pass if ok else self.feedback_fail,
+        )
+
+
+class RuleEngine:
+    """Evalúa un conjunto de reglas sobre las características de una repetición."""
+
+    def __init__(self, rules: Iterable[RuleSpec]) -> None:
+        self.rules = list(rules)
+
+    def evaluate(self, features: Mapping[str, float | None]) -> list[RuleResult]:
+        return [r.evaluate(features) for r in self.rules]

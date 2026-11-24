@@ -6,6 +6,13 @@
 # Mientras sean null, el sistema informa "no_configurado" en lugar de inventar
 # un criterio.
 
+# FUENTES: las referencias "IPF Reglamento Técnico 2026, sec. ..." vienen de la
+# versión v0.2.0 y están PENDIENTES DE VERIFICAR contra la edición oficial del
+# reglamento (problema P4 del informe de auditoría). No usar como cita final.
+#
+# kind: reglamentario = criterio de la normativa IPF; biomecanico = parámetro
+# complementario de la literatura, no constituye una falta reglamentaria.
+
 id: squat
 name: Sentadilla
 recommended_view: lateral
@@ -29,6 +36,7 @@ rules:
     feature: max_depth_offset
     comparator: ">"
     threshold: null   # p. ej. 0 + margen de tolerancia calibrado (centro articular ≠ pliegue)
+    kind: reglamentario
     source: "IPF Reglamento Técnico 2026, sec. 4.1, punto 3"
     feedback_fail: "Falta profundidad: la cadera no bajó del nivel de la rodilla"
     feedback_pass: "Profundidad adecuada"
@@ -38,6 +46,7 @@ rules:
     feature: knee_angle_start
     comparator: ">="
     threshold: null
+    kind: reglamentario
     source: "IPF Reglamento Técnico 2026, sec. 4.1.1, punto 3"
     feedback_fail: "Inicia con las rodillas completamente extendidas"
 
@@ -46,6 +55,7 @@ rules:
     feature: knee_angle_end
     comparator: ">="
     threshold: null
+    kind: reglamentario
     source: "IPF Reglamento Técnico 2026, sec. 4.1.1, punto 3"
     feedback_fail: "Termina con las rodillas completamente extendidas"
 
@@ -54,6 +64,7 @@ rules:
     feature: ascent_reversal
     comparator: "<="
     threshold: null
+    kind: reglamentario
     source: "IPF Reglamento Técnico 2026, sec. 4.1.1"
     feedback_fail: "Se detectó un descenso durante la subida (doble rebote)"
 
@@ -62,5 +73,6 @@ rules:
     feature: max_trunk_inclination
     comparator: "<="
     threshold: null
+    kind: biomecanico
     source: "Literatura biomecánica (Cap. II, 2.1.3)"
     feedback_fail: "Inclinación del tronco elevada"

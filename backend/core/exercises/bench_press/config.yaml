@@ -1,6 +1,13 @@
 # Configuración del módulo de press de banca. Ver nota en squat/config.yaml:
 # los "null" son umbrales pendientes de definir y validar.
 
+# FUENTES: las referencias "IPF Reglamento Técnico 2026, sec. ..." vienen de la
+# versión v0.2.0 y están PENDIENTES DE VERIFICAR contra la edición oficial del
+# reglamento (problema P4 del informe de auditoría). No usar como cita final.
+#
+# kind: reglamentario = criterio de la normativa IPF; biomecanico = parámetro
+# complementario de la literatura, no constituye una falta reglamentaria.
+
 id: bench_press
 name: Press de banca
 recommended_view: por definir (lateral o frontal superior)
@@ -27,6 +34,7 @@ rules:
     feature: elbow_angle_end
     comparator: ">="
     threshold: null
+    kind: reglamentario
     source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
     feedback_fail: "Extiende completamente los codos al final"
 
@@ -35,6 +43,7 @@ rules:
     feature: max_elbow_below_shoulder
     comparator: ">="
     threshold: null
+    kind: reglamentario
     source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
     feedback_fail: "Baja más: los codos no llegaron al nivel de los hombros"
 
@@ -43,6 +52,7 @@ rules:
     feature: pause_duration_s
     comparator: ">="
     threshold: null
+    kind: reglamentario
     source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
     feedback_fail: "Mantén la barra inmóvil en el pecho antes de empujar"
 
@@ -51,5 +61,6 @@ rules:
     feature: max_symmetry_index
     comparator: "<="
     threshold: null
+    kind: biomecanico
     source: "Literatura biomecánica (Cap. II, 2.3.2)"
     feedback_fail: "Empuje asimétrico entre los brazos"

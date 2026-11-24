@@ -18,9 +18,9 @@ from pathlib import Path
 
 import numpy as np
 
-from app.pose.base import Landmark, ModelInfo, PoseEstimator, PoseResult
-from app.pose.mediapipe_estimator import ModelNotFoundError
-from app.pose.skeleton import COCO_INDEX
+from core.pose.base import Landmark, ModelInfo, PoseEstimator, PoseResult
+from core.pose.mediapipe_estimator import ModelNotFoundError
+from core.pose.skeleton import COCO_INDEX
 
 
 class YoloPoseEstimator(PoseEstimator):

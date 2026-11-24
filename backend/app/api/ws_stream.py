@@ -20,12 +20,12 @@ from app.core.config import get_settings
 from app.core.security import token_is_valid
 from app.database import repositories as repo
 from app.database.session import SessionLocal
-from app.exercises.registry import create_analyzer
-from app.pose.factory import create_estimator
-from app.pose.mediapipe_estimator import ModelNotFoundError
 from app.services.stream_session import StreamSession
 from app.storage.files import LocalFileStorage, SessionRecorder
-from app.vision.frame_decoder import FrameDecodeError
+from core.exercises.registry import create_analyzer
+from core.pose.factory import create_estimator
+from core.pose.mediapipe_estimator import ModelNotFoundError
+from core.vision.frame_decoder import FrameDecodeError
 
 log = logging.getLogger("stream")
 router = APIRouter()
@@ -70,7 +70,7 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
             return
 
         try:
-            estimator = await asyncio.to_thread(create_estimator, settings)
+            estimator = await asyncio.to_thread(create_estimator, settings.pose_config())
         except ModelNotFoundError as exc:
             await _send_error(ws, "model_missing", str(exc))
             return

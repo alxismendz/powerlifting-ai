@@ -17,8 +17,8 @@ from app.core.config import get_settings
 from app.core.logging_config import setup_logging
 from app.core.network import local_ipv4_addresses
 from app.database.session import init_engine
-from app.pose.factory import model_status
 from app.services.discovery import start_discovery
+from core.pose.factory import model_status
 
 log = logging.getLogger("app")
 
@@ -29,7 +29,7 @@ async def lifespan(app: FastAPI):
     setup_logging(s.log_level, s.log_dir)
     init_engine(s.database_url)
     transport = await start_discovery(s) if s.discovery_enabled else None
-    status = model_status(s)
+    status = model_status(s.pose_config())
     log.info("Motor de pose: %s | modelo: %s", s.pose_backend, status["detail"])
     if not status["ready"]:
         log.warning("El modelo no está disponible: %s", status["detail"])

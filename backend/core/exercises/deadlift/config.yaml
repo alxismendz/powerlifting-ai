@@ -1,6 +1,13 @@
 # Configuración del módulo de peso muerto. Ver nota en squat/config.yaml:
 # los "null" son umbrales pendientes de definir y validar.
 
+# FUENTES: las referencias "IPF Reglamento Técnico 2026, sec. ..." vienen de la
+# versión v0.2.0 y están PENDIENTES DE VERIFICAR contra la edición oficial del
+# reglamento (problema P4 del informe de auditoría). No usar como cita final.
+#
+# kind: reglamentario = criterio de la normativa IPF; biomecanico = parámetro
+# complementario de la literatura, no constituye una falta reglamentaria.
+
 id: deadlift
 name: Peso muerto
 recommended_view: lateral
@@ -22,6 +29,7 @@ rules:
     feature: knee_angle_at_lockout
     comparator: ">="
     threshold: null
+    kind: reglamentario
     source: "IPF Reglamento Técnico 2026, sec. 4.3, punto 2"
     feedback_fail: "Bloquea las rodillas al final"
 
@@ -30,6 +38,7 @@ rules:
     feature: hip_angle_at_lockout
     comparator: ">="
     threshold: null
+    kind: reglamentario
     source: "IPF Reglamento Técnico 2026, sec. 4.3.1, punto 2"
     feedback_fail: "Termina erguido, con la cadera completamente extendida"
 
@@ -38,6 +47,7 @@ rules:
     feature: shoulder_ahead_at_lockout
     comparator: "<="
     threshold: null
+    kind: reglamentario
     source: "IPF Reglamento Técnico 2026, sec. 4.3, punto 2"
     feedback_fail: "Lleva los hombros hacia atrás en el bloqueo"
 
@@ -46,5 +56,6 @@ rules:
     feature: ascent_reversal
     comparator: "<="
     threshold: null
+    kind: reglamentario
     source: "IPF Reglamento Técnico 2026, sec. 4.3.1, punto 1"
     feedback_fail: "La barra descendió durante la subida"

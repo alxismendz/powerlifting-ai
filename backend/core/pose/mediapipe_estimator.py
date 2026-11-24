@@ -18,8 +18,8 @@ from pathlib import Path
 
 import numpy as np
 
-from app.pose.base import Landmark, ModelInfo, PoseEstimator, PoseResult
-from app.pose.skeleton import MEDIAPIPE_INDEX
+from core.pose.base import Landmark, ModelInfo, PoseEstimator, PoseResult
+from core.pose.skeleton import MEDIAPIPE_INDEX
 
 
 class ModelNotFoundError(RuntimeError):
