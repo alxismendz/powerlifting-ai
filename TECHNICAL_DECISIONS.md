@@ -26,6 +26,15 @@ Las decisiones heredadas de v0.2.0 se revisaron en la auditoría del 24/11/2026.
 | D18 | Sin servicios en la nube ni infraestructura nueva en esta etapa | Vigente | Requisito del usuario; Docker se conserva como opcional | — |
 | D19 | Git: `main` = v0.2.0 original; trabajo en ramas `etapa-N/...`; etiqueta `v0.2.0` como punto de restauración | Vigente | No sobrescribir la rama principal; cambios revisables | — |
 
+## Hechos registrados (no son decisiones nuevas)
+
+| Fecha | Hecho | Relación |
+| --- | --- | --- |
+| 24/11/2026 | Android Gradle Plugin actualizado de 9.1.0 a 9.1.1 para compilar con el entorno de Windows (Flutter 3.50.1, Android SDK 36) | Entorno de D2; no cambia ninguna decisión |
+| 24/11/2026 | Entorno de Windows verificado manualmente con comandos individuales: Python 3.11.9, ruff sin observaciones, APK compilado e instalado en el Redmi 13 (Android 16) | Criterio de salida de la etapa 5 (ver DEVELOPMENT_ROADMAP.md) |
+| 24/11/2026 | Rediseño visual y ajustes responsivos de la app (commit `50ce5bd`) | Interfaz; falta revisar en el diff que la vista previa ML Kit conserve su aviso de que no evalúa (D13) |
+| 26/11/2026 | Pruebas del backend en Windows (Python 3.11.9, `pytest -rA`): 33 aprobadas + 1 `xfailed` (P1) y 1 advertencia no bloqueante de Starlette sobre `httpx` | Criterio de salida de la etapa 5; P1 sigue aplazado (D14) |
+
 ## Información pendiente (no se inventa)
 
 - Reglamento técnico oficial IPF (edición vigente).

@@ -1,6 +1,7 @@
 # Arquitectura de Powerlifting AI
 
-Estado: etapa 5 (refactorización). Documento vivo: se actualiza con cada etapa.
+Estado: etapa 5 (refactorización), con verificación de entorno en Windows del 24/11/2026.
+Documento vivo: se actualiza con cada etapa.
 
 El sistema es local y cliente–servidor: el teléfono Android captura y muestra; la laptop
 Windows 11 estima la pose y evalúa la técnica. El componente central es el **núcleo de
@@ -58,7 +59,9 @@ La independencia del núcleo se comprueba automáticamente en `backend/tests/tes
 
 Sin cambios respecto a v0.2.0: WebSocket `/ws/v1/stream`, mensajes binarios
 `[4 bytes longitud][encabezado JSON][JPEG]` y un solo fotograma en vuelo. Especificación en
-[docs/03_protocolo_comunicacion.md](docs/03_protocolo_comunicacion.md).
+[docs/03_protocolo_comunicacion.md](docs/03_protocolo_comunicacion.md). Verificado solo con
+el cliente simulado de las pruebas automáticas; la conexión real teléfono–laptop está
+pendiente (etapa 5, prueba manual).
 
 ## Persistencia
 
@@ -72,6 +75,12 @@ consentimiento informado.
 - Sesión con el servidor: esqueleto, métricas, fase y resumen calculados por el backend.
 - Vista previa local (ML Kit): solo esqueleto; no evalúa la técnica. La evaluación tiene una
   única fuente de verdad en el backend.
+
+Estado de la app (24/11/2026): compila con `flutter build apk --debug` (Flutter 3.50.1,
+Android SDK 36, Android Gradle Plugin 9.1.1) y se instaló en el Redmi 13 (Android 16), donde
+abre y permite navegar. El commit `50ce5bd` incluye un rediseño visual con ajustes
+responsivos de la interfaz. La sesión real con el servidor (WebSocket, captura remota y
+esqueleto del backend) aún no se ha probado.
 
 ## Escalabilidad
 

@@ -46,20 +46,23 @@ cd mobile && flutter pub get && flutter run
 En la app: **Buscar** → **Probar** → elegir ejercicio → **Iniciar sesión con el servidor**.
 Guía completa y solución de problemas: [docs/04_guia_instalacion_windows.md](docs/04_guia_instalacion_windows.md).
 
-## Estado (etapa 5, rama `etapa-5/refactor`)
+## Estado (etapa 5, rama `etapa-5/refactor`, verificación en Windows del 24/11/2026 y 26/11/2026)
 
 | Componente | Estado |
 |---|---|
 | Núcleo `backend/core` separado de FastAPI y BD | Implementado; independencia comprobada por prueba |
-| Pruebas del backend | 33 pasan + 1 `xfail` (P1) en Linux; **pendiente en Windows con Python 3.11** |
+| Pruebas del backend | Windows 11, Python 3.11.9 (`pytest -rA`, 26/11/2026): 33 aprobadas + 1 `xfailed` (P1) y 1 advertencia no bloqueante (Starlette/`httpx`); ruff sin observaciones. Usan el motor de pose simulado y el cliente de prueba de FastAPI, no el teléfono. En Linux también 33 aprobadas + 1 `xfailed` |
 | Pose MediaPipe | Verificado con el modelo `full` en una imagen real; YOLO sin probar |
 | Fases y conteo | Solo por velocidad e histéresis; umbrales sin calibrar |
 | Reglas por ejercicio | Estructura con `kind` (reglamentario/biomecánico); **umbrales en `null` a propósito**; fuentes IPF sin verificar |
 | Análisis de videos grabados | Pendiente (etapa 6) |
-| App Flutter | `flutter analyze` y `flutter test` sin errores en Linux; **pendiente compilar e instalar en el Redmi 13** |
+| App Flutter | Windows: `flutter analyze` sin errores (solo avisos informativos), `flutter test` 2 de 2, APK de depuración compilado e instalado en el Redmi 13 (Android 16); abre y permite navegar. Rediseño visual y ajustes responsivos aplicados |
+| Sesión teléfono–laptop | **Pendiente de prueba manual**: conexión WebSocket real, captura remota y esqueleto del backend. La pose en tiempo real no está validada |
 | Vista previa ML Kit | Solo esqueleto; no evalúa |
 
-Verificación en Windows: `scripts\verify_windows.bat` (resultado en `logs\verificacion_windows.txt`).
+Verificación en Windows del 24/11/2026: realizada manualmente con comandos individuales (detalle
+en [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md)). `scripts\verify_windows.bat` reúne los
+mismos pasos, pero no se usó en esa verificación.
 
 ## Documentación
 
