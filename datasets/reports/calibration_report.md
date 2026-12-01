@@ -9,6 +9,7 @@ Los valores son experimentales: dependen de datasets públicos que no son de com
 | --- | --- | --- | --- |
 | mydeadlift | 2026-12-01 | 192 | CC BY 4.0 |
 | penn_action | 2026-12-01 | 1 | No indicada en la página oficial; solo se pide citar el artículo. Uso académico, sin redistribución. |
+| repcount_a | 2026-12-01 | 4 | Uso académico según los autores; sin licencia explícita. Descarga manual desde la fuente oficial (la réplica de Hugging Face respondió 401 el 01/12/2026 y no se usa). |
 
 ## Modelo de pose frente a Penn Action
 
@@ -69,6 +70,17 @@ Mejora del error: 0.00095 (0.9%), IC 95 % [0.00073, 0.00118]. ¿Cambiar? no (no 
 - Se recomienda cambiar solo si se cumplen las cuatro comprobaciones de 'checks'. Las de mejora relativa ≥ 1 %, temblor no peor y no estar en el borde de la rejilla se añadieron el 01/12/2026 después de la primera ejecución, al ver mejoras de 0,0008 con más temblor.
 - Penn Action no publica la frecuencia de muestreo; se asumió 30 fps (afecta a beta y min_cutoff).
 - La división train/test de Penn Action es por video; el dataset no identifica sujetos.
+
+## Contador: squat (repcount_a)
+
+Señal `knee_angle`; videos: calibración 117, prueba 18. Elegido high=160.0, low=140.0 (antes {'high': None, 'low': None}).
+
+| Conjunto | MAE | MAE normalizado | OBO | Exacto | Precisión | Exhaustividad | F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| calibration | 2.128 | 0.242 | 0.650 | 0.513 | 0.681 | 0.618 | 0.648 |
+| test | 3.167 | 0.441 | 0.500 | 0.278 | 0.622 | 0.482 | 0.543 |
+| test sin origen compartido | 2.538 | 0.480 | 0.538 | 0.308 | 0.321 | 0.230 | 0.268 |
+| referencia: siempre 10 | 7.556 | 2.302 | 0.000 | 0.000 | — | — | — |
 
 ## Contador: deadlift (mydeadlift)
 
