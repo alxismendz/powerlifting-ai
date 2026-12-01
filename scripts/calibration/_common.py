@@ -26,9 +26,11 @@ def cache_dir(dataset: str, item: str) -> Path:
 
 
 def write_report(name: str, data: dict[str, Any]) -> Path:
+    """Falla (ValueError) si alguna métrica es NaN o infinita: un informe con
+    valores no finitos no debe guardarse como resultado."""
     REPORTS.mkdir(parents=True, exist_ok=True)
     p = REPORTS / f"{name}.json"
-    p.write_text(json.dumps(data, indent=2, ensure_ascii=False, default=float), encoding="utf-8")
+    p.write_text(json.dumps(data, indent=2, ensure_ascii=False, default=float, allow_nan=False), encoding="utf-8")
     print(f"Informe: {p}")
     return p
 

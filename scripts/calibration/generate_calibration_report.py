@@ -46,17 +46,25 @@ def main() -> None:
 
     filt = _load("filters_penn_action")
     if filt:
-        t = filt["test"]
         lines += ["## Filtro One Euro", "",
                   f"Actual: min_cutoff={filt['current']['min_cutoff']}, beta={filt['current']['beta']}. "
-                  f"Elegido en entrenamiento: min_cutoff={filt['selected_on_train']['min_cutoff']}, "
-                  f"beta={filt['selected_on_train']['beta']}.", "",
-                  "| Prueba | Error | Temblor | Retraso (fot.) | PCK@0,1 |", "| --- | --- | --- | --- | --- |"]
-        for k, v in t.items():
-            lines.append(f"| {k} | {_fmt(v['error'], 4)} | {_fmt(v['jitter'], 4)} | {_fmt(v['lag_frames'], 1)} | {_fmt(v['pck@0.1'])} |")
-        r = filt["test_error_reduction"]
-        lines += ["", f"Reducción del error en prueba: {r['mean']} (IC 95 % {r['ci95']}). "
-                      f"¿Se recomienda cambiar? {'sí' if filt['recommend_change'] else 'no'}.", ""]
+                  f"Fotogramas excluidos por cuadro de tamaño 0: {filt.get('excluded_zero_bbox_frames')}.", ""]
+        for gname, g in filt["groups"].items():
+            if "test" not in g:
+                lines += [f"**{gname}:** {g.get('error')}", ""]
+                continue
+            sel, r = g["selected_on_train"], g["test_error_reduction"]
+            lines += [f"**{gname}** (entrenamiento {g['train_sequences']}, prueba {g['test_sequences']}): "
+                      f"elegido min_cutoff={sel['min_cutoff']}, beta={sel['beta']}.", "",
+                      "| Prueba | Error | Temblor | Retraso (fot.) | PCK@0,1 |", "| --- | --- | --- | --- | --- |"]
+            for k, v in g["test"].items():
+                lines.append(f"| {k} | {_fmt(v['error'], 4)} | {_fmt(v['jitter'], 4)} | {_fmt(v['lag_frames'], 1)} | "
+                             f"{_fmt(v['pck@0.1'])} |")
+            failed = [k for k, ok in g["checks"].items() if not ok]
+            lines += ["", f"Mejora del error: {r['mean']} ({r['relative']:.1%}), IC 95 % {r['ci95']}. "
+                          f"¿Cambiar? {'sí' if g['recommend_change'] else 'no'}"
+                          + (f" (no cumple: {', '.join(failed)})." if failed else "."), ""]
+        lines += [f"- {n}" for n in filt["notes"]] + [""]
 
     for ex in ("squat", "deadlift"):
         c = _load(f"counter_{ex}")

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -158,3 +159,14 @@ def _touch(root, *names):
     for n in names:
         (root / n).write_bytes(b"")
     return root
+
+
+def test_penn_zero_size_bbox_is_excluded():
+    seq = datasets.PennSequence(
+        "x", "squat", "side", False, Path("."), np.zeros((3, len(datasets.JOINTS_EVAL), 2)),
+        np.ones((3, len(datasets.JOINTS_EVAL)), bool),
+        np.array([[0, 0, 10, 20], [5, 5, 5, 5], [0, 0, 30, 10]], float), (480, 640))
+    al = penn_eval.align(seq, 3)
+    assert al.invalid_scale_frames == 1 and not al.visible[1].any()
+    err = penn_eval.position_error(np.ones_like(al.gt), al)
+    assert np.isnan(err[1]).all() and np.isfinite(err[[0, 2]]).all()

@@ -44,11 +44,19 @@ class Aligned:
     visible: np.ndarray
     scale: np.ndarray
     n: int
+    invalid_scale_frames: int = 0
 
 
 def align(seq: PennSequence, n_frames: int) -> Aligned:
+    """Recorta a la longitud común. Los fotogramas cuyo cuadro de persona
+    tiene tamaño 0 (existen en Penn Action, p. ej. 0374 y 1825) no permiten
+    normalizar: se excluyen de toda métrica y se cuentan aparte."""
     n = min(n_frames, seq.xy.shape[0])
-    return Aligned(seq.xy[:n], seq.visible[:n], seq.scale[:n], n)
+    scale = seq.scale[:n].astype(float)
+    bad = ~(scale > 0)
+    scale = np.where(bad, np.nan, scale)
+    visible = seq.visible[:n] & ~bad[:, None]
+    return Aligned(seq.xy[:n], visible, scale, n, int(bad.sum()))
 
 
 def flip_mask(pred: np.ndarray, gt: np.ndarray, visible: np.ndarray) -> np.ndarray:

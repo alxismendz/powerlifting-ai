@@ -36,7 +36,7 @@ def main() -> None:
         "sequences": 0, "frames": 0, "detected": 0, "inference_ms": [],
         "pck": {k: [0, 0] for k in ("raw_0.1", "raw_0.2", "raw_flip_0.2", "filtered_0.2", "filtered_flip_0.2")},
         "angles": defaultdict(list), "jitter_raw": [], "jitter_filtered": [], "jitter_annotation": [],
-        "flipped_frames": 0,
+        "flipped_frames": 0, "invalid_scale_frames": 0,
     })
     for seq, frames, meta in load_pairs():
         al = penn_eval.align(seq, len(frames))
@@ -51,6 +51,7 @@ def main() -> None:
             g["frames"] += al.n
             g["detected"] += sum(fr.detected for fr in frames)
             g["flipped_frames"] += int(mask.sum())
+            g["invalid_scale_frames"] += al.invalid_scale_frames
             if meta.get("mean_inference_ms") is not None:
                 g["inference_ms"].append(meta["mean_inference_ms"])
             for name, p, alpha in (("raw_0.1", raw, .1), ("raw_0.2", raw, .2), ("raw_flip_0.2", raw_f, .2),
@@ -64,6 +65,8 @@ def main() -> None:
                     for label, p in (("raw", raw_f), ("filtered", filt_f)):
                         err = np.abs(penn_eval.angle_series(p, None, ang, side) - ref)
                         g["angles"][f"{ang}_{label}"].extend(err[~np.isnan(ref)].tolist())
+            if np.isnan(al.scale).all():
+                continue
             s = float(np.nanmedian(al.scale))
             for j in range(raw.shape[1]):
                 for lab, arr in (("jitter_raw", raw_f), ("jitter_filtered", filt_f), ("jitter_annotation", al.gt)):
@@ -76,6 +79,7 @@ def main() -> None:
         report["groups"][key] = {
             "sequences": g["sequences"], "frames": g["frames"],
             "detection_rate": round(g["detected"] / g["frames"], 4) if g["frames"] else None,
+            "excluded_zero_bbox_frames": g["invalid_scale_frames"],
             "lr_swapped_frames_rate": round(g["flipped_frames"] / g["frames"], 4) if g["frames"] else None,
             "mean_inference_ms": round(float(np.mean(g["inference_ms"])), 2) if g["inference_ms"] else None,
             "pck": {k: round(ok / tot, 4) if tot else None for k, (ok, tot) in g["pck"].items()},
@@ -90,6 +94,7 @@ def main() -> None:
         "el PCK 'flip' es una cota optimista; el PCK sin 'flip' es la cota pesimista.",
         "Los ángulos de referencia salen de puntos anotados a mano en 2D: miden la concordancia con el anotador, "
         "no el ángulo anatómico 3D.",
+        "Los fotogramas con cuadro de persona de tamaño 0 se excluyen (excluded_zero_bbox_frames).",
         "La cabeza de Penn Action no se evalúa (no hay equivalente exacto en el esqueleto canónico).",
     ]
     write_report("pose_penn_action", report)
