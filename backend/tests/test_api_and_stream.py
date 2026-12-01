@@ -62,3 +62,37 @@ def test_bad_start_message(client):
     with client.websocket_connect("/ws/v1/stream") as ws:
         ws.send_json({"type": "start", "exercise": "curl_biceps"})
         assert ws.receive_json()["code"] == "bad_start"
+
+
+
+def test_close_after_client_disconnect_is_silent(client):
+    """Sesión real 2026-12-01: ws.close() lanzó WebSocketDisconnect porque el
+    teléfono ya se había desconectado. El handler debe terminar sin excepción."""
+    import asyncio
+
+    from fastapi import WebSocketDisconnect
+
+    from app.api.ws_stream import stream
+
+    class ClientAlreadyGone:
+        client = None
+
+        def __init__(self):
+            self.sent, self.close_calls = [], 0
+
+        async def accept(self):
+            pass
+
+        async def receive_text(self):
+            return "no-es-json"
+
+        async def send_json(self, data):
+            self.sent.append(data)
+
+        async def close(self, code=1000, reason=None):
+            self.close_calls += 1
+            raise WebSocketDisconnect(code=1006)
+
+    ws = ClientAlreadyGone()
+    asyncio.run(stream(ws, token=None))  # no debe propagar WebSocketDisconnect
+    assert ws.sent[0]["code"] == "bad_start" and ws.close_calls == 1

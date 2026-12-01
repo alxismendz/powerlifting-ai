@@ -144,5 +144,7 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
             _active -= 1
         try:
             await ws.close()
-        except RuntimeError:
+        except (RuntimeError, WebSocketDisconnect):
+            # El cliente ya cerró (p. ej. el teléfono finalizó y se desconectó
+            # antes del cierre del servidor): no hay nada más que cerrar.
             pass
