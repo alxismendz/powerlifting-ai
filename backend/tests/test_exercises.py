@@ -73,3 +73,11 @@ def test_counter_status_is_explicit_and_consistent(tmp_path):
     bad.write_text(base.replace("status: experimental", "status: validadisimo"), encoding="utf-8")
     with pytest.raises(ValueError):
         ExerciseConfig.load(bad)
+
+
+def test_active_window_trims_idle_time():
+    cfg = replace(load_config("squat"), high=150.0, low=110.0)
+    s = _run_fake_squat(cfg).summary()
+    w = s["active_window"]
+    assert w is not None and w["start_t"] <= s["reps"][0]["start_t"] and w["end_t"] >= s["reps"][-1]["end_t"]
+    assert create_analyzer("squat").summary()["active_window"] is None  # sin repeticiones
