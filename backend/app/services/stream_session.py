@@ -129,7 +129,8 @@ class StreamSession:
         if self.recorder is not None:
             self.recorder.record(
                 header.seq, header.ts / 1000.0,
-                {"detected": pose.detected, "landmarks": landmarks, "metrics": metrics}, jpeg,
+                {"detected": pose.detected, "image": {"w": w, "h": h}, "landmarks": landmarks,
+                 "metrics": metrics}, jpeg,
             )
         return message
 
