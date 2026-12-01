@@ -1,0 +1,48 @@
+{
+  "_nota": "Fuentes de datos externas de la etapa 7. Los datos NO se suben al repositorio (datasets/external/*/original está en .gitignore); solo este manifiesto, los README y los scripts. 'redistribuible' indica si la licencia permitiría publicarlos; aun así no se publican.",
+  "datasets": {
+    "penn_action": {
+      "nombre": "Penn Action Dataset",
+      "fuente": "University of Pennsylvania (Zhang, Zhu y Derpanis, ICCV 2013)",
+      "pagina": "https://dreamdragon.github.io/PennAction",
+      "descarga": {
+        "tipo": "url",
+        "url": "https://www.cis.upenn.edu/~kostas/Penn_Action.tar.gz",
+        "archivo": "Penn_Action.tar.gz"
+      },
+      "licencia": "No indicada en la página oficial; solo se pide citar el artículo. Uso académico, sin redistribución.",
+      "redistribuible": false,
+      "cita": "W. Zhang, M. Zhu, K. Derpanis. From Actemes to Action: A Strongly-supervised Representation for Detailed Action Understanding. ICCV 2013.",
+      "uso": "Evaluación del modelo de pose (PCK, error angular 2D) y del filtro One Euro frente a 13 articulaciones anotadas a mano por fotograma, clases 'squats' y 'bench_press'."
+    },
+    "repcount_a": {
+      "nombre": "RepCount (parte A)",
+      "fuente": "ShanghaiTech SVIP Lab (Hu et al., TransRAC, CVPR 2022)",
+      "pagina": "https://svip-lab.github.io/dataset/RepCount_dataset.html",
+      "descarga": {
+        "tipo": "huggingface",
+        "repo": "momo321654/RepCountA-videos",
+        "filtro_accion": "squat",
+        "oficial_manual": "OneDrive (código 'repcount') o Baidu (código 'svip'), enlaces en la página oficial"
+      },
+      "licencia": "Uso académico según los autores; sin licencia explícita. La réplica de Hugging Face es de un tercero y se contrasta con los totales oficiales.",
+      "redistribuible": false,
+      "cita": "H. Hu, S. Dong, Y. Zhao, D. Lian, Z. Li, S. Gao. TransRAC: Encoding Multi-scale Temporal Correlation with Transformers for Repetitive Action Counting. CVPR 2022.",
+      "uso": "Calibración y evaluación del contador de sentadillas: conteo anotado y fotogramas de inicio/fin de cada ciclo."
+    },
+    "mydeadlift": {
+      "nombre": "MyDeadlift Dataset: Labeled Deadlift Videos and Biomechanical Angle Data",
+      "fuente": "Duta Wacana Christian University (Mendeley Data, DOI 10.17632/w5prmmxyt9.1)",
+      "pagina": "https://data.mendeley.com/datasets/w5prmmxyt9/1",
+      "descarga": {
+        "tipo": "mendeley",
+        "id": "w5prmmxyt9",
+        "version": 1
+      },
+      "licencia": "CC BY 4.0",
+      "redistribuible": true,
+      "cita": "Virginia, G. (2026). MyDeadlift Dataset: Labeled Deadlift Videos and Biomechanical Angle Data. Mendeley Data, V1. doi:10.17632/w5prmmxyt9.1 (la página nombra como autores a Ivan Conanta y Gloria Virginia; la cita generada por Mendeley solo a G. Virginia).",
+      "uso": "Contador de peso muerto (1 repetición por video), consistencia de ángulos frente a los publicados y capacidad discriminante de las variables (correcto / espalda redondeada / rodillas por delante de la punta del pie), con división por sujeto."
+    }
+  }
+}
