@@ -62,8 +62,10 @@ valor anterior y el informe que los justifica, y se marcan como experimentales.
 
 ## Resultados del 01/12/2026 (laptop, `datasets/reports/`)
 
-Descargados: MyDeadlift (192 archivos, 134 MB) y Penn Action (3,2 GB). RepCount no se descargó: la
-réplica de Hugging Face respondió 401 y la fuente oficial requiere descarga manual.
+Descargados: MyDeadlift (192 archivos, 134 MB) y Penn Action (3,2 GB). RepCount A (9,7 GB) se descargó a
+mano desde el OneDrive oficial (la réplica de Hugging Face respondió 401). En RepCount la sentadilla se
+etiqueta `squat` (105) y `squant` (30); una fila de flexiones sin `count` se omite; 12 videos de YouTube
+aportan clips a más de una división y el origen de los 30 `squant` es desconocido.
 
 | Componente | Resultado | Decisión |
 | --- | --- | --- |
@@ -71,7 +73,7 @@ réplica de Hugging Face respondió 401 y la fuente oficial requiere descarga ma
 | Pose, press de banca (140 secuencias) | Detección 83,3 %; PCK@0,2 0,27 / 0,61; MAE filtrado codo 32,2° | El ángulo del codo no es un criterio preciso en estas tomas |
 | Filtro One Euro | Mejor par 5,0/0,5 (borde de la rejilla): mejora del error 0,9 % en sentadilla y nula en banca, con más temblor | Se mantiene 1,0/0,05 |
 | Contador de peso muerto (MyDeadlift) | high 155 / low 75: 59/60 videos de prueba exactos (sujetos 04 y 07) | Candidato experimental anotado en `config.yaml`; no aplicado (1 repetición por video, sin intervalos) |
-| Contador de sentadilla | Sin datos (falta RepCount) | Pendiente |
+| Contador de sentadilla (RepCount A, 135 clips: 117 calibración, 18 prueba) | high 160 / low 140: MAE 3,17 rep./video, exacto 5/18, OBO 0,50, F1 0,54 en prueba (referencia trivial: MAE 7,56). Sin los 5 clips de prueba de origen compartido conocido: MAE 2,54, F1 0,27 | Anotado en `config.yaml` como historial; no aplicado |
 | Contador de press de banca | Sin dataset público con repeticiones | Pendiente de grabaciones propias |
 | Ángulos del peso muerto frente a los publicados | MAE 8,1° rodilla, 6,5° cadera, 5,0° tronco; r 0,94–0,97 | Consistencia entre implementaciones, no exactitud |
 | Descriptores de errores (MyDeadlift) | Inclinación máxima del tronco: AUC 0,998 en prueba para espalda redondeada; resultados inestables en rodillas por delante del pie | Sin reglas nuevas: 2 sujetos de prueba, 8 combinaciones |

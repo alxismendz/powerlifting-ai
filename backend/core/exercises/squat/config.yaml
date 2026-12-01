@@ -24,6 +24,13 @@ counter:
   low: null           # umbral bajo (punto crítico) – calibrar
   rest_high: true     # en reposo la rodilla está extendida (señal alta)
   min_duration_s: 0.5 # descarta oscilaciones breves (parámetro de señal)
+  # Historial de calibración (no aplicado: high/low siguen en null).
+  # 2026-12-01, etapa 7: mejor par high=160, low=140 con RepCount A (117 clips
+  #   de calibración, 18 de prueba; datasets/reports/counter_squat.json). En
+  #   prueba: MAE 3,17 repeticiones por video, exacto 5/18, OBO 0,50, F1 0,54.
+  #   Insuficiente para activarlo: videos de fitness desde cualquier ángulo,
+  #   sin sujetos identificados y con clips del mismo video de YouTube en
+  #   varias divisiones. 140° solo segmenta; no es un criterio de profundidad.
   # Ventanas para observar la posición inicial y final reales (P1/E5). No son
   # criterios técnicos: solo delimitan dónde buscar el bloqueo (máximo del
   # ángulo). Valor inicial de 1 s, a revisar con las grabaciones reales.
