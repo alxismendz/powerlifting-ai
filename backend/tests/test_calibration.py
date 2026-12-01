@@ -170,3 +170,31 @@ def test_penn_zero_size_bbox_is_excluded():
     assert al.invalid_scale_frames == 1 and not al.visible[1].any()
     err = penn_eval.position_error(np.ones_like(al.gt), al)
     assert np.isnan(err[1]).all() and np.isfinite(err[[0, 2]]).all()
+
+
+def test_repcount_squant_split_folders_and_origins(tmp_path):
+    import zipfile
+
+    ann = tmp_path / "LLSP" / "annotation"
+    ann.mkdir(parents=True)
+    head = ",type,name,count,L1,L2,L3,L4\n"
+    (ann / "train.csv").write_text(head + "0,squat,stu1_1.mp4,1,0,30,,\n1,squant,test9.mp4,2,5,20,20,40\n",
+                                   encoding="utf-8")
+    (ann / "test.csv").write_text(head + "0,squat,stu2_2.mp4,0,,,,\n", encoding="utf-8")
+    for split, name in (("train", "stu1_1.mp4"), ("train", "test9.mp4"), ("test", "stu2_2.mp4")):
+        _touch(tmp_path / "LLSP" / "video" / split, name)
+    od = tmp_path / "LLSP" / "original_data"
+    od.mkdir()
+    sheet = ('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+             '<row r="1"><c r="B1" t="inlineStr"><is><t>vid</t></is></c><c r="C1" t="inlineStr"><is><t>rename</t></is></c></row>'
+             '<row r="2"><c r="B2" t="inlineStr"><is><t>YT1</t></is></c><c r="C2" t="inlineStr"><is><t>stu1_1</t></is></c></row>'
+             '<row r="3"><c r="B3" t="inlineStr"><is><t>YT1</t></is></c><c r="C3" t="inlineStr"><is><t>stu2_2</t></is></c></row>'
+             '</sheetData></worksheet>')
+    with zipfile.ZipFile(od / "filename_mapping.xlsx", "w") as z:
+        z.writestr("xl/worksheets/sheet1.xml", sheet)
+    vids = {v.name: v for v in datasets.load_repcount(tmp_path)}
+    assert all(datasets.is_repcount_squat(v.action) for v in vids.values())
+    assert vids["test9.mp4"].split == "train" and vids["test9.mp4"].path.parent.name == "train"
+    assert vids["stu2_2.mp4"].count == 0 and vids["stu2_2.mp4"].cycles == []
+    assert vids["stu1_1.mp4"].origin == vids["stu2_2.mp4"].origin == "YT1"
+    assert vids["test9.mp4"].origin is None

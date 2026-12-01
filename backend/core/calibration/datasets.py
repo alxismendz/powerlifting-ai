@@ -87,6 +87,15 @@ def iter_penn(root: Path, actions: set[str] | None = None) -> Iterator[PennSeque
 
 
 # ------------------------------------------------------------------ RepCount
+# Etiquetas reales de la sentadilla en RepCount A (comprobado el 01/12/2026 en
+# annotation/*.csv): "squat" (clips stu*) y "squant" (clips train*/val*/test*).
+REPCOUNT_SQUAT_LABELS = frozenset({"squat", "squant"})
+
+
+def is_repcount_squat(action: str) -> bool:
+    return action.strip().lower() in REPCOUNT_SQUAT_LABELS
+
+
 @dataclass
 class CountedVideo:
     name: str
@@ -96,6 +105,7 @@ class CountedVideo:
     split: str = ""
     path: Path | None = None
     subject: str | None = None
+    origin: str | None = None  # p. ej. ID del video de YouTube del que sale el clip
 
 
 def _pairs(bounds: list[int]) -> list[tuple[int, int]]:
@@ -123,16 +133,81 @@ def load_repcount_json(path: Path, split: str) -> list[CountedVideo]:
 
 
 def load_repcount(root: Path) -> list[CountedVideo]:
-    """Busca las anotaciones de train/valid/test en CSV o JSON y enlaza los videos."""
-    videos = {p.name: p for p in root.rglob("*") if p.suffix.lower() in VIDEO_EXT}
+    """Anotaciones de train/valid/test (CSV oficial o JSON) con su video.
+
+    La división se toma del archivo de anotación y el video se busca primero
+    en una carpeta con el nombre de la división (``video/<división>/``): el
+    prefijo del nombre del video (train*, val*, test*) NO indica la división.
+    """
+    by_split: dict[str, dict[str, Path]] = {}
+    any_split: dict[str, Path] = {}
+    for p in root.rglob("*"):
+        if p.suffix.lower() in VIDEO_EXT:
+            any_split.setdefault(p.name, p)
+            by_split.setdefault(p.parent.name.lower(), {})[p.name] = p
     out: list[CountedVideo] = []
     for split in ("train", "valid", "validation", "test"):
-        for ann in sorted(root.rglob(f"{split}*.csv")) + sorted(root.rglob(f"{split}*annotations*.json")):
+        norm = "valid" if split == "validation" else split
+        for ann in sorted(root.rglob(f"{split}.csv")) + sorted(root.rglob(f"{split}*annotations*.json")):
             loader = load_repcount_csv if ann.suffix == ".csv" else load_repcount_json
-            for v in loader(ann, "valid" if split == "validation" else split):
-                v.path = videos.get(v.name)
+            for v in loader(ann, norm):
+                v.path = by_split.get(split, {}).get(v.name) or by_split.get(norm, {}).get(v.name) \
+                    or any_split.get(v.name)
                 out.append(v)
+    origins = load_repcount_origins(root)
+    for v in out:
+        v.origin = origins.get(Path(v.name).stem)
     return out
+
+
+def _xlsx_rows(path: Path) -> list[list[str]]:
+    """Primera hoja de un .xlsx como filas de texto, sin dependencias externas."""
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    with zipfile.ZipFile(path) as z:
+        shared = []
+        if "xl/sharedStrings.xml" in z.namelist():
+            for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall("m:si", ns):
+                shared.append("".join(t.text or "" for t in si.iter(f"{{{ns['m']}}}t")))
+        sheet = sorted(n for n in z.namelist() if n.startswith("xl/worksheets/sheet"))[0]
+        rows = []
+        for r in ET.fromstring(z.read(sheet)).iter(f"{{{ns['m']}}}row"):
+            cells: dict[int, str] = {}
+            for c in r.findall("m:c", ns):
+                ref = re.match(r"([A-Z]+)", c.get("r", "A")).group(1)
+                col = 0
+                for ch in ref:
+                    col = col * 26 + ord(ch) - 64
+                v = c.find("m:v", ns)
+                is_ = c.find("m:is", ns)
+                if c.get("t") == "s" and v is not None:
+                    val = shared[int(v.text)]
+                elif is_ is not None:
+                    val = "".join(t.text or "" for t in is_.iter(f"{{{ns['m']}}}t"))
+                else:
+                    val = v.text if v is not None else ""
+                cells[col - 1] = val or ""
+            rows.append([cells.get(i, "") for i in range(max(cells) + 1)] if cells else [])
+    return rows
+
+
+def load_repcount_origins(root: Path) -> dict[str, str]:
+    """{nombre del clip sin extensión: ID de YouTube} desde
+    ``original_data/filename_mapping.xlsx`` (columnas ``vid`` y ``rename``).
+    Solo cubre los clips ``stu*``; el resto queda sin origen conocido."""
+    path = next(iter(root.rglob("filename_mapping.xlsx")), None)
+    if path is None:
+        return {}
+    rows = _xlsx_rows(path)
+    if not rows:
+        return {}
+    head = [h.strip().lower() for h in rows[0]]
+    if "vid" not in head or "rename" not in head:
+        return {}
+    iv, ir = head.index("vid"), head.index("rename")
+    return {r[ir].strip(): r[iv].strip() for r in rows[1:] if len(r) > max(iv, ir) and r[ir].strip()}
 
 
 # ---------------------------------------------------------------- MyDeadlift

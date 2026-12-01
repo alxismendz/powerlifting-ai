@@ -95,9 +95,15 @@ def main() -> None:
                   {"source": str(s.frames_dir), "action": s.action, "view": s.view, "fps_assumed": a.penn_fps})
                  for s in seqs]
     elif a.dataset == "repcount_a":
-        vids = [v for v in datasets.load_repcount(root) if "squat" in v.action.lower() and v.path][: a.limit]
+        allv = [v for v in datasets.load_repcount(root) if datasets.is_repcount_squat(v.action)]
+        missing = [v.name for v in allv if v.path is None]
+        if missing:
+            print(f"AVISO: {len(missing)} filas de sentadilla sin video, p. ej. {missing[:3]}")
+        vids = [v for v in allv if v.path][: a.limit]
+        print({sp: sum(v.split == sp for v in vids) for sp in ("train", "valid", "test")})
         items = [(f"{v.split}_{v.path.stem}", (lambda v=v: iter_video(v.path, 0, a.max_side)),
-                  {"source": str(v.path), "split": v.split, "count": v.count}) for v in vids]
+                  {"source": str(v.path.relative_to(root)), "split": v.split, "count": v.count,
+                   "label": v.action, "origin": v.origin}) for v in vids]
     else:
         vids, unknown = datasets.load_mydeadlift(root)
         if unknown:

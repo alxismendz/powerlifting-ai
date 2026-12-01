@@ -75,8 +75,14 @@ def main() -> None:
                   f"Elegido high={c['selected']['high']}, low={c['selected']['low']} (antes {c['previous']}).", "",
                   "| Conjunto | MAE | MAE normalizado | OBO | Exacto | Precisión | Exhaustividad | F1 |",
                   "| --- | --- | --- | --- | --- | --- | --- | --- |"]
-        for k in ("calibration", "test"):
-            m, i = c[k]["count"], c[k]["intervals"] or {}
+        rows = [(k, c[k]) for k in ("calibration", "test")]
+        if c.get("test_without_shared_origin"):
+            rows.append(("test sin origen compartido", c["test_without_shared_origin"]))
+        if c.get("baseline_constant_median"):
+            b = c["baseline_constant_median"]
+            rows.append((f"referencia: siempre {b['prediction']}", {"count": b["test"], "intervals": None}))
+        for k, block in rows:
+            m, i = block["count"], block["intervals"] or {}
             lines.append(f"| {k} | {_fmt(m['mae'])} | {_fmt(m['mae_normalized'])} | {_fmt(m['obo'])} | {_fmt(m['exact'])} | "
                          f"{_fmt(i.get('precision'))} | {_fmt(i.get('recall'))} | {_fmt(i.get('f1'))} |")
         lines.append("")
