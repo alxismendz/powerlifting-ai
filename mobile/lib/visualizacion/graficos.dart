@@ -21,7 +21,8 @@ const Color _rango = Color(0xFF5B7BA6);
 
 TextPainter _texto(String t, {double tam = 10, Color color = textoSecundario, FontWeight peso = FontWeight.w500}) =>
     TextPainter(
-      text: TextSpan(text: t, style: TextStyle(fontFamily: fuenteGraficos, fontSize: tam, color: color, fontWeight: peso)),
+      text: TextSpan(
+          text: t, style: TextStyle(fontFamily: fuenteGraficos, fontSize: tam, color: color, fontWeight: peso)),
       textDirection: TextDirection.ltr,
     )..layout();
 
@@ -121,7 +122,6 @@ class _PintorMedidor extends CustomPainter {
       canvas.drawCircle(centro + d * radio, grosor * 0.55, Paint()..color = acentoInterfaz);
       canvas.drawCircle(centro, 3.5, Paint()..color = textoPrincipal);
     }
-
   }
 
   @override

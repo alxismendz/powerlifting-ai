@@ -253,4 +253,17 @@ void main() {
       expect(obs.any((o) => o.tipo == TipoObservacion.captura), isTrue);
     });
   });
+
+  testWidgets('umbral borrador: el veredicto se marca como borrador', (t) async {
+    const regla = ReglaEvaluada('squat_lockout_end', 'Rodillas bloqueadas al final', 'reglamentario', 'no_cumple',
+        150, 165, 'Termina con las rodillas completamente extendidas',
+        caracteristica: 'knee_angle_end', comparador: '>=', estadoUmbral: 'borrador');
+    final obs = generarPropuesta(ejercicio: 'squat', repeticiones: [
+      const RepeticionRegistrada(1, {'knee_angle_end': 150}, [regla]),
+    ]);
+    expect(obs.first.tipo, TipoObservacion.corregir);
+    expect(obs.first.borrador, isTrue);
+    await t.pumpWidget(_app(const Scaffold(body: EscalaRegla(regla: regla))));
+    expect(find.text('Borrador, no validado'), findsOneWidget);
+  });
 }

@@ -109,7 +109,8 @@ class PintorAngulos extends CustomPainter {
     final dir = Offset(math.cos(medio + math.pi), math.sin(medio + math.pi));
     final tp = TextPainter(
       text: TextSpan(
-          text: texto, style: const TextStyle(
+          text: texto,
+          style: const TextStyle(
               fontFamily: fuenteGraficos, color: textoPrincipal, fontSize: 13, fontWeight: FontWeight.w800)),
       textDirection: TextDirection.ltr,
     )..layout();

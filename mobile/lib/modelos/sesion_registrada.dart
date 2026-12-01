@@ -42,9 +42,13 @@ class ReglaEvaluada {
   final String caracteristica;
   final String comparador;
   final String fuente;
+  /// Madurez del umbral: pendiente | borrador | validado (vacío en sesiones antiguas).
+  final String estadoUmbral;
+
+  bool get esBorrador => estadoUmbral == 'borrador';
 
   const ReglaEvaluada(this.id, this.descripcion, this.tipo, this.estado, this.valor, this.umbral, this.mensaje,
-      {this.caracteristica = '', this.comparador = '', this.fuente = ''});
+      {this.caracteristica = '', this.comparador = '', this.fuente = '', this.estadoUmbral = ''});
 
   factory ReglaEvaluada.desdeJson(Map<String, dynamic> j) => ReglaEvaluada(
         j['rule_id'] as String? ?? '',
@@ -57,6 +61,7 @@ class ReglaEvaluada {
         caracteristica: j['feature'] as String? ?? '',
         comparador: j['comparator'] as String? ?? '',
         fuente: j['source'] as String? ?? '',
+        estadoUmbral: j['threshold_status'] as String? ?? '',
       );
 }
 

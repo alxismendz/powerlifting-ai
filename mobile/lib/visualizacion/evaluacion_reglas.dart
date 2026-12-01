@@ -13,6 +13,7 @@ import '../tema/paleta.dart';
 import 'catalogo_metricas.dart';
 import 'estados_regla.dart';
 import 'graficos.dart';
+import 'panel_propuesta.dart' show EtiquetaBorrador;
 
 /// Cuenta los estados de todas las reglas de varias repeticiones.
 Map<String, int> contarEstados(Iterable<RepeticionRegistrada> reps) {
@@ -146,6 +147,10 @@ class EscalaRegla extends StatelessWidget {
             Text(estado.nombre, style: TextStyle(fontSize: 12, color: estado.color, fontWeight: FontWeight.w700)),
           ]),
         ]),
+        if (regla.esBorrador && regla.umbral != null)
+          const Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: Align(alignment: Alignment.centerLeft, child: EtiquetaBorrador())),
         const SizedBox(height: 2),
         Text(
             regla.tipo == 'reglamentario'
@@ -236,7 +241,9 @@ class _PintorEscalaRegla extends CustomPainter {
     // Extremos del eje.
     for (final (v, izq) in [(info.minimo, true), (info.maximo, false)]) {
       final t = TextPainter(
-        text: TextSpan(text: info.formatear(v), style: const TextStyle(fontFamily: fuenteGraficos, fontSize: 9, color: textoSecundario)),
+        text: TextSpan(
+            text: info.formatear(v),
+            style: const TextStyle(fontFamily: fuenteGraficos, fontSize: 9, color: textoSecundario)),
         textDirection: TextDirection.ltr,
       )..layout();
       t.paint(canvas, Offset(izq ? 0 : size.width - t.width, y + alto + 3));
