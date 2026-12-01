@@ -47,7 +47,7 @@ rules:
     comparator: ">="
     threshold: null
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.3, punto 2"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3, punto 2)"
     feedback_fail: "Bloquea las rodillas al final"
 
   - id: deadlift_hip_lockout
@@ -56,7 +56,7 @@ rules:
     comparator: ">="
     threshold: null
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.3.1, punto 2"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3.1, punto 2)"
     feedback_fail: "Termina erguido, con la cadera completamente extendida"
 
   - id: deadlift_shoulders_back
@@ -65,7 +65,7 @@ rules:
     comparator: "<="
     threshold: null
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.3, punto 2"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3, punto 2)"
     feedback_fail: "Lleva los hombros hacia atrás en el bloqueo"
 
   - id: deadlift_no_downward_movement
@@ -74,5 +74,5 @@ rules:
     comparator: "<="
     threshold: null
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.3.1, punto 1"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3.1, punto 1)"
     feedback_fail: "La barra descendió durante la subida"

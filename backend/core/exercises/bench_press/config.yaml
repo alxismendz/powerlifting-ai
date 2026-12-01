@@ -40,7 +40,7 @@ rules:
     comparator: ">="
     threshold: null
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
     feedback_fail: "Extiende completamente los codos al final"
 
   # PENDIENTE DE VERIFICAR (E6): el texto del Reglamento Técnico IPF vigente
@@ -56,7 +56,7 @@ rules:
     comparator: ">="
     threshold: null
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
     feedback_fail: "Baja más: los codos no llegaron al nivel de los hombros"
 
   - id: bench_pause
@@ -65,7 +65,7 @@ rules:
     comparator: ">="
     threshold: null
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
     feedback_fail: "Mantén la barra inmóvil en el pecho antes de empujar"
 
   - id: bench_symmetry

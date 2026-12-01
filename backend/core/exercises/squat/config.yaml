@@ -59,7 +59,7 @@ rules:
     comparator: ">"
     threshold: null   # p. ej. 0 + margen de tolerancia calibrado (centro articular ≠ pliegue)
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.1, punto 3"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1, punto 3)"
     feedback_fail: "Falta profundidad: la cadera no bajó del nivel de la rodilla"
     feedback_pass: "Profundidad adecuada"
 
@@ -69,7 +69,7 @@ rules:
     comparator: ">="
     threshold: null
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.1.1, punto 3"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1.1, punto 3)"
     feedback_fail: "Inicia con las rodillas completamente extendidas"
 
   - id: squat_lockout_end
@@ -78,7 +78,7 @@ rules:
     comparator: ">="
     threshold: null
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.1.1, punto 3"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1.1, punto 3)"
     feedback_fail: "Termina con las rodillas completamente extendidas"
 
   - id: squat_no_downward_movement
@@ -87,7 +87,7 @@ rules:
     comparator: "<="
     threshold: null
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.1.1"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1.1)"
     feedback_fail: "Se detectó un descenso durante la subida (doble rebote)"
 
   - id: squat_trunk_inclination
