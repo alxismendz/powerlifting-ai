@@ -59,6 +59,8 @@ class RuleResult:
     feature: str = ""
     comparator: str = ""
     threshold_status: str = "pendiente"
+    draft_reference: float | None = None
+    draft_reference_note: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -73,6 +75,8 @@ class RuleResult:
             "feature": self.feature,
             "comparator": self.comparator,
             "threshold_status": self.threshold_status,
+            "draft_reference": self.draft_reference,
+            "draft_reference_note": self.draft_reference_note,
         }
 
 
@@ -88,6 +92,10 @@ class RuleSpec:
     feedback_fail: str = ""
     feedback_pass: str = ""
     threshold_status: str = ""
+    # Valor de referencia calculado como borrador (docs/11) que NO se usa para
+    # decidir: el cliente puede dibujarlo junto a la medida, sin veredicto.
+    draft_reference: float | None = None
+    draft_reference_note: str = ""
 
     def __post_init__(self) -> None:
         if self.comparator not in COMPARATORS:
@@ -109,17 +117,20 @@ class RuleSpec:
         if self.threshold is None:
             return RuleResult(self.id, self.description, self.kind, RuleStatus.NOT_CONFIGURED, value,
                               None, self.source, "Criterio pendiente de definir y validar",
-                              self.feature, self.comparator, self.threshold_status)
+                              self.feature, self.comparator, self.threshold_status,
+                              self.draft_reference, self.draft_reference_note)
         if value is None:
             return RuleResult(self.id, self.description, self.kind, RuleStatus.NOT_EVALUABLE, None,
                               self.threshold, self.source,
                               "No evaluable: puntos clave insuficientes o no visibles",
-                              self.feature, self.comparator, self.threshold_status)
+                              self.feature, self.comparator, self.threshold_status,
+                              self.draft_reference, self.draft_reference_note)
         ok = COMPARATORS[self.comparator](value, self.threshold)
         return RuleResult(
             self.id, self.description, self.kind, RuleStatus.PASS if ok else RuleStatus.FAIL, value,
             self.threshold, self.source, self.feedback_pass if ok else self.feedback_fail,
             self.feature, self.comparator, self.threshold_status,
+            self.draft_reference, self.draft_reference_note,
         )
 
 
