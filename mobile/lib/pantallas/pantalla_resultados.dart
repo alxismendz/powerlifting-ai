@@ -13,6 +13,7 @@ import '../tema/paleta.dart';
 import '../visualizacion/catalogo_metricas.dart';
 import '../visualizacion/evaluacion_reglas.dart';
 import '../visualizacion/graficos.dart';
+import '../visualizacion/panel_propuesta.dart';
 import '../visualizacion/registro_sesion.dart';
 import 'pantalla_guia_metricas.dart';
 
@@ -50,6 +51,7 @@ class _PantallaResultadosState extends State<PantallaResultados> {
     final reg = widget.registro;
     final reps = _repeticiones;
     final conteoActivo = r['counter_enabled'] == true;
+    final experimental = r['counter_status'] == 'experimental';
     final deteccion = (r['detection_rate'] as num?)?.toDouble();
     final duracion = (r['duration_s'] as num?)?.toDouble() ?? reg.duracionS;
     final t0 = reg.t0S;
@@ -81,7 +83,7 @@ class _PantallaResultadosState extends State<PantallaResultados> {
           (
             'Repeticiones',
             conteoActivo ? '${r['repetitions'] ?? 0}' : '—',
-            conteoActivo ? null : 'conteo sin calibrar'
+            conteoActivo ? (experimental ? 'experimental, no validado' : null) : 'conteo sin calibrar'
           ),
           ('Fotogramas', '${r['frames_received'] ?? reg.fotogramas}', null),
           ('Persona detectada', deteccion == null ? '—' : '${(deteccion * 100).toStringAsFixed(0)} %', null),
@@ -91,6 +93,12 @@ class _PantallaResultadosState extends State<PantallaResultados> {
           _Aviso('El conteo de repeticiones está desactivado hasta calibrar y validar sus umbrales '
               '(backend/core/exercises/${widget.ejercicio}/config.yaml). Sin repeticiones no hay '
               'evaluación por criterio; las variables de abajo sí son medidas reales de la sesión.'),
+        if (conteoActivo && experimental)
+          const _Aviso('Conteo experimental: sus umbrales salen de una calibración con videos públicos y '
+              'aún no están validados con deportistas. Revisa que el número de repeticiones coincida con lo '
+              'que hiciste.'),
+        const SizedBox(height: 18),
+        PanelPropuesta(ejercicio: widget.ejercicio, repeticiones: reps, registro: reg),
         const SizedBox(height: 18),
         const _Titulo('Evolución del movimiento', 'Cada variable a lo largo de la sesión.'),
         Wrap(spacing: 6, runSpacing: 6, children: [

@@ -94,6 +94,8 @@ class SesionDetallada {
   final double? inferenciaMediaMs;
   final double? tasaDeteccion;
   final bool conteoActivo;
+  /// desactivado | experimental | validado (vacío en sesiones antiguas).
+  final String estadoConteo;
   final Map<String, dynamic> diagnostico;
   final List<RepeticionRegistrada> repeticiones;
 
@@ -105,6 +107,7 @@ class SesionDetallada {
     required this.inferenciaMediaMs,
     required this.tasaDeteccion,
     required this.conteoActivo,
+    this.estadoConteo = '',
     required this.diagnostico,
     required this.repeticiones,
   });
@@ -119,6 +122,7 @@ class SesionDetallada {
       inferenciaMediaMs: (j['mean_inference_ms'] as num?)?.toDouble(),
       tasaDeteccion: (resumen['detection_rate'] as num?)?.toDouble(),
       conteoActivo: resumen['counter_enabled'] as bool? ?? false,
+      estadoConteo: resumen['counter_status'] as String? ?? '',
       diagnostico: resumen['diagnostics'] as Map<String, dynamic>? ?? {},
       repeticiones: (j['repetitions'] as List<dynamic>? ?? [])
           .map((r) => RepeticionRegistrada.desdeJson(r as Map<String, dynamic>))

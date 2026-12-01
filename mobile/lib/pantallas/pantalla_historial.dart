@@ -12,6 +12,7 @@ import '../red/protocolo.dart';
 import '../tema/paleta.dart';
 import '../visualizacion/evaluacion_reglas.dart';
 import '../visualizacion/graficos.dart';
+import '../visualizacion/panel_propuesta.dart';
 import 'pantalla_resultados.dart' show TarjetaLimitaciones;
 
 String _fechaCorta(DateTime? f) {
@@ -128,6 +129,12 @@ class PantallaDetalleSesion extends StatelessWidget {
             _fila('Detección de pose', s.tasaDeteccion == null ? '—' : '${(s.tasaDeteccion! * 100).toStringAsFixed(1)} %'),
             _fila('Inferencia media', '${fmt(s.inferenciaMediaMs)} ms'),
             _fila('Repeticiones registradas', '${s.repeticiones.length}'),
+            if (s.conteoActivo && s.estadoConteo == 'experimental')
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Text('Conteo experimental: sus umbrales aún no están validados.',
+                    style: TextStyle(color: colorAdvertencia)),
+              ),
             if (!s.conteoActivo)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
@@ -146,6 +153,8 @@ class PantallaDetalleSesion extends StatelessWidget {
               _fila('Decodificación / pose / análisis',
                   '${fmt(tiempos['decode'])} / ${fmt(tiempos['inference'])} / ${fmt(tiempos['analysis'])} ms'),
             ],
+            const SizedBox(height: 20),
+            PanelPropuesta(ejercicio: s.ejercicio, repeticiones: s.repeticiones),
             const SizedBox(height: 20),
             Text('Evaluación por repetición', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),

@@ -228,7 +228,11 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
             child: Text(_error ?? cliente!.mensajeError!, style: const TextStyle(color: Color(0xFFFFCDD2))),
           ),
         Expanded(child: Center(child: _vistaCamara(cliente))),
-        if (r != null) PanelEnVivo(ejercicio: widget.ejercicio, resultado: r, registro: _registro),
+        if (r != null) PanelEnVivo(
+              ejercicio: widget.ejercicio,
+              resultado: r,
+              registro: _registro,
+              estadoConteo: cliente?.estadoConteo ?? ''),
       ]),
     );
   }
@@ -296,7 +300,11 @@ class PanelEnVivo extends StatelessWidget {
   final ResultadoPose resultado;
   final RegistroSesion registro;
 
-  const PanelEnVivo({super.key, required this.ejercicio, required this.resultado, required this.registro});
+  /// desactivado | experimental | validado, según el servidor.
+  final String estadoConteo;
+
+  const PanelEnVivo(
+      {super.key, required this.ejercicio, required this.resultado, required this.registro, this.estadoConteo = ''});
 
   @override
   Widget build(BuildContext context) {
@@ -323,6 +331,12 @@ class PanelEnVivo extends StatelessWidget {
           const SizedBox(width: 8),
           Flexible(child: _chip('Fase: ${nombresFase[r.fase] ?? r.fase}', turquesa)),
         ]),
+        if (r.conteoActivo && estadoConteo == 'experimental')
+          const Padding(
+            padding: EdgeInsets.only(top: 2),
+            child: Text('Conteo experimental (umbrales no validados)',
+                style: TextStyle(fontSize: 11.5, color: colorAdvertencia)),
+          ),
         if (r.conteoActivo) ...[
           const SizedBox(height: 6),
           _estadosRepeticion(r.estadoRepeticion),

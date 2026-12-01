@@ -12,6 +12,7 @@ import 'package:powerlifting_ai_movil/red/protocolo.dart';
 import 'package:powerlifting_ai_movil/visualizacion/catalogo_metricas.dart';
 import 'package:powerlifting_ai_movil/visualizacion/evaluacion_reglas.dart';
 import 'package:powerlifting_ai_movil/visualizacion/graficos.dart';
+import 'package:powerlifting_ai_movil/visualizacion/propuesta_mejora.dart';
 import 'package:powerlifting_ai_movil/visualizacion/registro_sesion.dart';
 
 Widget _app(Widget hijo) => MaterialApp(theme: ThemeData.dark(), home: hijo);
@@ -127,7 +128,9 @@ void main() {
     )));
     expect(find.text('conteo sin calibrar'), findsOneWidget);
     expect(find.textContaining('conteo de repeticiones está desactivado'), findsOneWidget);
-    expect(find.byType(GraficaSerie), findsOneWidget);
+    expect(find.text('Propuesta para mejorar la técnica'), findsOneWidget);
+    expect(find.text('Sin repeticiones completas'), findsOneWidget);
+    await t.scrollUntilVisible(find.byType(GraficaSerie), 300);
     await t.scrollUntilVisible(find.text('No se completó ninguna repetición evaluable en esta sesión.'), 300);
     expect(t.takeException(), isNull);
   });
@@ -202,4 +205,52 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
+
+  group('propuesta para mejorar la técnica', () {
+    RepeticionRegistrada rep(int i, double prof, double tronco, double subida, {String estado = 'no_configurado'}) =>
+        RepeticionRegistrada(i, {
+          'max_depth_offset': prof,
+          'min_knee_angle': 90,
+          'max_trunk_inclination': tronco,
+          'time_from_critical_point_s': subida,
+        }, [
+          ReglaEvaluada('squat_depth', 'Profundidad', 'reglamentario', estado, prof,
+              estado == 'no_configurado' ? null : 0.0, estado == 'no_cumple' ? 'Falta profundidad' : '',
+              caracteristica: 'max_depth_offset', comparador: '>'),
+        ]);
+
+    test('sin umbrales: solo compara repeticiones, no dice "corregir"', () {
+      final obs = generarPropuesta(ejercicio: 'squat', repeticiones: [
+        rep(1, 0.10, 30, 1.0),
+        rep(2, -0.20, 31, 1.1),
+        rep(3, 0.12, 29, 1.8),
+      ]);
+      expect(obs.where((o) => o.tipo == TipoObservacion.corregir), isEmpty);
+      final prof = obs.firstWhere((o) => o.caracteristica == 'max_depth_offset');
+      expect(prof.resaltar, {2}); // la más alejada de la media
+      expect(prof.detalle, contains('R2 bajó menos'));
+      expect(obs.firstWhere((o) => o.caracteristica == 'time_from_critical_point_s').resaltar, {3});
+      expect(obs.last.tipo, TipoObservacion.pendiente);
+    });
+
+    test('con umbral: el "corregir" sale del no_cumple del servidor', () {
+      final obs = generarPropuesta(ejercicio: 'squat', repeticiones: [
+        rep(1, 0.10, 30, 1.0, estado: 'cumple'),
+        rep(2, -0.05, 30, 1.0, estado: 'no_cumple'),
+      ]);
+      expect(obs.first.tipo, TipoObservacion.corregir);
+      expect(obs.first.titulo, 'Falta profundidad');
+      expect(obs.first.resaltar, {2});
+      expect(obs.where((o) => o.tipo == TipoObservacion.mantener), isEmpty);
+    });
+
+    test('toma de video deficiente se informa', () {
+      final r = RegistroSesion();
+      for (var i = 0; i < 10; i++) {
+        r.agregar(tsMs: i * 100, detectado: true, metricas: {'knee_angle': i < 5 ? 120 : null});
+      }
+      final obs = generarPropuesta(ejercicio: 'squat', repeticiones: const [], registro: r);
+      expect(obs.any((o) => o.tipo == TipoObservacion.captura), isTrue);
+    });
+  });
 }
