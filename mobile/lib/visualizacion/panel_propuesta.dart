@@ -35,7 +35,9 @@ class PanelPropuesta extends StatelessWidget {
       const SizedBox(height: 2),
       const Text(
           'Basada solo en lo que midió el sistema en esta sesión. Sin umbrales calibrados, compara cada '
-          'repetición con las demás; no la compara con un valor ideal.',
+          'repetición con las demás; no la compara con un valor ideal. La repetición resaltada es la más '
+          'distinta, no necesariamente una incorrecta: con una cámara 2D a unos 8 fotogramas por segundo, '
+          'diferencias de pocos grados o centésimas pueden ser error de medición.',
           style: TextStyle(fontSize: 12.5, color: textoSecundario, height: 1.35)),
       const SizedBox(height: 10),
       for (final (i, o) in obs.indexed) _TarjetaObservacion(numero: i + 1, obs: o, repeticiones: repeticiones),

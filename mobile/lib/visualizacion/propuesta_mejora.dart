@@ -178,7 +178,8 @@ List<Observacion> generarPropuesta({
         'Ritmo de la subida',
         'La subida duró de ${rapida.value.toStringAsFixed(2)} s (R${rapida.key}) a '
             '${lenta.value.toStringAsFixed(2)} s (R${lenta.key}). Si la subida se alarga en las últimas '
-            'repeticiones puede deberse a fatiga; compáralo con la carga y el número de repeticiones.',
+            'repeticiones puede deberse a fatiga; compáralo con la carga y el número de repeticiones. '
+            'Es orientativo: con unos 8 fotogramas por segundo cada tiempo tiene un margen de ±0,1 s o más.',
         caracteristica: claveSubida,
         resaltar: {lenta.key},
       ));

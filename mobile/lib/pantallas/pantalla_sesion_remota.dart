@@ -44,6 +44,9 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
   ResultadoPose? _ultimoRegistrado;
   bool _finalizando = false;
 
+  /// El panel de medidores se puede ocultar para ver la cámara completa.
+  bool _panelVisible = true;
+
   String get _nombreEjercicio => ejerciciosDisponibles[widget.ejercicio] ?? widget.ejercicio;
 
   @override
@@ -199,8 +202,8 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
           IconButton(
             tooltip: 'Cómo leer el análisis',
             icon: const Icon(Icons.help_outline),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => PantallaGuiaMetricas(ejercicioInicial: widget.ejercicio))),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => PantallaGuiaMetricas(ejercicioInicial: widget.ejercicio))),
           ),
           if (_camaras.length > 1)
             IconButton(tooltip: 'Cambiar cámara', icon: const Icon(Icons.cameraswitch), onPressed: _cambiarCamara),
@@ -228,7 +231,25 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
             child: Text(_error ?? cliente!.mensajeError!, style: const TextStyle(color: Color(0xFFFFCDD2))),
           ),
         Expanded(child: Center(child: _vistaCamara(cliente))),
-        if (r != null) PanelEnVivo(
+        if (r != null)
+          Material(
+            color: superficieOscura,
+            child: InkWell(
+              onTap: () => setState(() => _panelVisible = !_panelVisible),
+              child: SizedBox(
+                height: 22,
+                width: double.infinity,
+                child: Icon(_panelVisible ? Icons.expand_more : Icons.expand_less,
+                    size: 20,
+                    color: textoSecundario,
+                    semanticLabel: _panelVisible ? 'Ocultar medidores' : 'Mostrar medidores'),
+              ),
+            ),
+          ),
+        if (r != null && !_panelVisible)
+          Container(color: superficieOscura, height: MediaQuery.paddingOf(context).bottom),
+        if (r != null && _panelVisible)
+          PanelEnVivo(
               ejercicio: widget.ejercicio,
               resultado: r,
               registro: _registro,
@@ -252,7 +273,8 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
         Icon(Icons.circle, size: 10, color: color),
         const SizedBox(width: 6),
         Expanded(child: Text(texto, style: const TextStyle(fontSize: 12))),
-        Text('${c.fpsEfectivo.toStringAsFixed(1)} fps · ${c.latenciaMs.toStringAsFixed(0)} ms'
+        Text(
+            '${c.fpsEfectivo.toStringAsFixed(1)} fps · ${c.latenciaMs.toStringAsFixed(0)} ms'
             ' · JPEG ${_conversionMs.toStringAsFixed(0)} ms'
             '${c.fotogramasPerdidos > 0 ? ' · perdidos ${c.fotogramasPerdidos}' : ''}'
             '${_cola.descartados > 0 ? ' · descartados ${_cola.descartados}' : ''}',
@@ -316,7 +338,7 @@ class PanelEnVivo extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: superficieOscura,
-      padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(12, 0, 12, 8 + MediaQuery.paddingOf(context).bottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           Expanded(
@@ -361,11 +383,10 @@ class PanelEnVivo extends StatelessWidget {
         ],
         if (senal != null) ...[
           const SizedBox(height: 6),
-          Text('${senal.nombre} · últimos 10 s',
-              style: const TextStyle(fontSize: 11, color: textoSecundario)),
+          Text('${senal.nombre} · últimos 10 s', style: const TextStyle(fontSize: 11, color: textoSecundario)),
           const SizedBox(height: 2),
-          GraficaSerie(info: senal, serie: registro.serie(senal.clave, desdeT: registro.duracionS - 10),
-              alto: 64, ventanaS: 10),
+          GraficaSerie(
+              info: senal, serie: registro.serie(senal.clave, desdeT: registro.duracionS - 10), alto: 64, ventanaS: 10),
         ],
         ...r.retroalimentacion.map((m) => Padding(
               padding: const EdgeInsets.only(top: 4),
