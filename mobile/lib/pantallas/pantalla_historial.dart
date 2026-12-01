@@ -10,6 +10,9 @@ import '../modelos/sesion_registrada.dart';
 import '../red/cliente_api.dart';
 import '../red/protocolo.dart';
 import '../tema/paleta.dart';
+import '../visualizacion/evaluacion_reglas.dart';
+import '../visualizacion/graficos.dart';
+import 'pantalla_resultados.dart' show TarjetaLimitaciones;
 
 String _fechaCorta(DateTime? f) {
   if (f == null) return '—';
@@ -95,13 +98,6 @@ class PantallaDetalleSesion extends StatelessWidget {
   final String id;
   const PantallaDetalleSesion({super.key, required this.ajustes, required this.id});
 
-  static const Map<String, (String, Color)> _estados = {
-    'cumple': ('Cumple', turquesa),
-    'no_cumple': ('No cumple', colorError),
-    'no_evaluable': ('No evaluable', colorAdvertencia),
-    'no_configurado': ('Sin configurar', textoSecundario),
-  };
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -122,7 +118,9 @@ class PantallaDetalleSesion extends StatelessWidget {
           final d = s.diagnostico;
           final tiempos = d['timing_ms_mean'] as Map<String, dynamic>? ?? {};
           String fmt(dynamic v, [int dec = 1]) => v is num ? v.toStringAsFixed(dec) : '—';
-          return ListView(padding: const EdgeInsets.all(16), children: [
+          return ListView(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
+              children: [
             Text('${_nombreEjercicio(s.ejercicio)} · ${_fechaCorta(s.inicio)}',
                 style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
@@ -148,24 +146,18 @@ class PantallaDetalleSesion extends StatelessWidget {
               _fila('Decodificación / pose / análisis',
                   '${fmt(tiempos['decode'])} / ${fmt(tiempos['inference'])} / ${fmt(tiempos['analysis'])} ms'),
             ],
-            for (final r in s.repeticiones) ...[
-              const SizedBox(height: 16),
-              Text('Repetición ${r.indice}', style: Theme.of(context).textTheme.titleMedium),
-              for (final regla in r.reglas)
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(regla.descripcion),
-                  subtitle: Text([
-                    regla.tipo == 'reglamentario' ? 'Reglamentario' : 'Biomecánico',
-                    if (regla.valor != null) 'valor ${regla.valor!.toStringAsFixed(2)}',
-                    if (regla.umbral != null) 'umbral ${regla.umbral!.toStringAsFixed(2)}',
-                    if (regla.mensaje.isNotEmpty) regla.mensaje,
-                  ].join(' · ')),
-                  trailing: Text(_estados[regla.estado]?.$1 ?? regla.estado,
-                      style: TextStyle(color: _estados[regla.estado]?.$2, fontWeight: FontWeight.bold)),
-                ),
+            const SizedBox(height: 20),
+            Text('Evaluación por repetición', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            if (s.repeticiones.isEmpty)
+              const Text('No hay repeticiones evaluadas en esta sesión.', style: TextStyle(color: textoSecundario))
+            else ...[
+              BarraEstados(conteos: contarEstados(s.repeticiones)),
+              const SizedBox(height: 10),
+              for (final (i, r) in s.repeticiones.indexed) TarjetaRepeticion(repeticion: r, expandida: i == 0),
             ],
+            const SizedBox(height: 16),
+            const TarjetaLimitaciones(),
           ]);
         },
       ),
