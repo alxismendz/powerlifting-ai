@@ -84,7 +84,13 @@ def main() -> None:
         base = next((p.parent for p in root.rglob("labels") if p.is_dir()), None)
         if base is None:
             raise SystemExit("No se encontró la carpeta 'labels' de Penn Action")
-        seqs = list(datasets.iter_penn(base, set(datasets.PENN_ACTIONS)))[: a.limit]
+        seqs = list(datasets.iter_penn(base, set(datasets.PENN_ACTIONS)))
+        found = {s.action for s in seqs}
+        missing = set(datasets.PENN_ACTIONS) - found
+        if missing:  # una clase esperada sin secuencias es un error, no un resultado
+            raise SystemExit(f"Penn Action: sin secuencias para {sorted(missing)}; revise las etiquetas 'action'")
+        print({k: sum(s.action == k for s in seqs) for k in sorted(found)})
+        seqs = seqs[: a.limit]
         items = [(s.seq_id, (lambda s=s: _penn_frames(s, a.penn_fps)),
                   {"source": str(s.frames_dir), "action": s.action, "view": s.view, "fps_assumed": a.penn_fps})
                  for s in seqs]

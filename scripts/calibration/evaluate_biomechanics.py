@@ -160,8 +160,11 @@ def main() -> None:
                         "de captura de movimiento.",
                         ("El CSV numera los fotogramas desde 1 (en 8 videos desde 2): se prueban desfases -1..2 y se "
                          "informa el de menor error (frame_offset)."),
-                        "La espalda redondeada es curvatura de la columna: los puntos 2D de hombro y cadera no la "
-                        "observan directamente; una AUC baja es el resultado esperado, no un error del script."]}
+                        ("La espalda redondeada es curvatura de la columna: los puntos 2D de hombro y cadera no "
+                         "la observan directamente. Una AUC alta puede deberse a variables asociadas (más "
+                         "inclinación del tronco, otra posición de la cámara o del sujeto), no a medir la curvatura."),
+                        ("AUC < 0,5 indica relación en sentido contrario. Con 2 sujetos de prueba y 8 combinaciones "
+                         "evaluadas, ningún resultado basta para crear una regla.")]}
     write_report("biomechanics_mydeadlift", report)
     print(json.dumps(consistency, indent=1, ensure_ascii=False))
 

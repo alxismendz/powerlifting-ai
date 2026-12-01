@@ -8,7 +8,7 @@
 | Licencia | No indicada en la página oficial; solo se pide citar el artículo. Se usa con fines académicos y **no se redistribuye** |
 | Contenido | 2326 secuencias de 15 acciones, fotogramas RGB de hasta 640×480 |
 | Anotaciones | Por fotograma: 13 articulaciones (x, y, visibilidad), cuadro de la persona, vista aproximada, clase, indicador train/test |
-| Clases usadas | `squats` (sentadilla) y `bench_press` (press de banca). No incluye peso muerto |
+| Clases usadas | `squat` (sentadilla, 231 secuencias; la página la llama "squats") y `bench_press` (press de banca, 140). No incluye peso muerto |
 | Fecha de descarga | Ver `DOWNLOAD.json` (lo escribe `download_datasets.py`) |
 
 ## Uso en el sistema

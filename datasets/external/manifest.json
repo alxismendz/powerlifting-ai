@@ -13,7 +13,7 @@
       "licencia": "No indicada en la página oficial; solo se pide citar el artículo. Uso académico, sin redistribución.",
       "redistribuible": false,
       "cita": "W. Zhang, M. Zhu, K. Derpanis. From Actemes to Action: A Strongly-supervised Representation for Detailed Action Understanding. ICCV 2013.",
-      "uso": "Evaluación del modelo de pose (PCK, error angular 2D) y del filtro One Euro frente a 13 articulaciones anotadas a mano por fotograma, clases 'squats' y 'bench_press'."
+      "uso": "Evaluación del modelo de pose (PCK, error angular 2D) y del filtro One Euro frente a 13 articulaciones anotadas a mano por fotograma, clases 'squat' y 'bench_press'."
     },
     "repcount_a": {
       "nombre": "RepCount (parte A)",

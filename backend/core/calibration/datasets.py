@@ -25,13 +25,15 @@ PENN_JOINTS: tuple[str | None, ...] = (
     "left_wrist", "right_wrist", "left_hip", "right_hip",
     "left_knee", "right_knee", "left_ankle", "right_ankle",
 )
-PENN_ACTIONS = {"squats": "squat", "bench_press": "bench_press"}  # no incluye peso muerto
+# Etiquetas reales de los .mat (comprobadas en las 2326 secuencias el 01/12/2026):
+# "squat" (231 secuencias) y "bench_press" (140). La página dice "squats".
+PENN_ACTIONS = {"squat": "squat", "bench_press": "bench_press"}  # no incluye peso muerto
 
 
 @dataclass
 class PennSequence:
     seq_id: str
-    action: str            # etiqueta original ("squats", "bench_press", ...)
+    action: str            # etiqueta original ("squat", "bench_press", ...)
     view: str              # vista aproximada anotada ("front", "side", "back", ...)
     train: bool
     frames_dir: Path

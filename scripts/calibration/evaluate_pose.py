@@ -86,7 +86,8 @@ def main() -> None:
     report["notes"] = [
         "PCK: un punto no detectado cuenta como incorrecto.",
         "'flip': se intercambia izquierda/derecha por fotograma cuando reduce el error; Penn Action no documenta "
-        "si 'left' es el lado de la persona o el de la imagen.",
+        "si 'left' es el lado de la persona o el de la imagen. Como el intercambio se elige con la referencia, "
+        "el PCK 'flip' es una cota optimista; el PCK sin 'flip' es la cota pesimista.",
         "Los ángulos de referencia salen de puntos anotados a mano en 2D: miden la concordancia con el anotador, "
         "no el ángulo anatómico 3D.",
         "La cabeza de Penn Action no se evalúa (no hay equivalente exacto en el esqueleto canónico).",
