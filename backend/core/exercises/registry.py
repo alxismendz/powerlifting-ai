@@ -46,9 +46,10 @@ def describe_all() -> list[dict]:
             "name": cfg.name,
             "recommended_view": cfg.recommended_view,
             "counter_configured": cfg.high is not None and cfg.low is not None,
+            "counter_status": cfg.counter_status,
             "rules": [
                 {"id": r.id, "description": r.description, "kind": r.kind.value, "source": r.source,
-                 "configured": r.threshold is not None}
+                 "configured": r.threshold is not None, "threshold_status": r.threshold_status}
                 for r in cfg.rules
             ],
         })

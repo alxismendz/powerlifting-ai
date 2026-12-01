@@ -45,3 +45,20 @@ def test_result_reports_feature_and_comparator():
     for threshold, value in ((10.0, 8), (None, 8), (10.0, None)):
         d = RuleEngine([_rule(threshold=threshold)]).evaluate({"f": value})[0].to_dict()
         assert d["feature"] == "f" and d["comparator"] == ">="
+
+
+def test_threshold_status_is_never_presumed_validated():
+    import pytest
+
+    from core.evaluation.rules import RuleSpec as R
+
+    common = dict(id="r", description="d", feature="f", comparator=">=", kind="biomecanico")
+    assert R(**common, threshold=None).threshold_status == "pendiente"
+    draft = R(**common, threshold=1.0)
+    assert draft.threshold_status == "borrador"
+    assert draft.evaluate({"f": 2.0}).to_dict()["threshold_status"] == "borrador"
+    assert R(**common, threshold=1.0, threshold_status="validado").threshold_status == "validado"
+    with pytest.raises(ValueError):
+        R(**common, threshold=None, threshold_status="borrador")
+    with pytest.raises(ValueError):
+        R(**common, threshold=1.0, threshold_status="definitivo")

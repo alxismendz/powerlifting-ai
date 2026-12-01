@@ -188,4 +188,16 @@ class ExerciseAnalyzer:
             "detection_rate": (self.frames_with_pose / self.frames) if self.frames else 0.0,
             "rules_summary": statuses,
             "reps": self.rep_results,
+            "active_window": self.active_window(),
         }
+
+    def active_window(self) -> dict[str, float] | None:
+        """Recorte automático: desde ``pre_window_s`` antes de la primera
+        repetición hasta ``post_window_s`` después de la última. El tiempo de
+        espera fuera de esta ventana no interviene en el análisis por
+        repetición; los datos crudos no se borran."""
+        if not self.rep_results:
+            return None
+        start = max(0.0, self.rep_results[0]["start_t"] - self.config.pre_window_s)
+        end = self.rep_results[-1]["end_t"] + self.config.post_window_s
+        return {"start_t": round(start, 3), "end_t": round(end, 3), "duration_s": round(end - start, 3)}
