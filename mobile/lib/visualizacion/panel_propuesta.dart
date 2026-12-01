@@ -60,10 +60,14 @@ class _TarjetaObservacion extends StatelessWidget {
         for (final r in repeticiones) r.indice: r.caracteristicas[obs.caracteristica!],
     };
     double? umbral;
+    double? referencia;
     String? comparador;
     for (final r in repeticiones) {
       for (final g in r.reglas) {
         final car = g.caracteristica.isNotEmpty ? g.caracteristica : caracteristicaDeRegla[g.id];
+        if (car == obs.caracteristica && g.umbral == null && g.referenciaBorrador != null) {
+          referencia = g.referenciaBorrador;
+        }
         if (car == obs.caracteristica && g.umbral != null) {
           umbral = g.umbral;
           comparador = g.comparador;
@@ -99,7 +103,12 @@ class _TarjetaObservacion extends StatelessWidget {
                 style: const TextStyle(fontSize: 11, color: textoSecundario)),
             const SizedBox(height: 4),
             ComparacionRepeticiones(
-                info: info, valores: valores, resaltar: obs.resaltar, umbral: umbral, comparador: comparador),
+                info: info,
+                valores: valores,
+                resaltar: obs.resaltar,
+                umbral: umbral,
+                referencia: referencia,
+                comparador: comparador),
           ],
         ]),
       ),
@@ -114,6 +123,9 @@ class ComparacionRepeticiones extends StatelessWidget {
   final Map<int, double?> valores;
   final Set<int> resaltar;
   final double? umbral;
+
+  /// Referencia borrador (no evalúa): línea gris.
+  final double? referencia;
   final String? comparador;
   final double alto;
 
@@ -123,6 +135,7 @@ class ComparacionRepeticiones extends StatelessWidget {
     required this.valores,
     this.resaltar = const {},
     this.umbral,
+    this.referencia,
     this.comparador,
     this.alto = 130,
   });
@@ -133,7 +146,7 @@ class ComparacionRepeticiones extends StatelessWidget {
         child: SizedBox(
           height: alto,
           width: double.infinity,
-          child: CustomPaint(painter: _PintorComparacion(info, valores, resaltar, umbral)),
+          child: CustomPaint(painter: _PintorComparacion(info, valores, resaltar, umbral, referencia)),
         ),
       );
 }
@@ -143,7 +156,8 @@ class _PintorComparacion extends CustomPainter {
   final Map<int, double?> valores;
   final Set<int> resaltar;
   final double? umbral;
-  _PintorComparacion(this.info, this.valores, this.resaltar, this.umbral);
+  final double? referencia;
+  _PintorComparacion(this.info, this.valores, this.resaltar, this.umbral, this.referencia);
 
   TextPainter _t(String s, {double tam = 9.5, Color color = textoSecundario, FontWeight peso = FontWeight.w500}) =>
       TextPainter(
@@ -159,9 +173,10 @@ class _PintorComparacion extends CustomPainter {
     // Eje: se amplía alrededor de los datos para que las diferencias se vean,
     // e incluye el 0 en variables con signo y el umbral si existe.
     var yMin = medidos.reduce(math.min), yMax = medidos.reduce(math.max);
-    if (umbral != null) {
-      yMin = math.min(yMin, umbral!);
-      yMax = math.max(yMax, umbral!);
+    for (final l in [umbral, referencia]) {
+      if (l == null) continue;
+      yMin = math.min(yMin, l);
+      yMax = math.max(yMax, l);
     }
     if (info.tipo == TipoMetrica.bipolar || info.tipo == TipoMetrica.tiempo) {
       yMin = math.min(yMin, 0);
@@ -238,6 +253,18 @@ class _PintorComparacion extends CustomPainter {
             ..strokeWidth = 1.5);
       final tu = _t('umbral ${info.formatear(u)}', color: colorError);
       tu.paint(canvas, Offset(area.left + 2, yu + 1));
+    }
+    final ref = referencia;
+    if (ref != null) {
+      final yr = py(ref);
+      final gris = Paint()
+        ..color = textoSecundario
+        ..strokeWidth = 1.5;
+      for (var x = area.left; x < area.right; x += 6) {
+        canvas.drawLine(Offset(x, yr), Offset(math.min(x + 3, area.right), yr), gris);
+      }
+      final tr = _t('referencia borrador ${info.formatear(ref)}');
+      tr.paint(canvas, Offset(area.left + 2, yr + 1));
     }
   }
 
