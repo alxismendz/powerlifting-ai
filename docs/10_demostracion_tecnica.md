@@ -67,7 +67,7 @@ se haya validado su precisión.
 | Comprobación de vista lateral (r ≤ 0,35) | Válida en la sesión del protocolo v1 | Límite definido con pocos datos; no está en la app |
 | Ángulos y otras variables en 2D | Se calculan y se guardan | Dependen de la vista; sin comparación con una referencia |
 | Conversión solapada de JPEG | Cuatro sesiones anteriores: 5,54–7,05 FPS. Una nueva: 8,14 FPS | Sin comparación controlada. No atribuir toda la diferencia al cambio ni afirmar que bastan para medir profundidad o tempo |
-| APK release | Compilado e instalado con la firma debug | **Falta probarlo.** No usarlo en la demostración hasta completar una sesión |
+| APK release | Compilado con la firma debug. **Se cerraba al abrirse** (R8 eliminó el constructor de `WorkDatabase_Impl`; 2026-12-01). Corrección con regla de R8 en `proguard-rules.pro`, pendiente de compilar y probar | **No usarlo en la demostración.** Usar el APK debug (`03b9870`, SHA-256 `2212ba6e…`), que se abre y completó sesiones reales |
 
 ### Pendientes de validación o definición
 
@@ -98,7 +98,7 @@ profundidad con precisión o cuenta repeticiones en vivo.
 
 ## 4. Comprobación pendiente tras el reinicio
 
-Completar con una sesión del APK release y el servidor actual. No marcar como verificado
+Completar con una sesión del APK **debug** (`03b9870`) y el servidor actual (la release falla al abrirse). No marcar como verificado
 nada que no conste en los logs, la base o la grabación.
 
 | Comprobación | Evidencia necesaria | Resultado |
