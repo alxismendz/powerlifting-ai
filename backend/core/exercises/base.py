@@ -27,6 +27,21 @@ from core.evaluation.segmentation import PhaseSegmenter, SegmentationConfig
 __all__ = ["ExerciseAnalyzer", "ExerciseConfig", "FrameAnalysis", "RuleStatus"]
 
 
+COUNTER_STATUSES = ("desactivado", "experimental", "validado")
+
+
+def _counter_status(c: dict[str, Any], path: Path) -> str:
+    has_thresholds = c.get("high") is not None and c.get("low") is not None
+    status = c.get("status", "experimental" if has_thresholds else "desactivado")
+    if status not in COUNTER_STATUSES:
+        raise ValueError(f"{path}: counter.status debe ser uno de {COUNTER_STATUSES}")
+    if not has_thresholds:
+        return "desactivado"
+    if status == "desactivado":
+        raise ValueError(f"{path}: counter.status 'desactivado' con umbrales definidos")
+    return status
+
+
 @dataclass
 class ExerciseConfig:
     id: str
@@ -43,6 +58,10 @@ class ExerciseConfig:
     pre_window_s: float = 0.0
     post_window_s: float = 0.0
     params: dict[str, Any] = field(default_factory=dict)
+    # Estado del contador: "desactivado" (umbrales null), "experimental"
+    # (umbrales calibrados con datasets públicos, sin validación propia) o
+    # "validado". Se informa al cliente para que lo muestre al usuario.
+    counter_status: str = "desactivado"
 
     @classmethod
     def load(cls, path: Path) -> ExerciseConfig:
@@ -62,6 +81,7 @@ class ExerciseConfig:
             rules=rules, params=raw.get("params", {}) or {},
             pre_window_s=float(c.get("pre_window_s", 0.0)),
             post_window_s=float(c.get("post_window_s", 0.0)),
+            counter_status=_counter_status(c, path),
         )
 
     def segmentation(self) -> SegmentationConfig:
@@ -162,6 +182,7 @@ class ExerciseAnalyzer:
             "exercise": self.config.id,
             "repetitions": self.segmenter.count,
             "counter_enabled": self.segmenter.enabled,
+            "counter_status": self.config.counter_status,
             "frames": self.frames,
             "frames_with_pose": self.frames_with_pose,
             "detection_rate": (self.frames_with_pose / self.frames) if self.frames else 0.0,

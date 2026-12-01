@@ -77,5 +77,6 @@ def test_cli_runs_with_fake_backend(tmp_path):
         capture_output=True, text=True, timeout=120,
     )
     assert r.returncode == 0, r.stderr
-    assert "conteo desactivado" in r.stdout  # config.yaml sin umbrales: no se inventan
+    # Sentadilla: contador activado como experimental (160/140), nunca "validado".
+    assert "conteo experimental" in r.stdout
     assert (tmp_path / "o/frames.csv").exists() and (tmp_path / "o/annotated.mp4").stat().st_size > 0

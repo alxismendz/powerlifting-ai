@@ -52,3 +52,24 @@ def test_empty_frame_is_safe():
     for ex in EXERCISES:
         res = create_analyzer(ex).process({}, 0.0)
         assert res.reps == 0 and res.metrics == {}
+
+
+def test_counter_status_is_explicit_and_consistent(tmp_path):
+    """El contador activado con datasets públicos se informa como experimental;
+    sin umbrales queda desactivado; nunca se acepta un estado desconocido."""
+    from pathlib import Path
+
+    import pytest
+
+    from core.exercises.base import ExerciseConfig
+
+    root = Path(__file__).resolve().parents[1] / "core" / "exercises"
+    assert ExerciseConfig.load(root / "squat" / "config.yaml").counter_status == "experimental"
+    assert ExerciseConfig.load(root / "deadlift" / "config.yaml").counter_status == "experimental"
+    assert ExerciseConfig.load(root / "bench_press" / "config.yaml").counter_status == "desactivado"
+
+    base = (root / "squat" / "config.yaml").read_text(encoding="utf-8")
+    bad = tmp_path / "bad.yaml"
+    bad.write_text(base.replace("status: experimental", "status: validadisimo"), encoding="utf-8")
+    with pytest.raises(ValueError):
+        ExerciseConfig.load(bad)

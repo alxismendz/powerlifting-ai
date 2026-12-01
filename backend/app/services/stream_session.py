@@ -69,6 +69,7 @@ class StreamSession:
             "skeleton": list(JOINTS),
             "connections": [list(c) for c in CONNECTIONS],
             "counter_enabled": self.analyzer.counter.enabled,
+            "counter_status": self.analyzer.config.counter_status,
         }
 
     def process_frame(self, header: FrameHeader, jpeg: bytes) -> dict[str, Any]:
