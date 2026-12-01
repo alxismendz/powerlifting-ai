@@ -70,7 +70,7 @@ def _download(url: str, dest: Path) -> dict:
     with dest.open("rb") as f:
         while chunk := f.read(1 << 20):
             h.update(chunk)
-    return {"url": url, "file": str(dest.relative_to(EXTERNAL)), "bytes": dest.stat().st_size, "sha256": h.hexdigest()}
+    return {"url": url, "file": dest.relative_to(EXTERNAL).as_posix(), "bytes": dest.stat().st_size, "sha256": h.hexdigest()}
 
 
 def _curl(url: str, tmp: Path, exc: Exception) -> None:
@@ -148,8 +148,17 @@ def _manual(spec: dict, out: Path) -> list[dict]:
     if not present:
         raise RuntimeError(f"Descarga manual necesaria: {spec['instrucciones']}. Extraiga el contenido en {out}")
     print(f"  {len(present)} archivo(s) colocados a mano en {out}")
-    return [{"url": spec.get("url", "manual"), "file": str(p.relative_to(EXTERNAL)), "bytes": p.stat().st_size,
-             "sha256": None} for p in present if p.suffix.lower() in {".csv", ".json", ".zip", ".tar", ".gz"}]
+    recs = []
+    for p in present:
+        if p.suffix.lower() not in {".csv", ".json", ".zip", ".tar", ".gz"}:
+            continue
+        h = hashlib.sha256()
+        with p.open("rb") as f:
+            while chunk := f.read(1 << 20):
+                h.update(chunk)
+        recs.append({"url": spec.get("url", "manual"), "file": p.relative_to(EXTERNAL).as_posix(),
+                     "bytes": p.stat().st_size, "sha256": h.hexdigest()})
+    return recs
 
 
 def main() -> None:

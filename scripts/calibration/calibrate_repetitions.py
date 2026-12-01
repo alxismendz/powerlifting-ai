@@ -68,7 +68,8 @@ def _load(exercise: str) -> list[tuple[str, SignalSeries]]:
             cycles = [(t[min(s, last)], t[min(e, last)]) for s, e in a.cycles]
             split = "test" if a.split == "test" else "calibration"
             # group = origen (ID de YouTube) si se conoce, para detectar fuga entre conjuntos.
-            series.append((split, SignalSeries(d.name, t, v, a.count, cycles, group=a.origin or d.name)))
+            series.append((split, SignalSeries(d.name, t, v, a.count, cycles, group=a.origin or d.name,
+                                                  has_intervals=True)))
         else:
             split = "test" if meta["split"] == "test" else "calibration"
             series.append((split, SignalSeries(d.name, t, v, 1, [], group=meta["subject"])))
@@ -116,6 +117,9 @@ def main() -> None:
         "test": {"count": test_eval["count"], "intervals": test_eval["intervals"]},
         "test_without_shared_origin": None if clean_eval is None else {
             "videos": len(clean), "excluded": sorted(s.name for s in test if s.group in shared),
+            "note": ("Solo excluye orígenes compartidos CONOCIDOS (filename_mapping.xlsx cubre los clips stu*); "
+                     "los clips sin origen conocido (squant) se mantienen: no es una prueba libre de fuga."),
+            "unknown_origin_test_videos": sum(1 for s in clean if s.group == s.name),
             "count": clean_eval["count"], "intervals": clean_eval["intervals"]},
         "baseline_constant_median": {"prediction": med, "test": baseline},
         "test_per_video": test_eval["per_video"],

@@ -28,6 +28,10 @@ class SignalSeries:
     gt_count: int
     gt_cycles_s: list[tuple[float, float]] = field(default_factory=list)
     group: str = ""                   # sujeto (o video si no hay sujeto)
+    # True si el dataset anota los intervalos, aunque el video tenga 0
+    # repeticiones (sus detecciones son falsos positivos). False si el
+    # dataset no anota intervalos (MyDeadlift): no entra en P/R/F1.
+    has_intervals: bool = False
 
 
 def run_counter(s: SignalSeries, high: float, low: float, rest_high: bool,
@@ -45,7 +49,7 @@ def evaluate(series: Sequence[SignalSeries], high: float, low: float, rest_high:
     for s in series:
         reps = run_counter(s, high, low, rest_high, min_duration_s)
         preds.append(len(reps))
-        if s.gt_cycles_s:
+        if s.has_intervals:
             with_cycles += 1
             a, b, c = match_intervals(reps, s.gt_cycles_s)
             tp, fp, fn = tp + a, fp + b, fn + c

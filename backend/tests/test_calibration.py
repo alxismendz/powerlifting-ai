@@ -57,7 +57,7 @@ def _squat_signal(reps: int, fps: float = 30.0) -> SignalSeries:
     t = np.arange(0, reps * 2.0 + 1.0, 1 / fps)
     v = np.where(t < reps * 2.0, 125 + 50 * np.cos(np.pi * t), 175.0)  # 175° arriba, 75° abajo
     cycles = [(2.0 * k + 0.2, 2.0 * k + 1.8) for k in range(reps)]
-    return SignalSeries(f"s{reps}", t, v, reps, cycles)
+    return SignalSeries(f"s{reps}", t, v, reps, cycles, has_intervals=True)
 
 
 def test_counter_search_finds_working_thresholds_and_prefers_hysteresis():
@@ -178,8 +178,8 @@ def test_repcount_squant_split_folders_and_origins(tmp_path):
     ann = tmp_path / "LLSP" / "annotation"
     ann.mkdir(parents=True)
     head = ",type,name,count,L1,L2,L3,L4\n"
-    (ann / "train.csv").write_text(head + "0,squat,stu1_1.mp4,1,0,30,,\n1,squant,test9.mp4,2,5,20,20,40\n",
-                                   encoding="utf-8")
+    (ann / "train.csv").write_text(head + "0,squat,stu1_1.mp4,1,0,30,,\n1,squant,test9.mp4,2,5,20,20,40\n"
+                                   "2,push_up,stu6_44.mp4,,,,,\n", encoding="utf-8")
     (ann / "test.csv").write_text(head + "0,squat,stu2_2.mp4,0,,,,\n", encoding="utf-8")
     for split, name in (("train", "stu1_1.mp4"), ("train", "test9.mp4"), ("test", "stu2_2.mp4")):
         _touch(tmp_path / "LLSP" / "video" / split, name)
@@ -198,3 +198,18 @@ def test_repcount_squant_split_folders_and_origins(tmp_path):
     assert vids["stu2_2.mp4"].count == 0 and vids["stu2_2.mp4"].cycles == []
     assert vids["stu1_1.mp4"].origin == vids["stu2_2.mp4"].origin == "YT1"
     assert vids["test9.mp4"].origin is None
+
+
+def test_repcount_squat_row_without_count_fails(tmp_path):
+    (tmp_path / "train.csv").write_text(",type,name,count,L1,L2\n0,squat,a.mp4,,,\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="sentadilla"):
+        datasets.load_repcount_csv(tmp_path / "train.csv", "train")
+
+
+def test_zero_rep_video_with_intervals_counts_false_positives():
+    s = _squat_signal(2)
+    s.gt_count, s.gt_cycles_s, s.has_intervals = 0, [], True
+    r = counter_search.evaluate([s], 160, 100, True, 0.5)
+    assert r["intervals"]["fp"] == 2 and r["intervals"]["precision"] == 0.0
+    s.has_intervals = False
+    assert counter_search.evaluate([s], 160, 100, True, 0.5)["intervals"] is None

@@ -114,10 +114,20 @@ def _pairs(bounds: list[int]) -> list[tuple[int, int]]:
 
 def load_repcount_csv(path: Path, split: str) -> list[CountedVideo]:
     """Anotación oficial: columnas ``type, name, count, L1, L2, ...`` donde las
-    L son fotogramas de inicio y fin de cada ciclo, en pares."""
+    L son fotogramas de inicio y fin de cada ciclo, en pares.
+
+    Una fila sin ``count`` (p. ej. ``push_up stu6_44.mp4`` en train.csv) se
+    omite con aviso: un vacío no se convierte en 0. Si es de sentadilla, se
+    detiene el proceso, porque faltaría una anotación que sí se usa."""
     out = []
     with path.open(encoding="utf-8-sig", newline="") as f:
-        for row in csv.DictReader(f):
+        for line, row in enumerate(csv.DictReader(f), start=2):
+            if not (row.get("count") or "").strip():
+                msg = f"{path.name}, línea {line}: '{row.get('name')}' ({row.get('type')}) sin count"
+                if is_repcount_squat(row.get("type") or ""):
+                    raise ValueError(f"{msg}: fila de sentadilla incompleta")
+                print(f"AVISO: {msg}; se omite")
+                continue
             ls = [row[k] for k in row if k and re.fullmatch(r"L\d+", k) and row[k] not in ("", None)]
             bounds = [int(float(v)) for v in ls]
             out.append(CountedVideo(row["name"], row["type"], int(float(row["count"])), _pairs(bounds), split))
