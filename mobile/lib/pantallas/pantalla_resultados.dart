@@ -53,7 +53,9 @@ class _PantallaResultadosState extends State<PantallaResultados> {
     final conteoActivo = r['counter_enabled'] == true;
     final experimental = r['counter_status'] == 'experimental';
     final deteccion = (r['detection_rate'] as num?)?.toDouble();
-    final duracion = (r['duration_s'] as num?)?.toDouble() ?? reg.duracionS;
+    final ventana = r['active_window'] as Map<String, dynamic>?;
+    final duracionSerie = (ventana?['duration_s'] as num?)?.toDouble();
+    final duracion = duracionSerie ?? (r['duration_s'] as num?)?.toDouble() ?? reg.duracionS;
     final t0 = reg.t0S;
     final intervalos = [
       for (final rep in reps)
@@ -87,7 +89,11 @@ class _PantallaResultadosState extends State<PantallaResultados> {
           ),
           ('Fotogramas', '${r['frames_received'] ?? reg.fotogramas}', null),
           ('Persona detectada', deteccion == null ? '—' : '${(deteccion * 100).toStringAsFixed(0)} %', null),
-          ('Duración', '${duracion.toStringAsFixed(0)} s', null),
+          (
+            duracionSerie != null ? 'Duración de la serie' : 'Duración',
+            '${duracion.toStringAsFixed(0)} s',
+            duracionSerie != null ? 'sin el tiempo antes y después' : null
+          ),
         ]),
         if (!conteoActivo && widget.resumen != null)
           _Aviso('El conteo de repeticiones está desactivado hasta calibrar y validar sus umbrales '
@@ -111,7 +117,12 @@ class _PantallaResultadosState extends State<PantallaResultados> {
         ]),
         const SizedBox(height: 10),
         if (info != null) ...[
-          GraficaSerie(info: info, serie: reg.serie(info.clave), alto: 190, intervalos: intervalos),
+          GraficaSerie(
+              info: info, serie: _recortar(reg.serie(info.clave), ventana, t0), alto: 190, intervalos: intervalos),
+          if (ventana != null && t0 != null)
+            const Text(
+                'Se muestra solo la serie: desde 1 s antes de la primera repetición hasta 1 s después de la última.',
+                style: TextStyle(fontSize: 11, color: textoSecundario)),
           const SizedBox(height: 4),
           Text(info.descripcion, style: const TextStyle(fontSize: 12, color: textoSecundario, height: 1.35)),
         ],
@@ -214,4 +225,17 @@ class TarjetaLimitaciones extends StatelessWidget {
           ]),
         ),
       );
+}
+
+/// Recorta la serie a la ventana activa que envía el servidor (tiempos en el
+/// reloj del teléfono; `t0` convierte al eje de la gráfica).
+List<(double, double?)> _recortar(List<(double, double?)> serie, Map<String, dynamic>? ventana, double? t0) {
+  final ini = (ventana?['start_t'] as num?)?.toDouble();
+  final fin = (ventana?['end_t'] as num?)?.toDouble();
+  if (ini == null || fin == null || t0 == null) return serie;
+  final recorte = [
+    for (final p in serie)
+      if (p.$1 >= ini - t0 && p.$1 <= fin - t0) p
+  ];
+  return recorte.length >= 2 ? recorte : serie;
 }

@@ -84,6 +84,10 @@ class _TarjetaObservacion extends StatelessWidget {
             const SizedBox(width: 8),
             Text('$numero · ${etiqueta.toUpperCase()}',
                 style: TextStyle(fontSize: 11, letterSpacing: 0.8, fontWeight: FontWeight.w700, color: color)),
+            if (obs.borrador) ...[
+              const Spacer(),
+              const EtiquetaBorrador(),
+            ],
           ]),
           const SizedBox(height: 6),
           Text(obs.titulo, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
@@ -200,7 +204,9 @@ class _PintorComparacion extends CustomPainter {
         canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(4)), Paint()..color = color);
       } else {
         // Ángulos: punto sobre un eje ampliado (una barra exageraría la diferencia).
-        canvas.drawLine(Offset(cx, area.bottom), Offset(cx, y),
+        canvas.drawLine(
+            Offset(cx, area.bottom),
+            Offset(cx, y),
             Paint()
               ..color = color.withValues(alpha: 0.35)
               ..strokeWidth = 2);
@@ -242,4 +248,19 @@ class _PintorComparacion extends CustomPainter {
 double? _media(Map<int, double?> valores) {
   final v = valores.values.whereType<double>().toList();
   return v.isEmpty ? null : v.reduce((a, b) => a + b) / v.length;
+}
+
+/// Marca de veredicto con umbral borrador (no validado).
+class EtiquetaBorrador extends StatelessWidget {
+  const EtiquetaBorrador({super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: colorAdvertencia),
+        ),
+        child: const Text('Borrador, no validado',
+            style: TextStyle(fontSize: 10.5, color: colorAdvertencia, fontWeight: FontWeight.w600)),
+      );
 }

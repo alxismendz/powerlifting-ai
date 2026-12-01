@@ -30,7 +30,11 @@ class Observacion {
   /// Repeticiones a resaltar en la gráfica.
   final Set<int> resaltar;
 
-  const Observacion(this.tipo, this.titulo, this.detalle, {this.caracteristica, this.resaltar = const {}});
+  /// Veredicto basado en un umbral borrador (no validado).
+  final bool borrador;
+
+  const Observacion(this.tipo, this.titulo, this.detalle,
+      {this.caracteristica, this.resaltar = const {}, this.borrador = false});
 }
 
 /// Qué conviene que sea consistente en cada ejercicio y cómo se lee "más" o
@@ -123,9 +127,11 @@ List<Observacion> generarPropuesta({
       TipoObservacion.corregir,
       g.mensaje.isNotEmpty ? g.mensaje : g.descripcion,
       '${g.descripcion}: no se cumplió en ${_lista(reps)} de ${repeticiones.length} repeticiones'
-      '${g.tipo == 'reglamentario' ? ' (criterio reglamentario).' : ' (criterio biomecánico, no es falta reglamentaria).'}',
+      '${g.tipo == 'reglamentario' ? ' (criterio reglamentario).' : ' (criterio biomecánico, no es falta reglamentaria).'}'
+      '${g.esBorrador ? ' El umbral es un borrador sin validar: tómalo como orientación.' : ''}',
       caracteristica: car,
       resaltar: reps,
+      borrador: g.esBorrador,
     ));
   }
 
@@ -189,8 +195,12 @@ List<Observacion> generarPropuesta({
   // 3. Lo que ya se cumple (refuerzo positivo), solo con umbral configurado.
   for (final (g, reps) in cumplidas.values) {
     if (fallos.containsKey(g.id)) continue;
-    obs.add(Observacion(TipoObservacion.mantener, 'Mantén: ${g.descripcion.toLowerCase()}',
-        'Se cumplió en todas las repeticiones evaluadas (${reps.length}).'));
+    obs.add(Observacion(
+        TipoObservacion.mantener,
+        'Mantén: ${g.descripcion.toLowerCase()}',
+        'Se cumplió en todas las repeticiones evaluadas (${reps.length}).'
+            '${g.esBorrador ? ' El umbral es un borrador sin validar.' : ''}',
+        borrador: g.esBorrador));
   }
 
   // 4. Calidad de la toma: si no se ven las articulaciones, no hay medida.
