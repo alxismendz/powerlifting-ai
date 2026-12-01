@@ -2,8 +2,9 @@
 
 **Estado:** fijado el 2026-12-01 a las 15:14 (hora de Ecuador; commit `878af53`, 20:14:02 UTC).
 La sesión de validación (`d8a91d77…`, 5 sentadillas de perfil, total real comunicado antes de
-ver resultados) se grabó **antes** (15:12:46–15:13:21), pero nadie abrió sus datos hasta
-después del commit. Una versión anterior de este texto decía 15:15 por error. Este archivo y su commit sirven como registro previo:
+ver resultados) se grabó **antes** (15:12:46–15:13:21); el registro previo es posterior a la grabación
+pero anterior al análisis. Lo verificable es que quien evaluó leyó este protocolo antes
+de abrir los datos de esa sesión. Una versión anterior de este texto decía 15:15 por error. Este archivo y su commit sirven como registro previo:
 ninguna regla de esta página se ajusta con los datos de esa sesión.
 
 Este protocolo es una evaluación **sin conexión** sobre `landmarks.jsonl`. No activa el
