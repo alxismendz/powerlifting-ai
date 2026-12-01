@@ -46,6 +46,11 @@ class ColaFotograma {
   bool _convirtiendo = false;
   int _ultimaCapturaMs = -1 << 30;
   int descartados = 0;
+  int _generacion = 0;
+
+  /// Cambia con [vaciar] (p. ej. al cambiar de cámara). Una conversión que
+  /// empezó con otra generación se descarta al terminar.
+  int get generacion => _generacion;
 
   bool get hayEnEspera => _enEspera != null;
 
@@ -60,9 +65,15 @@ class ColaFotograma {
   }
 
   /// Guarda el fotograma convertido (o nada, si la conversión falló).
-  void terminarCaptura(FotogramaListo? f) {
+  /// [generacion] es la que había al empezar la captura.
+  void terminarCaptura(FotogramaListo? f, {required int generacion}) {
     _convirtiendo = false;
-    if (f != null) _enEspera = f;
+    if (f == null) return;
+    if (generacion != _generacion) {
+      descartados++;
+      return;
+    }
+    _enEspera = f;
   }
 
   /// Entrega el fotograma en espera si sigue siendo reciente; si es demasiado
@@ -85,5 +96,6 @@ class ColaFotograma {
 
   void vaciar() {
     _enEspera = null;
+    _generacion++;
   }
 }

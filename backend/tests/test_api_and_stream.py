@@ -32,7 +32,8 @@ def test_stream_end_to_end(client, jpeg_bytes):
         ready = ws.receive_json()
         assert ready["type"] == "ready" and "right_knee" in ready["skeleton"]
         for i in range(5):
-            ws.send_bytes(pack_frame({"seq": i, "ts": i * 33, "rotation": 90, "conv_ms": 8.0, "rtt_ms": 100.0},
+            ws.send_bytes(pack_frame({"seq": i, "ts": i * 33, "rotation": 90, "conv_ms": 8.0, "rtt_ms": 100.0,
+                                      "lost": 0, "stale": i},
                                      jpeg_bytes))
             msg = ws.receive_json()
             assert msg["type"] == "pose" and msg["seq"] == i and msg["detected"]
@@ -56,6 +57,7 @@ def test_stream_end_to_end(client, jpeg_bytes):
     assert d["pose_rate"] == 1.0 and d["timing_ms_mean"]["inference"] is not None
     assert d["joints"]["right_knee"]["seen_rate"] == 1.0
     assert d["phone_jpeg_conversion_ms_mean"] == 8.0 and d["phone_round_trip_ms_mean"] == 100.0
+    assert d["phone_lost_frames"] == 0 and d["phone_stale_dropped_frames"] == 4
 
 
 def test_bad_start_message(client):

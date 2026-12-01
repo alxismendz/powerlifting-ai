@@ -125,6 +125,7 @@ class StreamSession:
             rotation=header.rotation, ts_ms=header.ts, detected=pose.detected,
             points=r.points, timing_ms=message["timing_ms"],
             phone_conversion_ms=header.conv_ms, phone_rtt_ms=header.rtt_ms,
+            phone_lost=header.lost, phone_stale=header.stale,
         )
         if self.recorder is not None:
             self.recorder.record(

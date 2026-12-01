@@ -99,7 +99,8 @@ class ClienteStream extends ChangeNotifier {
   /// [conversionMs]: tiempo que tardó el teléfono en convertir el fotograma a
   /// JPEG. Se envía junto con la latencia del fotograma anterior para que el
   /// servidor registre en qué etapa se va el tiempo (diagnóstico de sesión).
-  bool enviarFotograma(Uint8List jpeg, {required int rotacion, required int ts, double? conversionMs}) {
+  bool enviarFotograma(Uint8List jpeg,
+      {required int rotacion, required int ts, double? conversionMs, int? descartadosCola}) {
     final ws = _ws;
     if (!puedeEnviar || ws == null) return false;
     final seq = _seq++;
@@ -110,6 +111,8 @@ class ClienteStream extends ChangeNotifier {
       jpeg: jpeg,
       conversionMs: conversionMs,
       latenciaAnteriorMs: _ultimaLatenciaMs,
+      perdidosPorTiempo: fotogramasPerdidos,
+      descartadosCola: descartadosCola,
     ));
     _seqEnVuelo = seq;
     _enVuelo = true;

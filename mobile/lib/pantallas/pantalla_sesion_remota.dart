@@ -117,6 +117,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
     if (grados == null) return;
     final ahora = _reloj.elapsedMilliseconds;
     if (!_cola.empezarCaptura(ahora)) return;
+    final generacion = _cola.generacion;
     FotogramaListo? listo;
     try {
       final inicio = _reloj.elapsedMicroseconds;
@@ -132,7 +133,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
     } catch (e) {
       if (mounted) setState(() => _error = 'Error al preparar el fotograma: $e');
     } finally {
-      _cola.terminarCaptura(listo);
+      _cola.terminarCaptura(listo, generacion: generacion);
     }
     _enviarEnEspera();
   }
@@ -143,7 +144,8 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
     if (cliente == null || !cliente.puedeEnviar || !_cola.hayEnEspera) return;
     final f = _cola.tomar(_reloj.elapsedMilliseconds);
     if (f == null) return; // demasiado antiguo: se convertirá uno nuevo
-    if (!cliente.enviarFotograma(f.jpeg, rotacion: f.rotacion, ts: f.tsMs, conversionMs: f.conversionMs)) {
+    if (!cliente.enviarFotograma(f.jpeg,
+        rotacion: f.rotacion, ts: f.tsMs, conversionMs: f.conversionMs, descartadosCola: _cola.descartados)) {
       _cola.devolver(f);
     }
   }
@@ -233,7 +235,8 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
         Expanded(child: Text(texto, style: const TextStyle(fontSize: 12))),
         Text('${c.fpsEfectivo.toStringAsFixed(1)} fps · ${c.latenciaMs.toStringAsFixed(0)} ms'
             ' · JPEG ${_conversionMs.toStringAsFixed(0)} ms'
-            '${c.fotogramasPerdidos > 0 ? ' · perdidos ${c.fotogramasPerdidos}' : ''}',
+            '${c.fotogramasPerdidos > 0 ? ' · perdidos ${c.fotogramasPerdidos}' : ''}'
+            '${_cola.descartados > 0 ? ' · descartados ${_cola.descartados}' : ''}',
             style: const TextStyle(fontSize: 12, color: Colors.white70)),
       ]),
     );

@@ -8,7 +8,8 @@ los fotogramas. Formato de un mensaje binario de fotograma::
     [ resto:   imagen JPEG ]
 
 Encabezado: {"seq": int, "ts": int (ms, reloj del teléfono), "rotation": 0|90|180|270,
-"conv_ms"?: float, "rtt_ms"?: float}  (los dos últimos son opcionales: diagnóstico)
+"conv_ms"?: float, "rtt_ms"?: float, "lost"?: int, "stale"?: int}
+(los cuatro últimos son opcionales: diagnóstico)
 
 La especificación completa está en docs/03_protocolo_comunicacion.md.
 """
@@ -36,6 +37,10 @@ class FrameHeader(BaseModel):
     # latencia ida y vuelta del fotograma anterior medida en el teléfono.
     conv_ms: float | None = Field(default=None, ge=0)
     rtt_ms: float | None = Field(default=None, ge=0)
+    # Contadores acumulados en el teléfono (opcionales, diagnóstico): fotogramas
+    # sin respuesta a tiempo y fotogramas convertidos descartados sin enviar.
+    lost: int | None = Field(default=None, ge=0)
+    stale: int | None = Field(default=None, ge=0)
 
 
 class ClientInfo(BaseModel):

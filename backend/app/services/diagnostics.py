@@ -52,6 +52,8 @@ class SessionDiagnostics:
         # Medidos en el teléfono (si el cliente los envía).
         self.phone_conversion_ms = _Mean()
         self.phone_rtt_ms = _Mean()
+        self.phone_lost: int | None = None
+        self.phone_stale: int | None = None
         self.frames_with_pose = 0
         self.joints: dict[str, _JointStats] = {}
         self._first_arrival: float | None = None
@@ -72,6 +74,8 @@ class SessionDiagnostics:
         timing_ms: dict[str, float],
         phone_conversion_ms: float | None = None,
         phone_rtt_ms: float | None = None,
+        phone_lost: int | None = None,
+        phone_stale: int | None = None,
     ) -> None:
         now = self._clock()
         if self._first_arrival is None:
@@ -89,6 +93,11 @@ class SessionDiagnostics:
             self.phone_conversion_ms.add(phone_conversion_ms)
         if phone_rtt_ms is not None:
             self.phone_rtt_ms.add(phone_rtt_ms)
+        # Contadores acumulados: se guarda el último valor recibido.
+        if phone_lost is not None:
+            self.phone_lost = phone_lost
+        if phone_stale is not None:
+            self.phone_stale = phone_stale
         if detected:
             self.frames_with_pose += 1
         for name, p in points.items():
@@ -115,6 +124,8 @@ class SessionDiagnostics:
             "timing_ms_mean": {k: m.value for k, m in self.timing.items()},
             "phone_jpeg_conversion_ms_mean": self.phone_conversion_ms.value,
             "phone_round_trip_ms_mean": self.phone_rtt_ms.value,
+            "phone_lost_frames": self.phone_lost,
+            "phone_stale_dropped_frames": self.phone_stale,
             "pose_rate": round(self.frames_with_pose / n, 3),
             # Fracción de fotogramas en que cada punto se vio (no interpolado)
             # y su confianza media cuando se vio.
