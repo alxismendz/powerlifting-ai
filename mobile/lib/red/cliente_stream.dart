@@ -14,7 +14,6 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
@@ -44,6 +43,7 @@ class ClienteStream extends ChangeNotifier {
   final List<Map<String, dynamic>> repeticiones = [];
 
   int _seq = 0;
+  int? _seqEnVuelo;
   bool _enVuelo = false;
   DateTime? _momentoEnvio;
   bool _detenidoPorUsuario = false;
@@ -91,7 +91,9 @@ class ClienteStream extends ChangeNotifier {
   bool enviarFotograma(Uint8List jpeg, {required int rotacion, required int ts}) {
     final ws = _ws;
     if (!puedeEnviar || ws == null) return false;
-    ws.add(empaquetarFotograma(seq: _seq++, ts: ts, rotacion: rotacion, jpeg: jpeg));
+    final seq = _seq++;
+    ws.add(empaquetarFotograma(seq: seq, ts: ts, rotacion: rotacion, jpeg: jpeg));
+    _seqEnVuelo = seq;
     _enVuelo = true;
     _momentoEnvio = DateTime.now();
     return true;
@@ -134,9 +136,12 @@ class ClienteStream extends ChangeNotifier {
         _reintentos = 0;
         mensajeError = null;
         _enVuelo = false;
+        _seqEnVuelo = null;
+        _momentoEnvio = null;
         _cambiarEstado(EstadoConexion.listo);
         break;
       case 'pose':
+        if (!_esRespuestaPendiente(msg)) break;
         final r = ResultadoPose.desdeJson(msg);
         ultimoResultado = r;
         if (r.repeticionCompletada != null) repeticiones.add(r.repeticionCompletada!);
@@ -144,6 +149,7 @@ class ClienteStream extends ChangeNotifier {
         notifyListeners();
         break;
       case 'skip':
+        if (!_esRespuestaPendiente(msg)) break;
         _registrarRespuesta();
         break;
       case 'summary':
@@ -152,6 +158,8 @@ class ClienteStream extends ChangeNotifier {
       case 'error':
         mensajeError = '${msg['message']}';
         _enVuelo = false;
+        _seqEnVuelo = null;
+        _momentoEnvio = null;
         // Errores fatales de inicio: no tiene sentido reintentar.
         if (['model_missing', 'model_error', 'bad_start', 'busy'].contains(msg['code'])) {
           _detenidoPorUsuario = true;
@@ -161,6 +169,14 @@ class ClienteStream extends ChangeNotifier {
         }
         break;
     }
+  }
+
+  bool _esRespuestaPendiente(Map<String, dynamic> msg) {
+    final seqRecibido = msg['seq'];
+    if (seqRecibido is! int || !_enVuelo || _seqEnVuelo != seqRecibido) {
+      return false;
+    }
+    return true;
   }
 
   void _registrarRespuesta() {
@@ -173,6 +189,8 @@ class ClienteStream extends ChangeNotifier {
     _marcasRespuesta.removeWhere((t) => ahora.difference(t) > const Duration(seconds: 2));
     fpsEfectivo = _marcasRespuesta.length / 2.0;
     _enVuelo = false;
+    _seqEnVuelo = null;
+    _momentoEnvio = null;
   }
 
   void _vigilar() {
@@ -180,12 +198,17 @@ class ClienteStream extends ChangeNotifier {
     if (_enVuelo && envio != null && DateTime.now().difference(envio) > tiempoMaximoRespuesta) {
       fotogramasPerdidos++;
       _enVuelo = false;
+      _seqEnVuelo = null;
+      _momentoEnvio = null;
       notifyListeners();
     }
   }
 
   void _alCerrarse() {
     _ws = null;
+    _enVuelo = false;
+    _seqEnVuelo = null;
+    _momentoEnvio = null;
     if (_resumenPendiente != null && !_resumenPendiente!.isCompleted) {
       _resumenPendiente!.complete(<String, dynamic>{});
     }
@@ -199,6 +222,8 @@ class ClienteStream extends ChangeNotifier {
 
   void _programarReconexion() {
     _enVuelo = false;
+    _seqEnVuelo = null;
+    _momentoEnvio = null;
     if (_detenidoPorUsuario || _reintentos >= maximoReintentos) {
       _cambiarEstado(EstadoConexion.error);
       return;
