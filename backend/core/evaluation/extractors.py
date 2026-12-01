@@ -41,5 +41,9 @@ class FeatureExtractor(ABC):
 
     @staticmethod
     def extreme(rep: Repetition, key: str, fn: Callable = max) -> float | None:
-        vals = [s[key] for s in rep.samples if s.get(key) is not None]
+        return FeatureExtractor.extreme_in(rep.samples, key, fn)
+
+    @staticmethod
+    def extreme_in(samples: list[dict], key: str, fn: Callable = max) -> float | None:
+        vals = [s[key] for s in samples if s.get(key) is not None]
         return fn(vals) if vals else None

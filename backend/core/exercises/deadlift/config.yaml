@@ -18,6 +18,11 @@ counter:
   low: null           # posición inicial con la barra en el suelo – calibrar
   rest_high: false    # el levantamiento empieza abajo (cadera flexionada)
   min_duration_s: 0.5
+  # Ventanas para observar la posición inicial y final reales (P1/E5). No son
+  # criterios técnicos: solo delimitan dónde buscar el bloqueo (máximo del
+  # ángulo). Valor inicial de 1 s, a revisar con las grabaciones reales.
+  pre_window_s: 1.0
+  post_window_s: 1.0
 
 direction:
   deadband_per_s: 15.0

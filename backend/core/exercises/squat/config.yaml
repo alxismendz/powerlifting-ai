@@ -24,6 +24,11 @@ counter:
   low: null           # umbral bajo (punto crítico) – calibrar
   rest_high: true     # en reposo la rodilla está extendida (señal alta)
   min_duration_s: 0.5 # descarta oscilaciones breves (parámetro de señal)
+  # Ventanas para observar la posición inicial y final reales (P1/E5). No son
+  # criterios técnicos: solo delimitan dónde buscar el bloqueo (máximo del
+  # ángulo). Valor inicial de 1 s, a revisar con las grabaciones reales.
+  pre_window_s: 1.0
+  post_window_s: 1.0
 
 # Fase excéntrica/concéntrica a partir de la velocidad de la señal.
 direction:

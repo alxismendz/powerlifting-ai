@@ -107,6 +107,7 @@ class StreamSession:
             "landmarks": landmarks,
             "metrics": metrics,
             "phase": analysis.phase.value,
+            "rep_state": analysis.rep_state,
             "reps": analysis.reps,
             "counter_enabled": analysis.counter_enabled,
             "feedback": analysis.feedback,
@@ -131,6 +132,11 @@ class StreamSession:
                 {"detected": pose.detected, "landmarks": landmarks, "metrics": metrics}, jpeg,
             )
         return message
+
+    def flush_pending(self) -> list[dict[str, Any]]:
+        """Repeticiones que esperaban su posición final al terminar la sesión."""
+        rep = self.analyzer.flush()
+        return [rep] if rep is not None else []
 
     def summary(self) -> dict[str, Any]:
         s = self.analyzer.summary()
