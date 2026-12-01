@@ -1,0 +1,598 @@
+{
+  "dataset": "penn_action",
+  "signal": {
+    "keypoint_min_confidence": 0.5,
+    "keypoint_max_hold_frames": 3,
+    "one_euro_min_cutoff": 1.0,
+    "one_euro_beta": 0.05
+  },
+  "groups": {
+    "bench_press": {
+      "sequences": 140,
+      "frames": 11576,
+      "detection_rate": 0.8328,
+      "excluded_zero_bbox_frames": 5,
+      "lr_swapped_frames_rate": 0.7904,
+      "mean_inference_ms": 14.65,
+      "pck": {
+        "raw_0.1": 0.0906,
+        "raw_0.2": 0.2655,
+        "raw_flip_0.2": 0.6064,
+        "filtered_0.2": 0.2365,
+        "filtered_flip_0.2": 0.5635
+      },
+      "angle_error_deg": {
+        "elbow_filtered": {
+          "n": 7209,
+          "mae": 32.24,
+          "median": 18.62,
+          "p90": 90.97
+        },
+        "elbow_raw": {
+          "n": 7745,
+          "mae": 33.82,
+          "median": 19.29,
+          "p90": 92.91
+        },
+        "hip_filtered": {
+          "n": 6625,
+          "mae": 23.85,
+          "median": 14.91,
+          "p90": 57.43
+        },
+        "hip_raw": {
+          "n": 7274,
+          "mae": 24.65,
+          "median": 15.18,
+          "p90": 61.49
+        },
+        "knee_filtered": {
+          "n": 6887,
+          "mae": 19.21,
+          "median": 12.34,
+          "p90": 45.71
+        },
+        "knee_raw": {
+          "n": 8078,
+          "mae": 22.65,
+          "median": 14.15,
+          "p90": 60.73
+        }
+      },
+      "jitter": {
+        "jitter_raw": 0.03596,
+        "jitter_filtered": 0.03102,
+        "jitter_annotation": 0.00305
+      }
+    },
+    "bench_press/front": {
+      "sequences": 46,
+      "frames": 3447,
+      "detection_rate": 0.8146,
+      "excluded_zero_bbox_frames": 0,
+      "lr_swapped_frames_rate": 0.7737,
+      "mean_inference_ms": 14.73,
+      "pck": {
+        "raw_0.1": 0.0114,
+        "raw_0.2": 0.082,
+        "raw_flip_0.2": 0.5329,
+        "filtered_0.2": 0.0852,
+        "filtered_flip_0.2": 0.5167
+      },
+      "angle_error_deg": {
+        "elbow_filtered": {
+          "n": 3046,
+          "mae": 33.78,
+          "median": 20.5,
+          "p90": 90.36
+        },
+        "elbow_raw": {
+          "n": 3110,
+          "mae": 34.95,
+          "median": 20.19,
+          "p90": 92.88
+        },
+        "hip_filtered": {
+          "n": 1844,
+          "mae": 34.19,
+          "median": 29.14,
+          "p90": 74.59
+        },
+        "hip_raw": {
+          "n": 2069,
+          "mae": 36.79,
+          "median": 30.62,
+          "p90": 78.35
+        },
+        "knee_filtered": {
+          "n": 1502,
+          "mae": 21.95,
+          "median": 14.08,
+          "p90": 54.26
+        },
+        "knee_raw": {
+          "n": 1815,
+          "mae": 27.37,
+          "median": 15.79,
+          "p90": 69.87
+        }
+      },
+      "jitter": {
+        "jitter_raw": 0.03568,
+        "jitter_filtered": 0.03942,
+        "jitter_annotation": 0.00383
+      }
+    },
+    "bench_press/left": {
+      "sequences": 47,
+      "frames": 3792,
+      "detection_rate": 0.7708,
+      "excluded_zero_bbox_frames": 5,
+      "lr_swapped_frames_rate": 0.7455,
+      "mean_inference_ms": 14.61,
+      "pck": {
+        "raw_0.1": 0.1013,
+        "raw_0.2": 0.3031,
+        "raw_flip_0.2": 0.5347,
+        "filtered_0.2": 0.2601,
+        "filtered_flip_0.2": 0.486
+      },
+      "angle_error_deg": {
+        "elbow_filtered": {
+          "n": 1859,
+          "mae": 34.14,
+          "median": 17.54,
+          "p90": 96.44
+        },
+        "elbow_raw": {
+          "n": 2054,
+          "mae": 34.53,
+          "median": 18.43,
+          "p90": 95.09
+        },
+        "hip_filtered": {
+          "n": 2145,
+          "mae": 19.62,
+          "median": 10.63,
+          "p90": 46.45
+        },
+        "hip_raw": {
+          "n": 2433,
+          "mae": 19.61,
+          "median": 10.54,
+          "p90": 46.4
+        },
+        "knee_filtered": {
+          "n": 2192,
+          "mae": 21.54,
+          "median": 14.62,
+          "p90": 54.23
+        },
+        "knee_raw": {
+          "n": 2744,
+          "mae": 24.8,
+          "median": 16.54,
+          "p90": 64.17
+        }
+      },
+      "jitter": {
+        "jitter_raw": 0.03678,
+        "jitter_filtered": 0.02728,
+        "jitter_annotation": 0.00264
+      }
+    },
+    "bench_press/right": {
+      "sequences": 47,
+      "frames": 4337,
+      "detection_rate": 0.9013,
+      "excluded_zero_bbox_frames": 0,
+      "lr_swapped_frames_rate": 0.843,
+      "mean_inference_ms": 14.63,
+      "pck": {
+        "raw_0.1": 0.1473,
+        "raw_0.2": 0.3854,
+        "raw_flip_0.2": 0.7304,
+        "filtered_0.2": 0.3419,
+        "filtered_flip_0.2": 0.6704
+      },
+      "angle_error_deg": {
+        "elbow_filtered": {
+          "n": 2304,
+          "mae": 28.65,
+          "median": 16.87,
+          "p90": 79.08
+        },
+        "elbow_raw": {
+          "n": 2581,
+          "mae": 31.89,
+          "median": 18.82,
+          "p90": 90.24
+        },
+        "hip_filtered": {
+          "n": 2636,
+          "mae": 20.05,
+          "median": 11.97,
+          "p90": 50.2
+        },
+        "hip_raw": {
+          "n": 2772,
+          "mae": 20.0,
+          "median": 12.07,
+          "p90": 50.13
+        },
+        "knee_filtered": {
+          "n": 3193,
+          "mae": 16.32,
+          "median": 10.76,
+          "p90": 35.95
+        },
+        "knee_raw": {
+          "n": 3519,
+          "mae": 18.53,
+          "median": 11.35,
+          "p90": 39.74
+        }
+      },
+      "jitter": {
+        "jitter_raw": 0.03553,
+        "jitter_filtered": 0.02629,
+        "jitter_annotation": 0.00269
+      }
+    },
+    "squat": {
+      "sequences": 231,
+      "frames": 21351,
+      "detection_rate": 0.9606,
+      "excluded_zero_bbox_frames": 10,
+      "lr_swapped_frames_rate": 0.8646,
+      "mean_inference_ms": 13.96,
+      "pck": {
+        "raw_0.1": 0.2111,
+        "raw_0.2": 0.5604,
+        "raw_flip_0.2": 0.9034,
+        "filtered_0.2": 0.4675,
+        "filtered_flip_0.2": 0.8449
+      },
+      "angle_error_deg": {
+        "elbow_filtered": {
+          "n": 13589,
+          "mae": 17.47,
+          "median": 9.51,
+          "p90": 40.02
+        },
+        "elbow_raw": {
+          "n": 15003,
+          "mae": 19.34,
+          "median": 10.1,
+          "p90": 46.73
+        },
+        "hip_filtered": {
+          "n": 19076,
+          "mae": 16.82,
+          "median": 12.07,
+          "p90": 35.91
+        },
+        "hip_raw": {
+          "n": 19610,
+          "mae": 16.6,
+          "median": 11.79,
+          "p90": 35.62
+        },
+        "knee_filtered": {
+          "n": 24682,
+          "mae": 15.4,
+          "median": 9.46,
+          "p90": 34.46
+        },
+        "knee_raw": {
+          "n": 26444,
+          "mae": 16.05,
+          "median": 9.14,
+          "p90": 37.81
+        }
+      },
+      "jitter": {
+        "jitter_raw": 0.02803,
+        "jitter_filtered": 0.01501,
+        "jitter_annotation": 0.00469
+      }
+    },
+    "squat/back": {
+      "sequences": 10,
+      "frames": 1002,
+      "detection_rate": 1.0,
+      "excluded_zero_bbox_frames": 0,
+      "lr_swapped_frames_rate": 0.994,
+      "mean_inference_ms": 13.8,
+      "pck": {
+        "raw_0.1": 0.0341,
+        "raw_0.2": 0.357,
+        "raw_flip_0.2": 0.993,
+        "filtered_0.2": 0.3012,
+        "filtered_flip_0.2": 0.9314
+      },
+      "angle_error_deg": {
+        "elbow_filtered": {
+          "n": 417,
+          "mae": 14.66,
+          "median": 10.84,
+          "p90": 26.81
+        },
+        "elbow_raw": {
+          "n": 638,
+          "mae": 15.78,
+          "median": 10.58,
+          "p90": 30.39
+        },
+        "hip_filtered": {
+          "n": 1567,
+          "mae": 16.91,
+          "median": 13.29,
+          "p90": 33.72
+        },
+        "hip_raw": {
+          "n": 1666,
+          "mae": 17.38,
+          "median": 13.55,
+          "p90": 36.3
+        },
+        "knee_filtered": {
+          "n": 1357,
+          "mae": 11.89,
+          "median": 8.25,
+          "p90": 24.75
+        },
+        "knee_raw": {
+          "n": 1391,
+          "mae": 11.97,
+          "median": 7.89,
+          "p90": 26.37
+        }
+      },
+      "jitter": {
+        "jitter_raw": 0.01524,
+        "jitter_filtered": 0.00513,
+        "jitter_annotation": 0.00542
+      }
+    },
+    "squat/front": {
+      "sequences": 41,
+      "frames": 3668,
+      "detection_rate": 0.9913,
+      "excluded_zero_bbox_frames": 10,
+      "lr_swapped_frames_rate": 0.9798,
+      "mean_inference_ms": 13.67,
+      "pck": {
+        "raw_0.1": 0.0154,
+        "raw_0.2": 0.2474,
+        "raw_flip_0.2": 0.9826,
+        "filtered_0.2": 0.2454,
+        "filtered_flip_0.2": 0.9792
+      },
+      "angle_error_deg": {
+        "elbow_filtered": {
+          "n": 5371,
+          "mae": 12.48,
+          "median": 7.15,
+          "p90": 26.65
+        },
+        "elbow_raw": {
+          "n": 5418,
+          "mae": 12.85,
+          "median": 7.3,
+          "p90": 28.42
+        },
+        "hip_filtered": {
+          "n": 5387,
+          "mae": 22.06,
+          "median": 17.45,
+          "p90": 43.95
+        },
+        "hip_raw": {
+          "n": 5381,
+          "mae": 21.99,
+          "median": 17.62,
+          "p90": 43.45
+        },
+        "knee_filtered": {
+          "n": 6645,
+          "mae": 15.88,
+          "median": 10.24,
+          "p90": 37.52
+        },
+        "knee_raw": {
+          "n": 6769,
+          "mae": 15.85,
+          "median": 10.05,
+          "p90": 37.17
+        }
+      },
+      "jitter": {
+        "jitter_raw": 0.01103,
+        "jitter_filtered": 0.00696,
+        "jitter_annotation": 0.00618
+      }
+    },
+    "squat/left": {
+      "sequences": 101,
+      "frames": 9083,
+      "detection_rate": 0.9311,
+      "excluded_zero_bbox_frames": 0,
+      "lr_swapped_frames_rate": 0.8281,
+      "mean_inference_ms": 14.13,
+      "pck": {
+        "raw_0.1": 0.279,
+        "raw_0.2": 0.6579,
+        "raw_flip_0.2": 0.8461,
+        "filtered_0.2": 0.5391,
+        "filtered_flip_0.2": 0.772
+      },
+      "angle_error_deg": {
+        "elbow_filtered": {
+          "n": 3868,
+          "mae": 23.1,
+          "median": 13.19,
+          "p90": 52.43
+        },
+        "elbow_raw": {
+          "n": 4560,
+          "mae": 26.7,
+          "median": 14.84,
+          "p90": 70.32
+        },
+        "hip_filtered": {
+          "n": 6383,
+          "mae": 14.72,
+          "median": 9.67,
+          "p90": 30.9
+        },
+        "hip_raw": {
+          "n": 6579,
+          "mae": 14.21,
+          "median": 8.97,
+          "p90": 29.86
+        },
+        "knee_filtered": {
+          "n": 8919,
+          "mae": 16.23,
+          "median": 9.55,
+          "p90": 36.27
+        },
+        "knee_raw": {
+          "n": 9579,
+          "mae": 16.19,
+          "median": 8.67,
+          "p90": 39.99
+        }
+      },
+      "jitter": {
+        "jitter_raw": 0.03457,
+        "jitter_filtered": 0.02062,
+        "jitter_annotation": 0.00444
+      }
+    },
+    "squat/right": {
+      "sequences": 79,
+      "frames": 7598,
+      "detection_rate": 0.9758,
+      "excluded_zero_bbox_frames": 0,
+      "lr_swapped_frames_rate": 0.8356,
+      "mean_inference_ms": 13.92,
+      "pck": {
+        "raw_0.1": 0.3024,
+        "raw_0.2": 0.7063,
+        "raw_flip_0.2": 0.8972,
+        "filtered_0.2": 0.5719,
+        "filtered_flip_0.2": 0.8178
+      },
+      "angle_error_deg": {
+        "elbow_filtered": {
+          "n": 3933,
+          "mae": 19.03,
+          "median": 10.31,
+          "p90": 48.46
+        },
+        "elbow_raw": {
+          "n": 4387,
+          "mae": 20.24,
+          "median": 10.68,
+          "p90": 53.68
+        },
+        "hip_filtered": {
+          "n": 5739,
+          "mae": 14.2,
+          "median": 9.79,
+          "p90": 29.4
+        },
+        "hip_raw": {
+          "n": 5984,
+          "mae": 14.15,
+          "median": 9.9,
+          "p90": 30.02
+        },
+        "knee_filtered": {
+          "n": 7761,
+          "mae": 14.64,
+          "median": 8.98,
+          "p90": 30.97
+        },
+        "knee_raw": {
+          "n": 8705,
+          "mae": 16.69,
+          "median": 9.17,
+          "p90": 41.01
+        }
+      },
+      "jitter": {
+        "jitter_raw": 0.0301,
+        "jitter_filtered": 0.01357,
+        "jitter_annotation": 0.00416
+      }
+    },
+    "total": {
+      "sequences": 371,
+      "frames": 32927,
+      "detection_rate": 0.9156,
+      "excluded_zero_bbox_frames": 15,
+      "lr_swapped_frames_rate": 0.8386,
+      "mean_inference_ms": 14.22,
+      "pck": {
+        "raw_0.1": 0.1677,
+        "raw_0.2": 0.4541,
+        "raw_flip_0.2": 0.7963,
+        "filtered_0.2": 0.3842,
+        "filtered_flip_0.2": 0.7435
+      },
+      "angle_error_deg": {
+        "elbow_filtered": {
+          "n": 20798,
+          "mae": 22.59,
+          "median": 11.63,
+          "p90": 61.71
+        },
+        "elbow_raw": {
+          "n": 22748,
+          "mae": 24.27,
+          "median": 12.26,
+          "p90": 69.49
+        },
+        "hip_filtered": {
+          "n": 25701,
+          "mae": 18.63,
+          "median": 12.59,
+          "p90": 41.9
+        },
+        "hip_raw": {
+          "n": 26884,
+          "mae": 18.78,
+          "median": 12.47,
+          "p90": 42.39
+        },
+        "knee_filtered": {
+          "n": 31569,
+          "mae": 16.23,
+          "median": 10.07,
+          "p90": 37.42
+        },
+        "knee_raw": {
+          "n": 34522,
+          "mae": 17.59,
+          "median": 10.08,
+          "p90": 42.88
+        }
+      },
+      "jitter": {
+        "jitter_raw": 0.03091,
+        "jitter_filtered": 0.02082,
+        "jitter_annotation": 0.00407
+      }
+    }
+  },
+  "notes": [
+    "PCK: un punto no detectado cuenta como incorrecto.",
+    "'flip': se intercambia izquierda/derecha por fotograma cuando reduce el error; Penn Action no documenta si 'left' es el lado de la persona o el de la imagen. Como el intercambio se elige con la referencia, el PCK 'flip' es una cota optimista; el PCK sin 'flip' es la cota pesimista.",
+    "Los ángulos de referencia salen de puntos anotados a mano en 2D: miden la concordancia con el anotador, no el ángulo anatómico 3D.",
+    "Los fotogramas con cuadro de persona de tamaño 0 se excluyen (excluded_zero_bbox_frames).",
+    "La cabeza de Penn Action no se evalúa (no hay equivalente exacto en el esqueleto canónico)."
+  ]
+}

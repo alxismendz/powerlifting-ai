@@ -1,0 +1,409 @@
+{
+  "dataset": "penn_action",
+  "current": {
+    "min_cutoff": 1.0,
+    "beta": 0.05
+  },
+  "excluded_zero_bbox_frames": 15,
+  "groups": {
+    "total": {
+      "train_sequences": 183,
+      "test_sequences": 188,
+      "selected_on_train": {
+        "min_cutoff": 5.0,
+        "beta": 0.5,
+        "error": 0.13771,
+        "jitter": 0.02903,
+        "lag_frames": 0.0,
+        "pck@0.1": 0.6452
+      },
+      "grid_train_top10": [
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.5,
+          "error": 0.13771,
+          "jitter": 0.02903,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.6452
+        },
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.2,
+          "error": 0.13772,
+          "jitter": 0.02721,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.6452
+        },
+        {
+          "min_cutoff": 3.0,
+          "beta": 0.5,
+          "error": 0.13774,
+          "jitter": 0.02879,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.6451
+        },
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.1,
+          "error": 0.13774,
+          "jitter": 0.02574,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.6451
+        },
+        {
+          "min_cutoff": 2.0,
+          "beta": 0.5,
+          "error": 0.13776,
+          "jitter": 0.02866,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.645
+        },
+        {
+          "min_cutoff": 1.5,
+          "beta": 0.5,
+          "error": 0.13777,
+          "jitter": 0.02861,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.645
+        },
+        {
+          "min_cutoff": 3.0,
+          "beta": 0.2,
+          "error": 0.13777,
+          "jitter": 0.02673,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.6449
+        },
+        {
+          "min_cutoff": 1.0,
+          "beta": 0.5,
+          "error": 0.13778,
+          "jitter": 0.02855,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.645
+        },
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.05,
+          "error": 0.13778,
+          "jitter": 0.02437,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.6447
+        },
+        {
+          "min_cutoff": 0.5,
+          "beta": 0.5,
+          "error": 0.1378,
+          "jitter": 0.02851,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.6449
+        }
+      ],
+      "test": {
+        "actual": {
+          "error": 0.12878,
+          "jitter": 0.02039,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.6785
+        },
+        "elegido": {
+          "error": 0.12804,
+          "jitter": 0.02759,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.6803
+        },
+        "sin_filtro": {
+          "error": 0.1279,
+          "jitter": 0.03138,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.6809
+        }
+      },
+      "test_error_reduction": {
+        "mean": 0.00074,
+        "relative": 0.0058,
+        "ci95": [
+          0.00053,
+          0.00096
+        ],
+        "sequences_compared": 185,
+        "sequences_improved": 0.7838
+      },
+      "checks": {
+        "ci95_excludes_zero": true,
+        "relative_error_reduction_ge_1pct": false,
+        "jitter_not_worse": false,
+        "not_on_grid_edge": false
+      },
+      "recommend_change": false
+    },
+    "bench_press": {
+      "train_sequences": 69,
+      "test_sequences": 71,
+      "selected_on_train": {
+        "min_cutoff": 5.0,
+        "beta": 0.01,
+        "error": 0.23548,
+        "jitter": 0.03584,
+        "lag_frames": -1.5,
+        "pck@0.1": 0.3999
+      },
+      "grid_train_top10": [
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.01,
+          "error": 0.23548,
+          "jitter": 0.03584,
+          "lag_frames": -1.5,
+          "pck@0.1": 0.3999
+        },
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.02,
+          "error": 0.23548,
+          "jitter": 0.03689,
+          "lag_frames": -1.5,
+          "pck@0.1": 0.4005
+        },
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.05,
+          "error": 0.23548,
+          "jitter": 0.03883,
+          "lag_frames": -1.75,
+          "pck@0.1": 0.401
+        },
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.005,
+          "error": 0.23549,
+          "jitter": 0.03513,
+          "lag_frames": -1.5,
+          "pck@0.1": 0.3996
+        },
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.0,
+          "error": 0.2355,
+          "jitter": 0.0342,
+          "lag_frames": -1.75,
+          "pck@0.1": 0.3993
+        },
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.1,
+          "error": 0.2355,
+          "jitter": 0.04058,
+          "lag_frames": -3.0,
+          "pck@0.1": 0.4014
+        },
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.2,
+          "error": 0.23552,
+          "jitter": 0.04238,
+          "lag_frames": -2.75,
+          "pck@0.1": 0.4017
+        },
+        {
+          "min_cutoff": 3.0,
+          "beta": 0.05,
+          "error": 0.23554,
+          "jitter": 0.03757,
+          "lag_frames": -2.0,
+          "pck@0.1": 0.4006
+        },
+        {
+          "min_cutoff": 3.0,
+          "beta": 0.1,
+          "error": 0.23554,
+          "jitter": 0.03972,
+          "lag_frames": -2.0,
+          "pck@0.1": 0.4014
+        },
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.5,
+          "error": 0.23554,
+          "jitter": 0.0445,
+          "lag_frames": -2.25,
+          "pck@0.1": 0.4017
+        }
+      ],
+      "test": {
+        "actual": {
+          "error": 0.17228,
+          "jitter": 0.02785,
+          "lag_frames": -1.0,
+          "pck@0.1": 0.5256
+        },
+        "elegido": {
+          "error": 0.17228,
+          "jitter": 0.02766,
+          "lag_frames": -1.5,
+          "pck@0.1": 0.5259
+        },
+        "sin_filtro": {
+          "error": 0.17184,
+          "jitter": 0.04055,
+          "lag_frames": -2.0,
+          "pck@0.1": 0.5264
+        }
+      },
+      "test_error_reduction": {
+        "mean": -0.0,
+        "relative": -0.0,
+        "ci95": [
+          -0.00092,
+          0.00055
+        ],
+        "sequences_compared": 68,
+        "sequences_improved": 0.7647
+      },
+      "checks": {
+        "ci95_excludes_zero": false,
+        "relative_error_reduction_ge_1pct": false,
+        "jitter_not_worse": true,
+        "not_on_grid_edge": false
+      },
+      "recommend_change": false
+    },
+    "squat": {
+      "train_sequences": 114,
+      "test_sequences": 117,
+      "selected_on_train": {
+        "min_cutoff": 5.0,
+        "beta": 0.5,
+        "error": 0.08107,
+        "jitter": 0.02007,
+        "lag_frames": 0.0,
+        "pck@0.1": 0.7809
+      },
+      "grid_train_top10": [
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.5,
+          "error": 0.08107,
+          "jitter": 0.02007,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.7809
+        },
+        {
+          "min_cutoff": 3.0,
+          "beta": 0.5,
+          "error": 0.0811,
+          "jitter": 0.01985,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.7807
+        },
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.2,
+          "error": 0.08111,
+          "jitter": 0.01843,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.7808
+        },
+        {
+          "min_cutoff": 2.0,
+          "beta": 0.5,
+          "error": 0.08113,
+          "jitter": 0.01974,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.7807
+        },
+        {
+          "min_cutoff": 1.5,
+          "beta": 0.5,
+          "error": 0.08114,
+          "jitter": 0.01969,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.7807
+        },
+        {
+          "min_cutoff": 5.0,
+          "beta": 0.1,
+          "error": 0.08115,
+          "jitter": 0.01715,
+          "lag_frames": 0.5,
+          "pck@0.1": 0.7808
+        },
+        {
+          "min_cutoff": 1.0,
+          "beta": 0.5,
+          "error": 0.08116,
+          "jitter": 0.01964,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.7806
+        },
+        {
+          "min_cutoff": 3.0,
+          "beta": 0.2,
+          "error": 0.08116,
+          "jitter": 0.018,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.7805
+        },
+        {
+          "min_cutoff": 0.5,
+          "beta": 0.5,
+          "error": 0.08117,
+          "jitter": 0.0196,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.7806
+        },
+        {
+          "min_cutoff": 0.3,
+          "beta": 0.5,
+          "error": 0.08118,
+          "jitter": 0.01959,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.7806
+        }
+      ],
+      "test": {
+        "actual": {
+          "error": 0.10351,
+          "jitter": 0.01605,
+          "lag_frames": 0.5,
+          "pck@0.1": 0.7658
+        },
+        "elegido": {
+          "error": 0.10255,
+          "jitter": 0.02258,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.7682
+        },
+        "sin_filtro": {
+          "error": 0.10236,
+          "jitter": 0.02606,
+          "lag_frames": 0.0,
+          "pck@0.1": 0.7691
+        }
+      },
+      "test_error_reduction": {
+        "mean": 0.00095,
+        "relative": 0.0092,
+        "ci95": [
+          0.00073,
+          0.00118
+        ],
+        "sequences_compared": 117,
+        "sequences_improved": 0.8718
+      },
+      "checks": {
+        "ci95_excludes_zero": true,
+        "relative_error_reduction_ge_1pct": false,
+        "jitter_not_worse": false,
+        "not_on_grid_edge": false
+      },
+      "recommend_change": false
+    }
+  },
+  "notes": [
+    "Error = distancia media / max(ancho, alto) del cuadro de la persona, solo puntos visibles; se excluyen los fotogramas con cuadro de tamaño 0.",
+    "Se recomienda cambiar solo si se cumplen las cuatro comprobaciones de 'checks'. Las de mejora relativa ≥ 1 %, temblor no peor y no estar en el borde de la rejilla se añadieron el 01/12/2026 después de la primera ejecución, al ver mejoras de 0,0008 con más temblor.",
+    "Penn Action no publica la frecuencia de muestreo; se asumió 30 fps (afecta a beta y min_cutoff).",
+    "La división train/test de Penn Action es por video; el dataset no identifica sujetos."
+  ]
+}
