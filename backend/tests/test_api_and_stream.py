@@ -48,6 +48,12 @@ def test_stream_end_to_end(client, jpeg_bytes):
         session_id = ready["session_id"]
     detail = client.get(f"/api/v1/sessions/{session_id}").json()
     assert detail["exercise"] == "squat" and detail["frames"] == 5
+    # El diagnóstico queda guardado con la sesión (verificable sin ver el teléfono).
+    d = detail["summary"]["diagnostics"]
+    assert d["frames"] == 5 and d["rotations"] == {"90": 5}
+    assert d["input_sizes"] == {"640x480": 5} and d["processed_sizes"] == {"480x640": 5}
+    assert d["pose_rate"] == 1.0 and d["timing_ms_mean"]["inference"] is not None
+    assert d["joints"]["right_knee"]["seen_rate"] == 1.0
 
 
 def test_bad_start_message(client):

@@ -13,6 +13,7 @@ from typing import Any
 
 from app.api.protocol import FrameHeader
 from app.core.config import Settings
+from app.services.diagnostics import SessionDiagnostics
 from app.storage.files import SessionRecorder
 from core.exercises.base import ExerciseAnalyzer
 from core.pipeline import FramePipeline
@@ -47,6 +48,7 @@ class StreamSession:
         self.pipeline = FramePipeline(estimator, analyzer, settings.signal_config())
         self.recorder = recorder
         self.stats = SessionStats()
+        self.diagnostics = SessionDiagnostics()
 
     @property
     def estimator(self) -> PoseEstimator:
@@ -78,6 +80,7 @@ class StreamSession:
         self.stats.last_seq = header.seq
 
         bgr = decode_jpeg(jpeg)
+        input_size = (bgr.shape[1], bgr.shape[0])
         rgb = prepare_frame(bgr, header.rotation, False, self.settings.max_input_side)
         t_decoded = time.perf_counter()
 
@@ -116,6 +119,11 @@ class StreamSession:
         }
         if analysis.completed_rep is not None:
             message["completed_rep"] = analysis.completed_rep
+        self.diagnostics.record(
+            jpeg_bytes=len(jpeg), input_size=input_size, processed_size=(w, h),
+            rotation=header.rotation, ts_ms=header.ts, detected=pose.detected,
+            points=r.points, timing_ms=message["timing_ms"],
+        )
         if self.recorder is not None:
             self.recorder.record(
                 header.seq, header.ts / 1000.0,
@@ -130,6 +138,8 @@ class StreamSession:
             "mean_inference_ms": self.stats.mean_inference_ms,
             "frames_received": self.stats.frames,
             "duration_s": round(time.time() - self.stats.started, 1),
+            "dropped_out_of_order": self.stats.dropped_out_of_order,
+            "diagnostics": self.diagnostics.to_dict(),
         })
         return s
 
