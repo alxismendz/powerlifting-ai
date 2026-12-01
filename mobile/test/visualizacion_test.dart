@@ -266,4 +266,19 @@ void main() {
     await t.pumpWidget(_app(const Scaffold(body: EscalaRegla(regla: regla))));
     expect(find.text('Borrador, no validado'), findsOneWidget);
   });
+
+  testWidgets('referencia borrador: se dibuja y no da veredicto', (t) async {
+    final regla = ReglaEvaluada.desdeJson({
+      'rule_id': 'squat_lockout_end', 'description': 'Rodillas bloqueadas al final', 'kind': 'reglamentario',
+      'status': 'no_configurado', 'value': 168.0, 'threshold': null, 'message': '', 'feature': 'knee_angle_end',
+      'comparator': '>=', 'threshold_status': 'pendiente', 'draft_reference': 165.0,
+      'draft_reference_note': 'Calibrado con videos públicos; sin validar.',
+    });
+    expect(regla.referenciaBorrador, 165.0);
+    await t.pumpWidget(_app(Scaffold(body: EscalaRegla(regla: regla))));
+    expect(find.textContaining('borrador, no evaluado'), findsOneWidget);
+    expect(find.text('Calibrado con videos públicos; sin validar.'), findsOneWidget);
+    expect(find.text('Cumple'), findsNothing);
+    expect(find.text('No cumple'), findsNothing);
+  });
 }

@@ -6,6 +6,8 @@
 /// escala muestra solo la medida, sin zona válida.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../modelos/sesion_registrada.dart';
@@ -166,6 +168,7 @@ class EscalaRegla extends StatelessWidget {
                 info: info,
                 valor: valor,
                 umbral: regla.umbral,
+                referencia: regla.umbral == null ? regla.referenciaBorrador : null,
                 derecha: zonaValidaALaDerecha(regla.comparador),
                 color: estado.color,
               ),
@@ -180,7 +183,15 @@ class EscalaRegla extends StatelessWidget {
             ),
           ),
         ]),
-        if (regla.estado == 'no_configurado')
+        if (regla.umbral == null && regla.referenciaBorrador != null) ...[
+          Text(
+              'Referencia borrador (línea gris): ${regla.comparador} '
+              '${info?.formatear(regla.referenciaBorrador) ?? regla.referenciaBorrador!.toStringAsFixed(2)} · '
+              'borrador, no evaluado',
+              style: const TextStyle(fontSize: 11.5, color: colorAdvertencia)),
+          if (regla.notaBorrador.isNotEmpty)
+            Text(regla.notaBorrador, style: const TextStyle(fontSize: 11, color: textoSecundario, height: 1.3)),
+        ] else if (regla.estado == 'no_configurado')
           const Text('Umbral pendiente de calibración: se muestra la medida, sin juicio.',
               style: TextStyle(fontSize: 11, color: textoSecundario)),
         if (regla.mensaje.isNotEmpty && regla.estado != 'no_configurado')
@@ -198,10 +209,18 @@ class _PintorEscalaRegla extends CustomPainter {
   final InfoMetrica info;
   final double? valor;
   final double? umbral;
+
+  /// Referencia borrador: marca gris discontinua, sin zona válida.
+  final double? referencia;
   final bool? derecha;
   final Color color;
   _PintorEscalaRegla(
-      {required this.info, required this.valor, required this.umbral, required this.derecha, required this.color});
+      {required this.info,
+      required this.valor,
+      required this.umbral,
+      this.referencia,
+      required this.derecha,
+      required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -228,6 +247,16 @@ class _PintorEscalaRegla extends CustomPainter {
           Paint()
             ..color = textoPrincipal
             ..strokeWidth = 2);
+    }
+    final ref = referencia;
+    if (ref != null) {
+      final xr = x(ref);
+      final gris = Paint()
+        ..color = textoSecundario
+        ..strokeWidth = 2;
+      for (var yy = 0.0; yy < y + alto + 4; yy += 5) {
+        canvas.drawLine(Offset(xr, yy), Offset(xr, math.min(yy + 3, y + alto + 4)), gris);
+      }
     }
     if (info.tipo == TipoMetrica.bipolar && info.minimo < 0) {
       final x0 = x(0);

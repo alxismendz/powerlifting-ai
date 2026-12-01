@@ -220,12 +220,15 @@ List<Observacion> generarPropuesta({
   }
 
   // 5. Criterios aún sin umbral: se dice explícitamente que no se juzgaron.
+  final conReferencia = repeticiones.any((r) => r.reglas.any((g) => g.umbral == null && g.referenciaBorrador != null));
   if (pendientes.isNotEmpty) {
     obs.add(Observacion(
       TipoObservacion.pendiente,
       'Criterios aún no evaluados',
       '${pendientes.values.join('; ')}. Tienen la medida, pero su umbral está pendiente de calibrar y '
-          'validar, por eso el sistema no indica si se cumplen.',
+          'validar, por eso el sistema no indica si se cumplen.'
+          '${conReferencia ? ' Algunos tienen una referencia borrador (línea gris en las gráficas) solo como orientación; '
+              'no se usa para evaluar.' : ''}',
     ));
   }
   if (repeticiones.isEmpty) {
