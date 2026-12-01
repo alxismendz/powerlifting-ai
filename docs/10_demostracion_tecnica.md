@@ -1,64 +1,110 @@
-# Demostración técnica: requisitos de conexión y estado de cada función
+# Demostración técnica: conexión y estado real del sistema
 
-Documento de trabajo para una demostración **honesta** del sistema (laptop + Redmi 13 en la
-misma Wi-Fi). Distingue lo **verificado** (con evidencia de una prueba real), lo
-**experimental** (funciona en pruebas limitadas, sin validación) y lo **pendiente**.
-Fecha de corte: 2026-12-01, rama `etapa-6/continuacion`.
+Estado al 2026-12-01 (laptop con Windows 11 y Redmi 13). Código: `36ce05c`, que solo
+cambia documentación respecto a `03b9870`. Los umbrales siguen en `null` y no hay
+veredictos técnicos activos. La edición del Reglamento IPF **está por definir**: este
+documento no asume ninguna.
 
-## 1. Requisitos de conexión (laptop y Redmi 13 en la misma Wi-Fi)
+## 1. Requisitos de conexión
 
-| Requisito | Detalle | Estado |
+| Requisito | Detalle | Comprobado el 2026-12-01 |
 |---|---|---|
-| Misma red | Laptop y teléfono en la misma Wi-Fi, sin "aislamiento de clientes" (redes de invitados o públicas suelen bloquear el tráfico entre equipos) | Verificado en la red de casa (laptop 192.168.100.178, teléfono 192.168.100.8) |
-| Servidor | `python -m app.main` desde `backend` (escucha en `0.0.0.0:8000`) | Verificado |
-| Firewall de Windows | Puerto 8000/TCP abierto en perfil **Privado** (`scripts\allow_firewall.ps1`, como administrador) y Wi-Fi marcada como **Privada** | Verificado de forma indirecta (el teléfono llega al puerto 8000) |
-| Comprobación rápida | En el navegador del teléfono: `http://IP_LAPTOP:8000/api/v1/health` → `"status":"ok"` y modelo listo | Verificado |
-| Dirección en la app | IP de la laptop (`ipconfig` → adaptador Wi-Fi → IPv4) y puerto 8000. La IP puede cambiar al cambiar de red o al reiniciar el router: comprobarla antes de presentar | Verificado |
-| Descubrimiento automático | UDP 37020 | **Sin verificar** en el Redmi 13: escribir la IP a mano |
-| Autenticación | `API_TOKEN` del `.env`. Si está vacío, el servidor acepta a cualquiera en la red | Hoy está **vacío** → usar solo una red privada de confianza |
-| Cifrado | HTTP/WebSocket sin TLS | Limitación conocida: no usar en redes compartidas |
-| Energía | La laptop no debe suspenderse durante la demostración | Recomendación |
+| Misma red Wi-Fi | Laptop y teléfono en la misma red, sin aislamiento de clientes | Sí: HTTP 200 desde el teléfono |
+| Perfil de red | Wi-Fi marcada como **Privada** en Windows | Sí |
+| API | TCP 8000 permitido en redes privadas (`scripts\allow_firewall.ps1`) | Regla activa y acceso correcto |
+| Descubrimiento | UDP 37020 (opcional: se puede escribir la IP) | Regla y servicio activos; el botón **Buscar servidor** no se probó |
+| Dirección | IP Wi-Fi **actual** de la laptop y puerto 8000. Puede cambiar: revisarla antes de cada demostración. No usar las IP de WSL o de adaptadores virtuales | Sí |
+| Modelo | `models\pose\pose_landmarker_full.task` | Sí: `model.ready = true` |
+| Datos | `DATABASE_URL` con una base de prueba, nunca la original | Sí: la base original no cambió tras el reinicio |
+| Grabación | `RECORD_LANDMARKS=true` **y** "Grabar puntos clave de la sesión" en la app. Requiere consentimiento | Sí con el servidor anterior; falta repetirlo tras el reinicio |
+| Energía | La laptop no debe suspenderse | Sin suspensiones en la revisión de las 14:51 (hora local) |
 
-**No usar** una red pública o compartida sin antes: definir `API_TOKEN`, limitar `CORS_ORIGINS`
-y evitar que el token viaje en la URL del WebSocket (hoy lo hace, y podría quedar en logs).
+El USB solo se usó para instalar y diagnosticar con adb. El video viaja por Wi-Fi. Falta
+probar una sesión con el USB desconectado.
 
-## 2. Estado de cada función
+**Seguridad.** `API_TOKEN` está vacío, así que no hay autenticación, y HTTP/WS no van
+cifrados. Usar solo una Wi-Fi privada de confianza y detener el servidor al terminar.
+En esta laptop también hay reglas entrantes de Windows para `python.exe` en redes públicas.
+No asumir que el acceso se limita a redes privadas: revisar esas reglas antes de usar otra
+red. Si se activa el token, la app lo envía en la URL del WebSocket y podría quedar en los
+logs; resolverlo antes de usarlo.
 
-### Verificado (evidencia de sesiones reales con el Redmi 13, 2026-12-01)
-| Función | Evidencia |
+### Lista previa a la demostración
+
+1. Comprobar la red, el perfil Privado y la IP Wi-Fi actual.
+2. Abrir `http://<IP>:8000/api/v1/health` en el teléfono. Debe mostrar `status: ok` y
+   `model.ready: true`. La ruta `/health` no existe (404).
+3. En la app, escribir la IP y el puerto, dejar vacío el token y tocar **Probar conexión**.
+   "Conectado" solo confirma HTTP, no el envío de video.
+4. Hacer una sesión corta de prueba y finalizarla desde la app.
+5. Comprobar los resultados: fotogramas mayores que 0 y pose detectada. Si se grabó,
+   comprobar que exista `datasets\raw\<sesión>\landmarks.jsonl`.
+6. Colocar el teléfono fijo y de lado, con todo el cuerpo y los pies visibles. Elegir la
+   cámara antes de empezar y no cambiarla durante las repeticiones.
+
+## 2. Estado de las funciones
+
+**Verificada** significa que funcionó en las condiciones indicadas. **No significa** que
+se haya validado su precisión.
+
+### Verificadas (funcionamiento)
+
+| Función | Evidencia | Límite |
+|---|---|---|
+| Servidor y acceso por Wi-Fi | HTTP 200 desde la laptop y el teléfono tras el reinicio | Una red y un teléfono |
+| Cámara → WebSocket → pose → resumen | Sesión `65ec2011…`: 382 fotogramas recibidos y procesados | APK debug (`03b9870`) y servidor `c144ca5`. **Falta repetirla con el APK release y el servidor actual** |
+| Detección de pose | `detection_rate` de 82,5 a 94,0 % en las cinco sesiones largas | Detectar la pose no mide su precisión |
+| Grabación de puntos | Cuatro sesiones grabadas, sin saltos en la secuencia | Los fotogramas descartados antes de enviarse no tienen número de secuencia |
+| Base de datos y diagnóstico | Sesiones y resúmenes guardados en la base de prueba | — |
+| Aviso de conteo desactivado | Visible en la pantalla de resultados | — |
+| Pruebas automáticas | 65 del backend y 11 de Flutter aprobadas en `03b9870`; ruff sin observaciones | Las del backend usan una pose simulada. `flutter analyze` da 9 avisos informativos |
+
+### Experimentales
+
+| Función | Resultado | Por qué es experimental |
+|---|---|---|
+| Conteo de sentadilla **sin conexión** (160/140) | Protocolo v1: **5/5** en una sesión. Prueba anterior en diagonal: **4/5, no superada** (`docs/09`) | Una persona y una sola sesión del protocolo. No combinar los resultados en un porcentaje. El contador en vivo está desactivado |
+| Comprobación de vista lateral (r ≤ 0,35) | Válida en la sesión del protocolo v1 | Límite definido con pocos datos; no está en la app |
+| Ángulos y otras variables en 2D | Se calculan y se guardan | Dependen de la vista; sin comparación con una referencia |
+| Conversión solapada de JPEG | Cuatro sesiones anteriores: 5,54–7,05 FPS. Una nueva: 8,14 FPS | Sin comparación controlada. No atribuir toda la diferencia al cambio ni afirmar que bastan para medir profundidad o tempo |
+| APK release | Compilado e instalado con la firma debug | **Falta probarlo.** No usarlo en la demostración hasta completar una sesión |
+
+### Pendientes de validación o definición
+
+| Elemento | Estado |
 |---|---|
-| Conexión HTTP y WebSocket teléfono ↔ laptop | Sesiones `b002dcd4`, `f082de35`, `8f0a36b5`, `d8a91d77`, `65ec2011` con inicio y fin en los logs |
-| Captura de cámara y envío de fotogramas | 190–382 fotogramas por sesión, 0 desordenados |
-| Estimación de pose (MediaPipe Pose Landmarker full) en la laptop | Pose detectada en 82,5–94,0 % de los fotogramas; inferencia ≈ 12,5–13,5 ms |
-| Esqueleto y variables en pantalla | Observado por el autor en el teléfono |
-| Grabación de puntos clave (`landmarks.jsonl`) | Archivos completos, sin huecos de secuencia |
-| Registro de sesiones e historial con diagnóstico | Base de prueba `pruebas_etapa6.db`; pantalla de historial |
-| Diagnóstico de rendimiento por sesión | FPS, tiempos de JPEG, ida y vuelta y servidor guardados en `summary.diagnostics` |
-| Mejora de FPS (conversión JPEG solapada) | 8,14 FPS en una sesión (debug) frente a 5,54–7,05 antes; **una sola sesión, no es una comparación controlada** |
-| Pruebas automáticas | 65 del backend y 11 de Flutter pasan en la laptop (`03b9870`) |
+| Conteo en vivo (tres ejercicios) | Desactivado: `high` y `low` en `null` |
+| Reglas técnicas: 5 de sentadilla, 4 de press de banca y 4 de peso muerto | Las 13 tienen el umbral en `null`: no emiten veredictos |
+| Criterios reglamentarios | Edición del Reglamento IPF por definir. Las referencias de los `config.yaml` no están verificadas y no deben presentarse como definitivas |
+| Press de banca y peso muerto con el teléfono | Sin sesiones revisadas en la base de prueba |
+| Precisión de ángulos, profundidad y tempo | Falta una medición de referencia |
+| Otras personas, cámaras y lugares | Sin evaluar; requiere consentimiento |
+| `phone_lost_frames` y `phone_stale_dropped_frames` | Implementados; falta comprobarlos en una sesión con el servidor actual |
+| Cierre del WebSocket ante una desconexión (`a997d70`) | Corregido y con prueba automática; falta comprobarlo con el teléfono |
+| Reconexión Wi-Fi y cambio de cámara con la cola nueva | Faltan pruebas con el teléfono |
 
-### Experimental (resultados limitados, no validados)
-| Función | Situación |
-|---|---|
-| Contador de sentadilla 160/140 (análisis sin conexión) | Desarrollo 10/10 (`f082de35`); prueba en diagonal **4/5, no superada** (`8f0a36b5`); protocolo v1 de perfil **5/5** (`d8a91d77`). Una persona, pocas sesiones. **Desactivado en vivo** (`high`/`low` = `null`) |
-| Comprobación de vista lateral (r ≤ 0,35) y rodilla más cercana | Solo en análisis sin conexión; límite provisional elegido con datos de una persona |
-| Contador de peso muerto 155/75 | Calibrado con MyDeadlift (1 repetición por video, poco informativo). No aplicado |
-| App en modo release | Compilada e instalada; **pendiente de una sesión real** antes de usarla en la demostración |
+## 3. Guion para una demostración honesta
 
-### Pendiente
-| Función | Qué falta |
-|---|---|
-| Veredictos técnicos (13 reglas: 5 sentadilla, 4 press de banca, 4 peso muerto) | Todos los umbrales en `null`. Falta confirmar la edición del Reglamento IPF que se usará como referencia; las citas actuales ("Reglamento Técnico 2026") están **sin verificar** y no se usan para emitir veredictos |
-| Conteo de repeticiones en vivo | Validación con más sesiones y personas (con consentimiento), con protocolo fijado antes de grabar |
-| Press de banca y peso muerto con el Redmi 13 | No hay sesiones reales revisadas |
-| Precisión de ángulos | No hay referencia de medición (goniómetro o captura de movimiento) |
-| Seguridad para redes compartidas | Token, CORS, token fuera de la URL, TLS |
-| Permisos del APK release | Revisar `RECORD_AUDIO` y almacenamiento (añadidos por el plugin de cámara) |
-| Número de versión de la app | Sigue en 0.2.0 (2) en todas las compilaciones; hoy solo el SHA-256 las distingue |
+1. Mostrar el estado del servidor y la conexión del teléfono.
+2. Iniciar una sesión lateral de sentadilla y mostrar el esqueleto, los FPS y la latencia.
+3. Finalizar y mostrar los fotogramas, la detección de pose y el aviso de que el conteo
+   está desactivado. **El "0" no es el resultado de un conteo.**
+4. Mostrar el diagnóstico guardado. Si se grabó con consentimiento, mostrar también los puntos.
+5. Presentar el análisis sin conexión como experimental, con el **5/5 y el 4/5**.
+6. Explicar las limitaciones y qué falta antes de activar los veredictos.
 
-## 3. Guion sugerido para la demostración
-1. Mostrar `/api/v1/health` en el navegador del teléfono (servidor y modelo listos).
-2. Iniciar una sesión de sentadilla de perfil: esqueleto, variables y FPS en pantalla.
-3. Finalizar y abrir el detalle en el historial (fotogramas, detección, tiempos).
-4. Explicar que el conteo y los veredictos están **desactivados a propósito** hasta validarlos,
-   y mostrar los resultados experimentales del contador (incluido el 4/5).
+**No afirmar** que el sistema valida la técnica, aplica el Reglamento IPF, mide la
+profundidad con precisión o cuenta repeticiones en vivo.
+
+## 4. Comprobación pendiente tras el reinicio
+
+Completar con una sesión del APK release y el servidor actual. No marcar como verificado
+nada que no conste en los logs, la base o la grabación.
+
+| Comprobación | Evidencia necesaria | Resultado |
+|---|---|---|
+| WebSocket | Conexión aceptada y sesión iniciada y finalizada, sin excepciones | Pendiente |
+| Cámara | Fotogramas recibidos > 0, tamaño y rotación registrados | Pendiente |
+| Landmarks | Archivo con puntos detectados y tantas líneas como fotogramas procesados, sin saltos de secuencia | Pendiente |
+| Contadores del teléfono | Valores guardados en `summary.diagnostics`, comparados con los de la pantalla | Pendiente |
+| Datos originales | Base original sin cambios | Pendiente tras la sesión |
