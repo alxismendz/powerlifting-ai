@@ -12,6 +12,7 @@ import '../config/ajustes_conexion.dart';
 import '../modelos/resultado_analisis.dart';
 import '../procesamiento/esqueleto_remoto.dart';
 import '../red/cliente_stream.dart';
+import '../red/cola_fotograma.dart';
 import '../red/protocolo.dart';
 import '../tema/paleta.dart';
 import 'pantalla_resultados.dart';
@@ -32,8 +33,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
   CameraLensDirection _direccion = CameraLensDirection.back;
   ClienteStream? _cliente;
   final Stopwatch _reloj = Stopwatch();
-  bool _convirtiendo = false;
-  int _ultimoEnvioMs = -1000;
+  late final ColaFotograma _cola = ColaFotograma(fpsMaximo: widget.ajustes.fpsMaximo);
   double _conversionMs = 0;
   String? _error;
 
@@ -73,6 +73,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
     cliente.addListener(() {
       if (mounted) setState(() {});
     });
+    cliente.alQuedarLibre = _enviarEnEspera;
     _cliente = cliente;
     await cliente.conectar();
     await _abrirCamara();
@@ -106,33 +107,50 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
     await c.dispose();
   }
 
+  /// Convierte el fotograma de la cámara aunque haya otro en vuelo: así la
+  /// conversión a JPEG se solapa con la espera de la red (ver ColaFotograma).
   Future<void> _alRecibirImagen(CameraImage imagen) async {
     final cliente = _cliente;
     final camara = _camara;
-    if (cliente == null || camara == null || _convirtiendo || !cliente.puedeEnviar) return;
-    final ahora = _reloj.elapsedMilliseconds;
-    if (ahora - _ultimoEnvioMs < 1000 ~/ widget.ajustes.fpsMaximo) return;
+    if (cliente == null || camara == null || cliente.estado != EstadoConexion.listo) return;
     final grados = gradosRotacion(camara.description, camara.value.deviceOrientation);
     if (grados == null) return;
-    _convirtiendo = true;
+    final ahora = _reloj.elapsedMilliseconds;
+    if (!_cola.empezarCaptura(ahora)) return;
+    FotogramaListo? listo;
     try {
       final inicio = _reloj.elapsedMicroseconds;
       final jpeg = await ConversorJpeg.convertir(imagen, calidad: widget.ajustes.calidadJpeg);
       final conversionMs = (_reloj.elapsedMicroseconds - inicio) / 1000;
       _conversionMs = _conversionMs == 0 ? conversionMs : _conversionMs * 0.8 + conversionMs * 0.2;
-      final rotacion = (grados + widget.ajustes.correccionRotacion) % 360;
-      if (cliente.enviarFotograma(jpeg, rotacion: rotacion, ts: ahora, conversionMs: conversionMs)) {
-        _ultimoEnvioMs = ahora;
-      }
+      listo = FotogramaListo(
+        jpeg: jpeg,
+        rotacion: (grados + widget.ajustes.correccionRotacion) % 360,
+        tsMs: ahora,
+        conversionMs: conversionMs,
+      );
     } catch (e) {
       if (mounted) setState(() => _error = 'Error al preparar el fotograma: $e');
     } finally {
-      _convirtiendo = false;
+      _cola.terminarCaptura(listo);
+    }
+    _enviarEnEspera();
+  }
+
+  /// Envía el fotograma ya convertido si el cliente está libre.
+  void _enviarEnEspera() {
+    final cliente = _cliente;
+    if (cliente == null || !cliente.puedeEnviar || !_cola.hayEnEspera) return;
+    final f = _cola.tomar(_reloj.elapsedMilliseconds);
+    if (f == null) return; // demasiado antiguo: se convertirá uno nuevo
+    if (!cliente.enviarFotograma(f.jpeg, rotacion: f.rotacion, ts: f.tsMs, conversionMs: f.conversionMs)) {
+      _cola.devolver(f);
     }
   }
 
   Future<void> _cambiarCamara() async {
     _direccion = _direccion == CameraLensDirection.back ? CameraLensDirection.front : CameraLensDirection.back;
+    _cola.vaciar(); // no enviar un fotograma de la cámara anterior
     await _liberarCamara();
     await _abrirCamara();
   }

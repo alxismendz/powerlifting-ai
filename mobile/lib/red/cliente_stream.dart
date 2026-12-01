@@ -2,7 +2,7 @@
 ///
 /// Garantías de estabilidad de la conexión:
 /// * Control de flujo: un solo fotograma "en vuelo"; el siguiente se envía al
-///   llegar la respuesta. La latencia no se acumula si la red o la laptop se
+///   llegar la respuesta (ya convertido de antemano, ver `cola_fotograma.dart`). La latencia no se acumula si la red o la laptop se
 ///   vuelven lentas (se procesan menos fotogramas por segundo).
 /// * Vigilancia: si una respuesta tarda más de [tiempoMaximoRespuesta], el
 ///   fotograma se da por perdido y se continúa.
@@ -59,6 +59,11 @@ class ClienteStream extends ChangeNotifier {
   final List<DateTime> _marcasRespuesta = [];
 
   bool get puedeEnviar => estado == EstadoConexion.listo && !_enVuelo;
+
+  /// Se llama cada vez que el cliente queda libre para enviar otro fotograma
+  /// (respuesta recibida, fotograma perdido por tiempo o sesión lista), para
+  /// enviar de inmediato el fotograma que ya está convertido en espera.
+  VoidCallback? alQuedarLibre;
 
   Future<void> conectar() async {
     _detenidoPorUsuario = false;
@@ -152,6 +157,7 @@ class ClienteStream extends ChangeNotifier {
         _seqEnVuelo = null;
         _momentoEnvio = null;
         _cambiarEstado(EstadoConexion.listo);
+        alQuedarLibre?.call();
         break;
       case 'pose':
         if (!_esRespuestaPendiente(msg)) break;
@@ -159,11 +165,13 @@ class ClienteStream extends ChangeNotifier {
         ultimoResultado = r;
         if (r.repeticionCompletada != null) repeticiones.add(r.repeticionCompletada!);
         _registrarRespuesta();
+        alQuedarLibre?.call(); // enviar antes de redibujar la pantalla
         notifyListeners();
         break;
       case 'skip':
         if (!_esRespuestaPendiente(msg)) break;
         _registrarRespuesta();
+        alQuedarLibre?.call();
         break;
       case 'summary':
         _resumenPendiente?.complete(msg);
@@ -214,6 +222,7 @@ class ClienteStream extends ChangeNotifier {
       _enVuelo = false;
       _seqEnVuelo = null;
       _momentoEnvio = null;
+      alQuedarLibre?.call();
       notifyListeners();
     }
   }
