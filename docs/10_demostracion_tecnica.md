@@ -73,7 +73,7 @@ se haya validado su precisión.
 
 | Elemento | Estado |
 |---|---|
-| Conteo en vivo (tres ejercicios) | Desactivado: `high` y `low` en `null` |
+| Conteo en vivo | **Sentadilla (160/140) y peso muerto (155/75) activados como experimentales** el 2026-12-01 a pedido del autor (`counter_status: experimental`). Press de banca sigue desactivado (sin datos). Ningún contador está validado |
 | Reglas técnicas: 5 de sentadilla, 4 de press de banca y 4 de peso muerto | Las 13 tienen el umbral en `null`: no emiten veredictos |
 | Criterios reglamentarios | Edición del Reglamento IPF por definir. Las referencias de los `config.yaml` no están verificadas y no deben presentarse como definitivas |
 | Press de banca y peso muerto con el teléfono | Sin sesiones revisadas en la base de prueba |
