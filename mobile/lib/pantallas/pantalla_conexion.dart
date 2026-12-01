@@ -8,6 +8,7 @@ import '../config/ajustes_conexion.dart';
 import '../red/cliente_api.dart';
 import '../red/protocolo.dart';
 import '../tema/paleta.dart';
+import 'pantalla_historial.dart';
 import 'pantalla_modo_local.dart';
 import 'pantalla_sesion_remota.dart';
 
@@ -286,6 +287,15 @@ class _PantallaConexionState extends State<PantallaConexion> {
                   onPressed: _servidorListo && !_ocupado ? _iniciar : null,
                   icon: const Icon(Icons.play_arrow_rounded),
                   label: const Text('Iniciar sesión con servidor'),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _servidorListo && !_ocupado
+                      ? () => Navigator.of(context).push(MaterialPageRoute(
+                          builder: (_) => PantallaHistorial(ajustes: _ajustes!)))
+                      : null,
+                  icon: const Icon(Icons.history),
+                  label: const Text('Historial de sesiones'),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(

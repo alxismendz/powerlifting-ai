@@ -34,6 +34,7 @@ void main() {
       },
       'metrics': {'knee_angle': 120.5, 'depth_offset': null},
       'phase': 'excentrica',
+      'rep_state': 'zona_critica',
       'reps': 2,
       'counter_enabled': true,
       'feedback': ['No se ven bien: ankle'],
@@ -45,5 +46,6 @@ void main() {
     expect(r.metricas['depth_offset'], isNull);
     expect(r.repeticiones, 2);
     expect(r.tiempoInferenciaMs, 21.3);
+    expect(r.estadoRepeticion, 'zona_critica');
   });
 }

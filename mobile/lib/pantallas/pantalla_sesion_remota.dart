@@ -253,7 +253,8 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
           Text(r.conteoActivo ? 'Repeticiones: ${r.repeticiones}' : 'Conteo sin calibrar',
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const Spacer(),
-          Text('Fase: ${r.fase}', style: const TextStyle(color: turquesa)),
+          Text('Fase: ${r.fase} · ${r.estadoRepeticion.replaceAll('_', ' ')}',
+              style: const TextStyle(color: turquesa)),
         ]),
         const SizedBox(height: 4),
         Wrap(

@@ -55,6 +55,9 @@ class ResultadoPose {
   final Map<String, PuntoRemoto> puntos;
   final Map<String, double?> metricas;
   final String fase;
+  /// Estado de la repetición en el servidor: reposo, en_movimiento,
+  /// zona_critica o bloqueo_final.
+  final String estadoRepeticion;
   final int repeticiones;
   final bool conteoActivo;
   final List<String> retroalimentacion;
@@ -67,6 +70,7 @@ class ResultadoPose {
     required this.puntos,
     required this.metricas,
     required this.fase,
+    this.estadoRepeticion = 'reposo',
     required this.repeticiones,
     required this.conteoActivo,
     required this.retroalimentacion,
@@ -96,6 +100,7 @@ class ResultadoPose {
       puntos: puntos,
       metricas: metricas,
       fase: j['phase'] as String? ?? 'desconocida',
+      estadoRepeticion: j['rep_state'] as String? ?? 'reposo',
       repeticiones: j['reps'] as int? ?? 0,
       conteoActivo: j['counter_enabled'] as bool? ?? false,
       retroalimentacion: (j['feedback'] as List<dynamic>? ?? []).cast<String>(),

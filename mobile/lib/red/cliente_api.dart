@@ -5,6 +5,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../modelos/sesion_registrada.dart';
+
 const int puertoDescubrimiento = 37020;
 const String mensajeDescubrimiento = 'POWERLIFTING_AI_DISCOVER';
 
@@ -30,6 +32,36 @@ Future<Map<String, dynamic>> consultarEstado(Uri urlBase, {String token = ''}) a
   } finally {
     cliente.close(force: true);
   }
+}
+
+Future<dynamic> _obtenerJson(Uri url, {String token = ''}) async {
+  final cliente = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+  try {
+    final peticion = await cliente.getUrl(url);
+    if (token.isNotEmpty) peticion.headers.set('X-API-Key', token);
+    final respuesta = await peticion.close().timeout(const Duration(seconds: 6));
+    final cuerpo = await respuesta.transform(utf8.decoder).join();
+    if (respuesta.statusCode != 200) {
+      throw HttpException('El servidor respondió ${respuesta.statusCode}');
+    }
+    return jsonDecode(cuerpo);
+  } finally {
+    cliente.close(force: true);
+  }
+}
+
+/// GET /api/v1/sessions: últimas sesiones registradas en el servidor.
+Future<List<SesionResumida>> listarSesiones(Uri urlBase, {String token = '', int limite = 50}) async {
+  final datos = await _obtenerJson(
+      urlBase.replace(path: '/api/v1/sessions', queryParameters: {'limit': '$limite'}),
+      token: token) as List<dynamic>;
+  return datos.map((s) => SesionResumida.desdeJson(s as Map<String, dynamic>)).toList();
+}
+
+/// GET /api/v1/sessions/{id}: resumen, diagnóstico y reglas por repetición.
+Future<SesionDetallada> detalleSesion(Uri urlBase, String id, {String token = ''}) async {
+  final datos = await _obtenerJson(urlBase.replace(path: '/api/v1/sessions/$id'), token: token);
+  return SesionDetallada.desdeJson(datos as Map<String, dynamic>);
 }
 
 /// Busca el servidor en la red Wi-Fi mediante un mensaje UDP de difusión.
