@@ -9,12 +9,16 @@ import 'package:flutter/material.dart';
 import '../camara/conversor_jpeg.dart';
 import '../camara/rotacion.dart';
 import '../config/ajustes_conexion.dart';
-import '../modelos/resultado_analisis.dart';
 import '../procesamiento/esqueleto_remoto.dart';
 import '../red/cliente_stream.dart';
 import '../red/cola_fotograma.dart';
 import '../red/protocolo.dart';
 import '../tema/paleta.dart';
+import '../visualizacion/catalogo_metricas.dart';
+import '../visualizacion/graficos.dart';
+import '../visualizacion/pintor_angulos.dart';
+import '../visualizacion/registro_sesion.dart';
+import 'pantalla_guia_metricas.dart';
 import 'pantalla_resultados.dart';
 
 class PantallaSesionRemota extends StatefulWidget {
@@ -36,6 +40,9 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
   late final ColaFotograma _cola = ColaFotograma(fpsMaximo: widget.ajustes.fpsMaximo);
   double _conversionMs = 0;
   String? _error;
+  final RegistroSesion _registro = RegistroSesion();
+  ResultadoPose? _ultimoRegistrado;
+  bool _finalizando = false;
 
   String get _nombreEjercicio => ejerciciosDisponibles[widget.ejercicio] ?? widget.ejercicio;
 
@@ -71,12 +78,20 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
       camara: _direccion == CameraLensDirection.front ? 'front' : 'back',
     );
     cliente.addListener(() {
+      _registrar(cliente.ultimoResultado);
       if (mounted) setState(() {});
     });
     cliente.alQuedarLibre = _enviarEnEspera;
     _cliente = cliente;
     await cliente.conectar();
     await _abrirCamara();
+  }
+
+  /// Guarda cada resultado nuevo para las gráficas de la sesión.
+  void _registrar(ResultadoPose? r) {
+    if (r == null || identical(r, _ultimoRegistrado)) return;
+    _ultimoRegistrado = r;
+    _registro.agregar(tsMs: r.ts, detectado: r.detectado, metricas: r.metricas, fase: r.fase);
   }
 
   Future<void> _abrirCamara() async {
@@ -158,30 +173,17 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
   }
 
   Future<void> _finalizar() async {
+    if (_finalizando) return;
+    setState(() => _finalizando = true);
     final resumen = await _cliente?.detener();
     await _liberarCamara();
     if (!mounted) return;
-    final r = resumen ?? {};
-    final variables = <String, double>{
-      'Repeticiones': (r['repetitions'] as num? ?? 0).toDouble(),
-      'Fotogramas analizados': (r['frames_received'] as num? ?? 0).toDouble(),
-      'Detección de pose (%)': ((r['detection_rate'] as num? ?? 0) * 100).toDouble(),
-      'Inferencia media (ms)': (r['mean_inference_ms'] as num? ?? 0).toDouble(),
-    };
-    final evaluacion = <String, String>{};
-    (r['rules_summary'] as Map<String, dynamic>? ?? {}).forEach((regla, conteos) {
-      evaluacion[regla] = (conteos as Map<String, dynamic>).entries.map((e) => '${e.key}: ${e.value}').join(', ');
-    });
-    final mensajes = <String>[
-      if (r.isEmpty) 'No se recibió el resumen del servidor (conexión interrumpida).',
-      if (r['counter_enabled'] == false)
-        'El conteo de repeticiones está desactivado hasta calibrar los umbrales en el servidor '
-            '(backend/core/exercises/${widget.ejercicio}/config.yaml).',
-    ];
     await Navigator.of(context).pushReplacement(MaterialPageRoute(
       builder: (_) => PantallaResultados(
+        ejercicio: widget.ejercicio,
         nombreEjercicio: _nombreEjercicio,
-        resultado: ResultadoAnalisis(variables: variables, evaluacion: evaluacion, mensajes: mensajes),
+        resumen: resumen,
+        registro: _registro,
       ),
     ));
   }
@@ -194,8 +196,28 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
       appBar: AppBar(
         title: Text(_nombreEjercicio),
         actions: [
+          IconButton(
+            tooltip: 'Cómo leer el análisis',
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => PantallaGuiaMetricas(ejercicioInicial: widget.ejercicio))),
+          ),
           if (_camaras.length > 1)
-            IconButton(icon: const Icon(Icons.cameraswitch), onPressed: _cambiarCamara),
+            IconButton(tooltip: 'Cambiar cámara', icon: const Icon(Icons.cameraswitch), onPressed: _cambiarCamara),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: colorError,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 38),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+              onPressed: _finalizando ? null : _finalizar,
+              icon: const Icon(Icons.stop, size: 18),
+              label: const Text('Finalizar'),
+            ),
+          ),
         ],
       ),
       body: Column(children: [
@@ -206,15 +228,12 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
             child: Text(_error ?? cliente!.mensajeError!, style: const TextStyle(color: Color(0xFFFFCDD2))),
           ),
         Expanded(child: Center(child: _vistaCamara(cliente))),
-        if (r != null) _panelResultados(r),
+        if (r != null) PanelEnVivo(
+              ejercicio: widget.ejercicio,
+              resultado: r,
+              registro: _registro,
+              estadoConteo: cliente?.estadoConteo ?? ''),
       ]),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFFFF5252),
-        foregroundColor: Colors.white,
-        onPressed: _finalizar,
-        icon: const Icon(Icons.stop),
-        label: const Text('Finalizar'),
-      ),
     );
   }
 
@@ -259,33 +278,138 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
               espejar: c.description.lensDirection == CameraLensDirection.front,
             ),
           ),
+        if (r != null && r.detectado)
+          CustomPaint(
+            painter: PintorAngulos(
+              ejercicio: widget.ejercicio,
+              puntos: r.puntos,
+              metricas: r.metricas,
+              espejar: c.description.lensDirection == CameraLensDirection.front,
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// Panel en vivo: estado de la repetición, medidores de cada variable con el
+/// rango recorrido en la sesión y gráfica de los últimos segundos de la señal
+/// del contador.
+class PanelEnVivo extends StatelessWidget {
+  final String ejercicio;
+  final ResultadoPose resultado;
+  final RegistroSesion registro;
+
+  /// desactivado | experimental | validado, según el servidor.
+  final String estadoConteo;
+
+  const PanelEnVivo(
+      {super.key, required this.ejercicio, required this.resultado, required this.registro, this.estadoConteo = ''});
+
+  @override
+  Widget build(BuildContext context) {
+    final r = resultado;
+    final metricas = metricasDe(ejercicio);
+    final medidores = metricas.where((m) => m.tipo != TipoMetrica.bipolar).toList();
+    final bipolares = metricas.where((m) => m.tipo == TipoMetrica.bipolar).toList();
+    final senal = metricas.isEmpty ? null : metricas.first;
+    return Container(
+      width: double.infinity,
+      color: superficieOscura,
+      padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + MediaQuery.paddingOf(context).bottom),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
+          Expanded(
+            child: Text(r.conteoActivo ? 'Repeticiones: ${r.repeticiones}' : 'Conteo sin calibrar',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: r.conteoActivo ? textoPrincipal : colorAdvertencia)),
+          ),
+          const SizedBox(width: 8),
+          Flexible(child: _chip('Fase: ${nombresFase[r.fase] ?? r.fase}', turquesa)),
+        ]),
+        if (r.conteoActivo && estadoConteo == 'experimental')
+          const Padding(
+            padding: EdgeInsets.only(top: 2),
+            child: Text('Conteo experimental (umbrales no validados)',
+                style: TextStyle(fontSize: 11.5, color: colorAdvertencia)),
+          ),
+        if (r.conteoActivo) ...[
+          const SizedBox(height: 6),
+          _estadosRepeticion(r.estadoRepeticion),
+        ],
+        const SizedBox(height: 6),
+        if (!r.detectado)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 4),
+            child: Text('No se detecta a la persona', style: TextStyle(color: colorAdvertencia)),
+          ),
+        LayoutBuilder(builder: (context, c) {
+          final n = medidores.length.clamp(1, 4);
+          final ancho = ((c.maxWidth - (n - 1) * 8) / n).clamp(60.0, 120.0);
+          return Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+            for (final m in medidores.take(4))
+              MedidorAngular(info: m, valor: r.metricas[m.clave], rango: registro.rango(m.clave), ancho: ancho),
+          ]);
+        }),
+        for (final m in bipolares) ...[
+          const SizedBox(height: 6),
+          EscalaBipolar(info: m, valor: r.metricas[m.clave], rango: registro.rango(m.clave), compacta: true),
+        ],
+        if (senal != null) ...[
+          const SizedBox(height: 6),
+          Text('${senal.nombre} · últimos 10 s',
+              style: const TextStyle(fontSize: 11, color: textoSecundario)),
+          const SizedBox(height: 2),
+          GraficaSerie(info: senal, serie: registro.serie(senal.clave, desdeT: registro.duracionS - 10),
+              alto: 64, ventanaS: 10),
+        ],
+        ...r.retroalimentacion.map((m) => Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('• $m', style: const TextStyle(color: colorAdvertencia, fontSize: 12.5)),
+            )),
       ]),
     );
   }
 
-  Widget _panelResultados(ResultadoPose r) {
-    final metricas = r.metricas.entries.where((e) => e.value != null).take(4);
-    return Container(
-      width: double.infinity,
-      color: superficieOscura,
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 72),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Text(r.conteoActivo ? 'Repeticiones: ${r.repeticiones}' : 'Conteo sin calibrar',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          const Spacer(),
-          Text('Fase: ${r.fase} · ${r.estadoRepeticion.replaceAll('_', ' ')}',
-              style: const TextStyle(color: turquesa)),
-        ]),
-        const SizedBox(height: 4),
-        Wrap(
-          spacing: 12,
-          children: metricas.map((e) => Text('${e.key}: ${e.value!.toStringAsFixed(1)}',
-              style: const TextStyle(fontSize: 12, color: Colors.white70))).toList(),
+  Widget _chip(String texto, Color color) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withValues(alpha: 0.6)),
         ),
-        if (!r.detectado) const Text('No se detecta a la persona', style: TextStyle(color: Colors.amber)),
-        ...r.retroalimentacion.map((m) => Text('• $m', style: const TextStyle(color: Colors.amber))),
-      ]),
-    );
-  }
+        child: Text(texto,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+      );
+
+  /// Máquina de estados del contador (reposo → en movimiento → zona crítica →
+  /// bloqueo final) con el estado actual resaltado.
+  Widget _estadosRepeticion(String actual) => Row(children: [
+        for (final (i, (id, nombre)) in estadosRepeticion.indexed) ...[
+          if (i > 0) const Icon(Icons.chevron_right, size: 14, color: textoSecundario),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              decoration: BoxDecoration(
+                color: id == actual ? acentoInterfaz : fondoOscuro,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(nombre,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: id == actual ? const Color(0xFF07131D) : textoSecundario)),
+            ),
+          ),
+        ],
+      ]);
 }

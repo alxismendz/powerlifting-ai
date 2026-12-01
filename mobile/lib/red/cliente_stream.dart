@@ -37,6 +37,8 @@ class ClienteStream extends ChangeNotifier {
   String? mensajeError;
   String? idSesion;
   String motorPose = '';
+  /// Estado del contador en el servidor: desactivado | experimental | validado.
+  String estadoConteo = '';
   List<List<String>> conexiones = const [];
 
   ResultadoPose? ultimoResultado;
@@ -151,6 +153,7 @@ class ClienteStream extends ChangeNotifier {
       case 'ready':
         idSesion = msg['session_id'] as String?;
         motorPose = msg['pose_backend'] as String? ?? '';
+        estadoConteo = msg['counter_status'] as String? ?? '';
         conexiones = (msg['connections'] as List<dynamic>? ?? [])
             .map((c) => (c as List<dynamic>).cast<String>())
             .toList();

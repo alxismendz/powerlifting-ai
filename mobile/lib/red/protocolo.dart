@@ -57,6 +57,8 @@ class PuntoRemoto {
 
 class ResultadoPose {
   final int seq;
+  /// Instante de captura del fotograma en el teléfono (ms), devuelto por el servidor.
+  final int ts;
   final bool detectado;
   final Map<String, PuntoRemoto> puntos;
   final Map<String, double?> metricas;
@@ -72,6 +74,7 @@ class ResultadoPose {
 
   const ResultadoPose({
     required this.seq,
+    this.ts = 0,
     required this.detectado,
     required this.puntos,
     required this.metricas,
@@ -102,6 +105,7 @@ class ResultadoPose {
     final tiempos = j['timing_ms'] as Map<String, dynamic>? ?? {};
     return ResultadoPose(
       seq: j['seq'] as int,
+      ts: (j['ts'] as num?)?.toInt() ?? 0,
       detectado: j['detected'] as bool? ?? false,
       puntos: puntos,
       metricas: metricas,

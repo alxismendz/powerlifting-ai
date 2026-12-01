@@ -15,6 +15,10 @@ const Color acentoInterfaz = Color(0xFF13B8A6);
 const Color colorAdvertencia = Color(0xFFE9B949);
 const Color colorError = Color(0xFFEF6461);
 
+/// Fuente del texto dibujado en lienzos (CustomPainter), que no hereda el tema.
+/// Es la tipografía del sistema en Android.
+const String fuenteGraficos = 'Roboto';
+
 // Compatibilidad con componentes existentes y dibujo de landmarks.
 const Color azulPrincipal = Color(0xFF2979FF);
 const Color azulProfundo = Color(0xFF0D47A1);
