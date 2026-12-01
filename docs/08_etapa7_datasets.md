@@ -59,3 +59,23 @@ valor anterior y el informe que los justifica, y se marcan como experimentales.
   prueba se evalúa una sola vez. MyDeadlift se divide por sujeto (sin fuga); RepCount por video (no
   identifica sujetos).
 - **Reglas:** los descriptores de MyDeadlift son experimentales (biomecánicos), no reglamentarios.
+
+## Resultados del 01/12/2026 (laptop, `datasets/reports/`)
+
+Descargados: MyDeadlift (192 archivos, 134 MB) y Penn Action (3,2 GB). RepCount no se descargó: la
+réplica de Hugging Face respondió 401 y la fuente oficial requiere descarga manual.
+
+| Componente | Resultado | Decisión |
+| --- | --- | --- |
+| Pose, sentadilla (Penn Action, 231 secuencias) | Detección 96,1 %; PCK@0,2 0,56 sin intercambio L/D y 0,90 con intercambio (cotas); MAE filtrado rodilla 15,4°, cadera 16,8°, codo 17,5° | Se mantiene MediaPipe full. No se justifican umbrales de pocos grados |
+| Pose, press de banca (140 secuencias) | Detección 83,3 %; PCK@0,2 0,27 / 0,61; MAE filtrado codo 32,2° | El ángulo del codo no es un criterio preciso en estas tomas |
+| Filtro One Euro | Mejor par 5,0/0,5 (borde de la rejilla): mejora del error 0,9 % en sentadilla y nula en banca, con más temblor | Se mantiene 1,0/0,05 |
+| Contador de peso muerto (MyDeadlift) | high 155 / low 75: 59/60 videos de prueba exactos (sujetos 04 y 07) | Candidato experimental anotado en `config.yaml`; no aplicado (1 repetición por video, sin intervalos) |
+| Contador de sentadilla | Sin datos (falta RepCount) | Pendiente |
+| Contador de press de banca | Sin dataset público con repeticiones | Pendiente de grabaciones propias |
+| Ángulos del peso muerto frente a los publicados | MAE 8,1° rodilla, 6,5° cadera, 5,0° tronco; r 0,94–0,97 | Consistencia entre implementaciones, no exactitud |
+| Descriptores de errores (MyDeadlift) | Inclinación máxima del tronco: AUC 0,998 en prueba para espalda redondeada; resultados inestables en rodillas por delante del pie | Sin reglas nuevas: 2 sujetos de prueba, 8 combinaciones |
+
+Errores encontrados y corregidos durante la ejecución: etiqueta `squat` de Penn Action (la página dice
+`squats`), cuadros de persona de tamaño 0 (secuencias 0374 y 1825) que producían un error infinito, CSV
+de MyDeadlift con `;` y coma decimal, y subcarpetas de Mendeley.

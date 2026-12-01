@@ -18,6 +18,14 @@ counter:
   low: null           # posición inicial con la barra en el suelo – calibrar
   rest_high: false    # el levantamiento empieza abajo (cadera flexionada)
   min_duration_s: 0.5
+  # Historial de calibración (no aplicado: high/low siguen en null).
+  # 2026-12-01, etapa 7: candidato experimental high=155, low=75 con
+  #   MyDeadlift (191 videos, división por sujeto; datasets/reports/counter_deadlift.json):
+  #   prueba 59/60 videos con conteo exacto. NO validado: cada video tiene
+  #   exactamente 1 repetición (un contador que siempre diga 1 obtendría lo
+  #   mismo), no hay intervalos anotados, solo 2 sujetos de prueba, peso
+  #   muerto de gimnasio y no de competición. Falta probarlo con series
+  #   completas y con videos sin repeticiones antes de usarlo.
   # Ventanas para observar la posición inicial y final reales (P1/E5). No son
   # criterios técnicos: solo delimitan dónde buscar el bloqueo (máximo del
   # ángulo). Valor inicial de 1 s, a revisar con las grabaciones reales.
