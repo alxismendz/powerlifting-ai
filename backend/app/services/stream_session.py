@@ -123,6 +123,7 @@ class StreamSession:
             jpeg_bytes=len(jpeg), input_size=input_size, processed_size=(w, h),
             rotation=header.rotation, ts_ms=header.ts, detected=pose.detected,
             points=r.points, timing_ms=message["timing_ms"],
+            phone_conversion_ms=header.conv_ms, phone_rtt_ms=header.rtt_ms,
         )
         if self.recorder is not None:
             self.recorder.record(

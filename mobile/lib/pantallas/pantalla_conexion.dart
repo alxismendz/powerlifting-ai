@@ -380,6 +380,15 @@ class _PantallaConexionState extends State<PantallaConexion> {
                   onChanged: (v) =>
                       setLocal(() => a.correccionRotacion = v ?? 0),
                 ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Grabar puntos clave de la sesión'),
+                  subtitle: const Text(
+                      'Solo con consentimiento del participante. Guarda landmarks, '
+                      'no imágenes. Requiere RECORD_LANDMARKS=true en el servidor.'),
+                  value: a.grabarLandmarks,
+                  onChanged: (v) => setLocal(() => a.grabarLandmarks = v),
+                ),
                 TextField(
                     controller: token,
                     decoration: const InputDecoration(

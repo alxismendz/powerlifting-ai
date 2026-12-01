@@ -21,8 +21,18 @@ Uint8List empaquetarFotograma({
   required int ts,
   required int rotacion,
   required Uint8List jpeg,
+  double? conversionMs,
+  double? latenciaAnteriorMs,
 }) {
-  final encabezado = utf8.encode(jsonEncode({'seq': seq, 'ts': ts, 'rotation': rotacion}));
+  // conv_ms y rtt_ms son opcionales (diagnóstico); un servidor que no los
+  // conozca los ignora, por eso no cambia la versión del protocolo.
+  final encabezado = utf8.encode(jsonEncode({
+    'seq': seq,
+    'ts': ts,
+    'rotation': rotacion,
+    if (conversionMs != null) 'conv_ms': double.parse(conversionMs.toStringAsFixed(1)),
+    if (latenciaAnteriorMs != null) 'rtt_ms': double.parse(latenciaAnteriorMs.toStringAsFixed(1)),
+  }));
   final salida = BytesBuilder(copy: false);
   final longitud = ByteData(4)..setUint32(0, encabezado.length, Endian.big);
   salida.add(longitud.buffer.asUint8List());

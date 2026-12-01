@@ -7,7 +7,8 @@ los fotogramas. Formato de un mensaje binario de fotograma::
     [ N bytes: encabezado JSON UTF-8 ]
     [ resto:   imagen JPEG ]
 
-Encabezado: {"seq": int, "ts": int (ms, reloj del teléfono), "rotation": 0|90|180|270}
+Encabezado: {"seq": int, "ts": int (ms, reloj del teléfono), "rotation": 0|90|180|270,
+"conv_ms"?: float, "rtt_ms"?: float}  (los dos últimos son opcionales: diagnóstico)
 
 La especificación completa está en docs/03_protocolo_comunicacion.md.
 """
@@ -31,6 +32,10 @@ class FrameHeader(BaseModel):
     seq: int = Field(ge=0)
     ts: int = Field(ge=0, description="Marca de tiempo de captura en ms")
     rotation: Literal[0, 90, 180, 270] = 0
+    # Opcionales (diagnóstico): ms que tardó el teléfono en convertir a JPEG y
+    # latencia ida y vuelta del fotograma anterior medida en el teléfono.
+    conv_ms: float | None = Field(default=None, ge=0)
+    rtt_ms: float | None = Field(default=None, ge=0)
 
 
 class ClientInfo(BaseModel):

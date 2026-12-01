@@ -49,6 +49,9 @@ class SessionDiagnostics:
         self.processed_sizes: Counter[str] = Counter()
         self.rotations: Counter[int] = Counter()
         self.timing = {k: _Mean() for k in ("decode", "inference", "analysis", "total")}
+        # Medidos en el teléfono (si el cliente los envía).
+        self.phone_conversion_ms = _Mean()
+        self.phone_rtt_ms = _Mean()
         self.frames_with_pose = 0
         self.joints: dict[str, _JointStats] = {}
         self._first_arrival: float | None = None
@@ -67,6 +70,8 @@ class SessionDiagnostics:
         detected: bool,
         points: dict[str, Any],
         timing_ms: dict[str, float],
+        phone_conversion_ms: float | None = None,
+        phone_rtt_ms: float | None = None,
     ) -> None:
         now = self._clock()
         if self._first_arrival is None:
@@ -80,6 +85,10 @@ class SessionDiagnostics:
         for k, m in self.timing.items():
             if k in timing_ms:
                 m.add(timing_ms[k])
+        if phone_conversion_ms is not None:
+            self.phone_conversion_ms.add(phone_conversion_ms)
+        if phone_rtt_ms is not None:
+            self.phone_rtt_ms.add(phone_rtt_ms)
         if detected:
             self.frames_with_pose += 1
         for name, p in points.items():
@@ -104,6 +113,8 @@ class SessionDiagnostics:
             "processed_sizes": dict(self.processed_sizes),
             "rotations": {str(k): v for k, v in self.rotations.items()},
             "timing_ms_mean": {k: m.value for k, m in self.timing.items()},
+            "phone_jpeg_conversion_ms_mean": self.phone_conversion_ms.value,
+            "phone_round_trip_ms_mean": self.phone_rtt_ms.value,
             "pose_rate": round(self.frames_with_pose / n, 3),
             # Fracción de fotogramas en que cada punto se vio (no interpolado)
             # y su confianza media cuando se vio.

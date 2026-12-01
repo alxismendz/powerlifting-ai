@@ -34,6 +34,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
   final Stopwatch _reloj = Stopwatch();
   bool _convirtiendo = false;
   int _ultimoEnvioMs = -1000;
+  double _conversionMs = 0;
   String? _error;
 
   String get _nombreEjercicio => ejerciciosDisponibles[widget.ejercicio] ?? widget.ejercicio;
@@ -115,9 +116,14 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
     if (grados == null) return;
     _convirtiendo = true;
     try {
+      final inicio = _reloj.elapsedMicroseconds;
       final jpeg = await ConversorJpeg.convertir(imagen, calidad: widget.ajustes.calidadJpeg);
+      final conversionMs = (_reloj.elapsedMicroseconds - inicio) / 1000;
+      _conversionMs = _conversionMs == 0 ? conversionMs : _conversionMs * 0.8 + conversionMs * 0.2;
       final rotacion = (grados + widget.ajustes.correccionRotacion) % 360;
-      if (cliente.enviarFotograma(jpeg, rotacion: rotacion, ts: ahora)) _ultimoEnvioMs = ahora;
+      if (cliente.enviarFotograma(jpeg, rotacion: rotacion, ts: ahora, conversionMs: conversionMs)) {
+        _ultimoEnvioMs = ahora;
+      }
     } catch (e) {
       if (mounted) setState(() => _error = 'Error al preparar el fotograma: $e');
     } finally {
@@ -150,7 +156,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
       if (r.isEmpty) 'No se recibió el resumen del servidor (conexión interrumpida).',
       if (r['counter_enabled'] == false)
         'El conteo de repeticiones está desactivado hasta calibrar los umbrales en el servidor '
-            '(backend/app/exercises/${widget.ejercicio}/config.yaml).',
+            '(backend/core/exercises/${widget.ejercicio}/config.yaml).',
     ];
     await Navigator.of(context).pushReplacement(MaterialPageRoute(
       builder: (_) => PantallaResultados(
@@ -208,6 +214,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
         const SizedBox(width: 6),
         Expanded(child: Text(texto, style: const TextStyle(fontSize: 12))),
         Text('${c.fpsEfectivo.toStringAsFixed(1)} fps · ${c.latenciaMs.toStringAsFixed(0)} ms'
+            ' · JPEG ${_conversionMs.toStringAsFixed(0)} ms'
             '${c.fotogramasPerdidos > 0 ? ' · perdidos ${c.fotogramasPerdidos}' : ''}',
             style: const TextStyle(fontSize: 12, color: Colors.white70)),
       ]),

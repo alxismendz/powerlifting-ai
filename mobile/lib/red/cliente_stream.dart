@@ -53,6 +53,7 @@ class ClienteStream extends ChangeNotifier {
 
   // Estadísticas visibles en pantalla.
   double latenciaMs = 0;
+  double? _ultimaLatenciaMs;
   double fpsEfectivo = 0;
   int fotogramasPerdidos = 0;
   final List<DateTime> _marcasRespuesta = [];
@@ -73,6 +74,7 @@ class ClienteStream extends ChangeNotifier {
         'protocol': versionProtocolo,
         'exercise': ejercicio,
         'camera': camara,
+        'record': ajustes.grabarLandmarks,
         'client': {
           'device_id': ajustes.idDispositivo,
           'platform': 'android',
@@ -88,11 +90,22 @@ class ClienteStream extends ChangeNotifier {
   }
 
   /// Envía un fotograma si no hay otro pendiente. Devuelve `true` si se envió.
-  bool enviarFotograma(Uint8List jpeg, {required int rotacion, required int ts}) {
+  ///
+  /// [conversionMs]: tiempo que tardó el teléfono en convertir el fotograma a
+  /// JPEG. Se envía junto con la latencia del fotograma anterior para que el
+  /// servidor registre en qué etapa se va el tiempo (diagnóstico de sesión).
+  bool enviarFotograma(Uint8List jpeg, {required int rotacion, required int ts, double? conversionMs}) {
     final ws = _ws;
     if (!puedeEnviar || ws == null) return false;
     final seq = _seq++;
-    ws.add(empaquetarFotograma(seq: seq, ts: ts, rotacion: rotacion, jpeg: jpeg));
+    ws.add(empaquetarFotograma(
+      seq: seq,
+      ts: ts,
+      rotacion: rotacion,
+      jpeg: jpeg,
+      conversionMs: conversionMs,
+      latenciaAnteriorMs: _ultimaLatenciaMs,
+    ));
     _seqEnVuelo = seq;
     _enVuelo = true;
     _momentoEnvio = DateTime.now();
@@ -183,6 +196,7 @@ class ClienteStream extends ChangeNotifier {
     final ahora = DateTime.now();
     if (_momentoEnvio != null) {
       final ms = ahora.difference(_momentoEnvio!).inMicroseconds / 1000;
+      _ultimaLatenciaMs = ms;
       latenciaMs = latenciaMs == 0 ? ms : latenciaMs * 0.8 + ms * 0.2;
     }
     _marcasRespuesta.add(ahora);
