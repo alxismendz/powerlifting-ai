@@ -1,8 +1,9 @@
 # Protocolo de validación del contador de sentadilla (v1, fijado antes de ver la sesión)
 
-**Estado:** fijado el 2026-12-01 a las 15:15 (hora de Ecuador), **antes** de abrir la sesión
-de validación grabada por el autor a las ~15:12 (5 sentadillas de perfil, total real
-comunicado antes de ver resultados). Este archivo y su commit sirven como registro previo:
+**Estado:** fijado el 2026-12-01 a las 15:14 (hora de Ecuador; commit `878af53`, 20:14:02 UTC).
+La sesión de validación (`d8a91d77…`, 5 sentadillas de perfil, total real comunicado antes de
+ver resultados) se grabó **antes** (15:12:46–15:13:21), pero nadie abrió sus datos hasta
+después del commit. Una versión anterior de este texto decía 15:15 por error. Este archivo y su commit sirven como registro previo:
 ninguna regla de esta página se ajusta con los datos de esa sesión.
 
 Este protocolo es una evaluación **sin conexión** sobre `landmarks.jsonl`. No activa el
@@ -36,3 +37,23 @@ contador: `high` y `low` siguen en `null` en `squat/config.yaml`.
 5. **Alcance:** una sesión de una persona **no valida** los umbrales. Activar el contador
    requiere varias sesiones nuevas, con más personas (con consentimiento), evaluadas con
    estas mismas reglas.
+
+## Detalles de aplicación (fijados por quien evaluó antes de abrir la sesión)
+- Rodilla: media de confianza de cadera, rodilla y tobillo en todos los fotogramas,
+  con puntos ausentes = 0 e incluyendo interpolados; se comprobó que la media solo con
+  puntos presentes eligiera el mismo lado (si no, la evaluación se detenía).
+- Vista: fotogramas con `detected = true`, los cuatro puntos del torso y ángulo < 140°;
+  mediana sin redondear.
+- No se calculó el conteo de la otra rodilla (regla 4).
+
+## Resultados registrados
+| Sesión | Uso | Resultado con 160/140 |
+|---|---|---|
+| `f082de35…` | Desarrollo (datos ya explorados) | 10/10 (total real confirmado por el autor) |
+| `8f0a36b5…` | Prueba fijada antes de este protocolo; **no superada**, luego desarrollo | **4/5** (diagonal, según el autor) |
+| `d8a91d77…` | Protocolo v1 | **5/5**; vista lateral válida (mediana r = 0,1349); rodilla derecha |
+
+No se combinan en un porcentaje único: solo `d8a91d77…` es una prueba del protocolo v1, y
+ya queda usada. Acertar el número no comprueba que cada intervalo coincida con cada
+sentadilla (no hay video ni tiempos anotados); el primer intervalo dura ~6 s frente a
+~2,3 s del resto. `high` y `low` siguen en `null`.
