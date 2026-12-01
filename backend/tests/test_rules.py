@@ -38,3 +38,10 @@ def test_configs_classify_every_rule():
     assert kinds["squat_trunk_inclination"] == RuleKind.BIOMECHANICAL
     assert kinds["bench_symmetry"] == RuleKind.BIOMECHANICAL
     assert sum(k == RuleKind.REGULATORY for k in kinds.values()) == len(kinds) - 2
+
+
+def test_result_reports_feature_and_comparator():
+    # El cliente usa feature y comparator para dibujar el valor frente al umbral.
+    for threshold, value in ((10.0, 8), (None, 8), (10.0, None)):
+        d = RuleEngine([_rule(threshold=threshold)]).evaluate({"f": value})[0].to_dict()
+        assert d["feature"] == "f" and d["comparator"] == ">="

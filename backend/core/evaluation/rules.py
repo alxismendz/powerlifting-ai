@@ -46,6 +46,10 @@ class RuleResult:
     threshold: float | None
     source: str
     message: str
+    # Característica evaluada y comparador de la regla: permiten que el cliente
+    # dibuje el valor frente al umbral sin duplicar la configuración.
+    feature: str = ""
+    comparator: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -57,6 +61,8 @@ class RuleResult:
             "threshold": self.threshold,
             "source": self.source,
             "message": self.message,
+            "feature": self.feature,
+            "comparator": self.comparator,
         }
 
 
@@ -81,15 +87,18 @@ class RuleSpec:
         value = features.get(self.feature)
         if self.threshold is None:
             return RuleResult(self.id, self.description, self.kind, RuleStatus.NOT_CONFIGURED, value,
-                              None, self.source, "Criterio pendiente de definir y validar")
+                              None, self.source, "Criterio pendiente de definir y validar",
+                              self.feature, self.comparator)
         if value is None:
             return RuleResult(self.id, self.description, self.kind, RuleStatus.NOT_EVALUABLE, None,
                               self.threshold, self.source,
-                              "No evaluable: puntos clave insuficientes o no visibles")
+                              "No evaluable: puntos clave insuficientes o no visibles",
+                              self.feature, self.comparator)
         ok = COMPARATORS[self.comparator](value, self.threshold)
         return RuleResult(
             self.id, self.description, self.kind, RuleStatus.PASS if ok else RuleStatus.FAIL, value,
             self.threshold, self.source, self.feedback_pass if ok else self.feedback_fail,
+            self.feature, self.comparator,
         )
 
 
