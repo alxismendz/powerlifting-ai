@@ -80,7 +80,9 @@ def main() -> None:
         cons = bio["angle_consistency_vs_authors"]
         if isinstance(cons, dict):
             lines += ["| Variable | Fotogramas | MAE ° | Sesgo ° | r |", "| --- | --- | --- | --- | --- |"]
-            lines += [f"| {k} | {v['frames']} | {v['mae_deg']} | {v['bias_deg']} | {v['pearson_r']} |" for k, v in cons.items()]
+            lines += [f"| {k} | {v['frames']} | {v['mae_deg']} | {v['bias_deg']} | {v['pearson_r']} |"
+                      for k, v in cons.items() if isinstance(v, dict) and "frames" in v]
+            lines.append(f"\nDesfase de fotogramas elegido: {cons.get('frame_offset')} ({cons.get('mae_by_offset')}).")
         else:
             lines.append(str(cons))
         lines += ["", "| Error:descriptor | AUC calibración | AUC prueba | Sens. prueba | Espec. prueba |",

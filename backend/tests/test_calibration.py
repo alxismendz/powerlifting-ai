@@ -133,3 +133,28 @@ def test_mydeadlift_labels_subjects_and_unknown(tmp_path):
     got = {(v.action, v.subject, v.split) for v in ok}
     assert got == {("correct", "01", "train"), ("rounded_back", "04", "test"), ("knees_beyond_toes", "07", "test")}
     assert [p.name for p in unknown] == ["video.mp4"]
+
+
+def test_mydeadlift_authors_csv_semicolon_decimal_comma(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "calibration"))
+    import evaluate_biomechanics as eb
+
+    (tmp_path / "Extracted_keypoints.csv").write_text(
+        "Split;Label;Video;Frame;Sudut_Lutut;Sudut_Pinggul;Sudut_Punggung_Vertikal\n"
+        "training;GB;GB_S01_R01.mp4;1;110,34;95,5;40,1\n", encoding="utf-8")
+    monkeypatch.setattr(eb, "original_dir", lambda name: tmp_path)
+    got = eb._authors_angles()
+    assert got == {("GB_S01_R01", 1): {"knee_angle": 110.34, "hip_angle": 95.5, "trunk_inclination": 40.1}}
+    ok, _ = datasets.load_mydeadlift(_touch(tmp_path / "v", "GB_S01_R01.mp4", "LLK_S07_R11.mp4"))
+    assert {(v.action, v.subject, v.split) for v in ok} == {("correct", "01", "train"),
+                                                           ("knees_beyond_toes", "07", "test")}
+
+
+def _touch(root, *names):
+    root.mkdir(parents=True, exist_ok=True)
+    for n in names:
+        (root / n).write_bytes(b"")
+    return root

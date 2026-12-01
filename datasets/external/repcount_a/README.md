@@ -5,7 +5,8 @@
 | Fuente | ShanghaiTech SVIP Lab. Hu et al., TransRAC, CVPR 2022 |
 | Página oficial | https://svip-lab.github.io/dataset/RepCount_dataset.html |
 | Descarga oficial | OneDrive (código `repcount`) o Baidu (código `svip`), enlaces en la página; no automatizable |
-| Réplica usada por el script | Hugging Face `momo321654/RepCountA-videos` (tercero; se contrastan los totales con la página oficial) |
+| Réplica de Hugging Face | `momo321654/RepCountA-videos` respondió HTTP 401 el 01/12/2026: no se usa |
+| Cómo obtenerlo | Descarga manual oficial y extracción en `original/`; `download_datasets.py repcount_a` solo comprueba y registra la copia |
 | Licencia | "Uso académico" según los autores; sin licencia explícita. **No se redistribuye** |
 | Contenido | Parte A: 1041 videos de YouTube con divisiones train/valid/test |
 | Anotaciones | Conteo de repeticiones y fotogramas de inicio y fin de cada ciclo |

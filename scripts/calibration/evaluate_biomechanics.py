@@ -33,16 +33,24 @@ from core.pipeline import SignalConfig
 CSV_MAP = {"knee_angle": "Sudut_Lutut", "hip_angle": "Sudut_Pinggul", "trunk_inclination": "Sudut_Punggung_Vertikal"}
 
 
+def _num(v: str | None) -> float | None:
+    if v in (None, ""):
+        return None
+    return float(v.replace(",", "."))  # el CSV de los autores usa coma decimal
+
+
 def _authors_angles() -> dict[tuple[str, int], dict[str, float]]:
+    """{(video, fotograma desde 1 según el CSV): ángulos}. El CSV usa ';'."""
     out: dict[tuple[str, int], dict[str, float]] = {}
     for p in original_dir("mydeadlift").rglob("*.csv"):
-        with p.open(encoding="utf-8-sig", newline="") as f:
-            r = csv.DictReader(f)
-            if not r.fieldnames or not set(CSV_MAP.values()) <= set(r.fieldnames):
-                continue
-            for row in r:
-                key = (str(row["Video"]).rsplit(".", 1)[0], int(float(row["Frame"])))
-                out[key] = {k: float(row[c]) for k, c in CSV_MAP.items() if row.get(c) not in ("", None)}
+        text = p.read_text(encoding="utf-8-sig")
+        delim = csv.Sniffer().sniff(text.splitlines()[0], delimiters=";,\t").delimiter
+        r = csv.DictReader(text.splitlines(), delimiter=delim)
+        if not r.fieldnames or not set(CSV_MAP.values()) <= set(r.fieldnames):
+            continue
+        for row in r:
+            key = (str(row["Video"]).rsplit(".", 1)[0], int(_num(row["Frame"])))
+            out[key] = {k: v for k, c in CSV_MAP.items() if (v := _num(row.get(c))) is not None}
     return out
 
 
@@ -76,8 +84,11 @@ def _youden(pos: list[float], neg: list[float]) -> tuple[float, int]:
 
 def main() -> None:
     authors = _authors_angles()
-    diffs: dict[str, list[float]] = defaultdict(list)
-    pairs: dict[str, tuple[list[float], list[float]]] = defaultdict(lambda: ([], []))
+    # Fotograma del CSV = índice del video + 1 + desfase. Se prueban varios
+    # desfases y se informa el de menor error (el CSV empieza en 1 o en 2).
+    offsets = (-1, 0, 1, 2)
+    diffs: dict[int, dict[str, list[float]]] = {o: defaultdict(list) for o in offsets}
+    pairs: dict[int, dict[str, tuple[list[float], list[float]]]] = {o: defaultdict(lambda: ([], [])) for o in offsets}
     videos = []
     for d in sorted((PROCESSED / "mydeadlift" / "landmarks").glob("*")):
         if not (d / "raw_landmarks.jsonl").exists():
@@ -89,12 +100,14 @@ def main() -> None:
         series: dict[str, list[float]] = defaultdict(list)
         for i, (p, fr) in enumerate(zip(pts, frames, strict=True)):
             m = analyzer.process(p, fr.t).metrics
-            for k in CSV_MAP:
-                ref = authors.get((d.name, i), {}).get(k)
-                if ref is not None and m.get(k) is not None:
-                    diffs[k].append(m[k] - ref)
-                    pairs[k][0].append(m[k])
-                    pairs[k][1].append(ref)
+            for o in offsets:
+                refs = authors.get((d.name, i + 1 + o), {})
+                for k in CSV_MAP:
+                    ref = refs.get(k)
+                    if ref is not None and m.get(k) is not None:
+                        diffs[o][k].append(m[k] - ref)
+                        pairs[o][k][0].append(m[k])
+                        pairs[o][k][1].append(ref)
             for k in ("hip_angle", "knee_angle", "trunk_inclination"):
                 if m.get(k) is not None:
                     series[k].append(m[k])
@@ -110,10 +123,14 @@ def main() -> None:
         videos.append({"video": d.name, "label": meta["label"], "subject": meta["subject"],
                        "split": meta["split"], **desc})
 
-    consistency = {}
-    for k, v in diffs.items():
+    def _mae(o):
+        a = [abs(x) for v in diffs[o].values() for x in v]
+        return float(np.mean(a)) if a else np.inf
+    best_off = min(offsets, key=_mae)
+    consistency = {"frame_offset": best_off, "mae_by_offset": {str(o): round(_mae(o), 2) for o in offsets}}
+    for k, v in diffs[best_off].items():
         a = np.abs(np.asarray(v))
-        x, y = (np.asarray(z) for z in pairs[k])
+        x, y = (np.asarray(z) for z in pairs[best_off][k])
         consistency[k] = {"frames": int(a.size), "mae_deg": round(float(a.mean()), 2),
                           "bias_deg": round(float(np.mean(v)), 2), "p90_abs_deg": round(float(np.percentile(a, 90)), 2),
                           "pearson_r": round(float(np.corrcoef(x, y)[0, 1]), 4) if a.size > 2 else None}
@@ -137,12 +154,12 @@ def main() -> None:
             discrim[f"{err}:{desc}"] = entry
 
     report = {"dataset": "mydeadlift", "videos": len(videos),
-              "angle_consistency_vs_authors": consistency or "No se encontró el CSV de ángulos de los autores",
+              "angle_consistency_vs_authors": consistency if authors else "No se encontró el CSV de ángulos de los autores",
               "discrimination": discrim, "per_video": videos,
               "notes": ["La consistencia compara dos implementaciones sobre MediaPipe, no frente a una referencia "
                         "de captura de movimiento.",
-                        "El emparejamiento de fotogramas con el CSV supone que 'Frame' es el índice del fotograma "
-                        "del video desde 0; se debe revisar el sesgo antes de interpretar el MAE.",
+                        ("El CSV numera los fotogramas desde 1 (en 8 videos desde 2): se prueban desfases -1..2 y se "
+                         "informa el de menor error (frame_offset)."),
                         "La espalda redondeada es curvatura de la columna: los puntos 2D de hombro y cadera no la "
                         "observan directamente; una AUC baja es el resultado esperado, no un error del script."]}
     write_report("biomechanics_mydeadlift", report)
