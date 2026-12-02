@@ -6,7 +6,7 @@ artificial y estimación de pose humana.**
 | Dato | Valor |
 |---|---|
 | Fecha de este manual | 2026-12-02 |
-| Commit base revisado | `af77027` de la rama `etapa-6/continuacion` |
+| Commit base revisado | `5829fdf` de la rama `etapa-6/continuacion` (actualizado el 2026-12-02, 02:20 UTC) |
 | Repositorio | `github.com/alxismendz/powerlifting-ai` |
 | Tipo de proyecto | Trabajo de grado, Universidad Técnica del Norte (UTN), Carrera de Telecomunicaciones |
 | Autor | Alexis Daniel Méndez Rodríguez |
@@ -18,9 +18,11 @@ artificial y estimación de pose humana.**
 >
 > ```bash
 > git fetch origin
-> git log --oneline af77027..origin/etapa-6/continuacion   # cambios posteriores a este manual
-> git diff --stat af77027 origin/etapa-6/continuacion
+> git log --oneline 5829fdf..origin/etapa-6/continuacion   # cambios posteriores a este manual
+> git diff --stat 5829fdf origin/etapa-6/continuacion
 > ```
+>
+> **Si algo se rompe**, vaya directo a la sección [11.5 Si algo falla](#115-si-algo-falla-guía-de-recuperación).
 >
 > Si un dato de este manual contradice al código o a un documento más reciente, **manda el
 > código** y, después, el documento más reciente de `docs/`.
@@ -39,7 +41,7 @@ artificial y estimación de pose humana.**
 8. [Ejercicios, contadores y reglas (estado de los umbrales)](#8-ejercicios-contadores-y-reglas-estado-de-los-umbrales)
 9. [Datasets y calibración](#9-datasets-y-calibración)
 10. [Sesiones reales con el teléfono](#10-sesiones-reales-con-el-teléfono)
-11. [Instalación y ejecución en Windows 11 y Redmi 13](#11-instalación-y-ejecución-en-windows-11-y-redmi-13)
+11. [Instalación y ejecución en Windows 11 y Redmi 13](#11-instalación-y-ejecución-en-windows-11-y-redmi-13) — incluye **[11.5 Si algo falla](#115-si-algo-falla-guía-de-recuperación)**
 12. [Análisis de video sin conexión](#12-análisis-de-video-sin-conexión)
 13. [Pruebas automatizadas](#13-pruebas-automatizadas)
 14. [Ramas, pull requests y forma de trabajo con Git](#14-ramas-pull-requests-y-forma-de-trabajo-con-git)
@@ -137,27 +139,28 @@ Además, para los umbrales de las reglas existe `threshold_status`:
 | `threshold_status` | Umbral activo (`threshold`) | Qué ve el usuario |
 |---|---|---|
 | `pendiente` | `null` | La regla devuelve `no_configurado`: no hay veredicto |
-| `borrador` | valor provisional | Un veredicto marcado como borrador (hoy **ninguna** regla está en este estado) |
+| `borrador` | valor provisional | Veredicto "Corregir" / "Mantener" con la etiqueta **"Umbral sin validar"** (hoy **9** reglas, decisión del autor del 02/12/2026) |
 | `validado` | valor validado | Veredicto final (hoy **ninguna** regla) |
 
-Aparte del umbral activo, cada regla tiene `draft_reference`: un valor calculado a partir de
-una muestra de repeticiones de referencia que **no decide nada**. Desde `af77027`
-(02/12/2026) la app lo llama **"umbral de muestreo"** (antes "borrador"), lo dibuja como una
-línea gris y muestra su limitación (`draft_reference_note`): sin validación externa y sin
-veredicto. En el código interno el estado sigue llamándose `borrador`.
+Aparte del umbral activo, cada regla tiene `draft_reference`: el valor calculado a partir de
+una muestra de repeticiones (`docs/11`). En la app se llama **"Referencia muestral"** (línea
+gris, "sin validar; no se usa para evaluar") y se muestra con su limitación
+(`draft_reference_note`). Solo se dibuja cuando la regla **no** tiene umbral activo. Nombres
+anteriores de la misma etiqueta: "borrador" (hasta `af77027`) y "umbral de muestreo"
+(`af77027`, sustituido en `541a21e`).
 
 ---
 
 ## 3. Resumen del estado actual
 
-Estado en `af77027` (2026-12-02).
+Estado en `5829fdf` (2026-12-02, ~02:20 UTC).
 
 ### Verificado (funcionamiento)
 
 | Elemento | Evidencia | Límite |
 |---|---|---|
 | Núcleo `backend/core` independiente de FastAPI y de la base de datos | Prueba automática `test_core_structure.py` | — |
-| Pruebas del backend | 69 funciones de prueba en `backend/tests`; aprobadas en Linux en la última ejecución registrada (65 en `03b9870`, según `docs/10`). En Windows: 33 + 1 `xfail` (26/11, etapa 5) | Usan la pose simulada (`POSE_BACKEND=fake`) |
+| Pruebas del backend | 74 aprobadas en `5829fdf` (incluye `test_arm_wait.py`). En Windows: 33 + 1 `xfail` (26/11, etapa 5) | Usan la pose simulada (`POSE_BACKEND=fake`) |
 | Pruebas de Flutter | 27 llamadas `test`/`testWidgets` en `mobile/test` (31 casos registrados en la última ejecución) | — |
 | Servidor accesible por Wi-Fi desde el Redmi 13 | HTTP 200 a `/api/v1/health` desde el teléfono | Una red y un teléfono |
 | Cadena cámara → WebSocket → pose → resumen | Sesiones reales del 01/12/2026 (p. ej. `65ec2011…`: 382 fotogramas recibidos y procesados) | APK debug |
@@ -165,17 +168,19 @@ Estado en `af77027` (2026-12-02).
 | Grabación de landmarks (`landmarks.jsonl`) | Varias sesiones grabadas sin saltos de secuencia | Requiere consentimiento y `RECORD_LANDMARKS=true` |
 | Diagnóstico por sesión (`summary.diagnostics`) | Guardado en la base de prueba | — |
 | Análisis fuera de línea (video o `landmarks.jsonl`) | Pruebas con motor simulado; verificado a mano con MediaPipe real | Sin videos piloto procesados de forma sistemática |
-| APK debug en el Redmi 13 | Instalado y abre (commit `e234a58`; el texto "umbral de muestreo" de `af77027` requiere recompilar) | El APK **release** se cerraba al abrir (R8); hay correcciones en `proguard-rules.pro` pero el uso recomendado sigue siendo el debug |
+| APK debug en el Redmi 13 | Instalado y abre (APK debug con SHA-256 `d9260d95…`, ícono nuevo de `87f5317`) | El APK **release** se cerraba al abrir (R8); hay correcciones en `proguard-rules.pro` pero el uso recomendado sigue siendo el debug |
 
 ### Experimental
 
 | Elemento | Estado |
 |---|---|
-| Contador de **sentadilla** (rodilla, `high=160`, `low=140`) | Activado el 01/12/2026 a pedido del autor, `status: experimental` |
+| Contador de **sentadilla** (rodilla, `high=160`, `low=140`) | Activado el 01/12/2026 a pedido del autor, `status: experimental`. En vivo: 6 de 9 sesiones laterales de 5 exactas (41 contadas de 45). Cambio a `high=150` + espera de 2 s **en instalación** con un criterio fijado antes (sección 8.1) |
 | Contador de **peso muerto** (cadera, `high=155`, `low=75`) | Activado el 01/12/2026, `status: experimental`; **sin pruebas con el teléfono** |
 | Comprobación de vista lateral (`r ≤ 0,35`) | Definida con pocos datos; usada en el protocolo sin conexión, no en la app |
 | Variables 2D (ángulos, profundidad relativa, inclinación del tronco) | Se calculan y se muestran; sin comparación con una referencia |
-| Umbrales de muestreo (`draft_reference`) de las 13 reglas | Visibles como línea gris "umbral de muestreo, sin validar" con su limitación; no deciden |
+| **9 reglas con umbral activo sin validar** (`threshold_status: borrador`) | Emiten "Corregir"/"Mantener" con la etiqueta "Umbral sin validar". Dos sesiones laterales (02/12, 20:43 hora local): 39 de 40 evaluaciones "Mantener" |
+| 4 reglas solo con referencia muestral | `squat_depth`, `bench_lockout`, `bench_pause`, `bench_symmetry`: línea gris, sin veredicto |
+| Espera inicial del contador (`arm_s`) | Implementada (`5829fdf`), desactivada por defecto en el repositorio; ver `docs/12` |
 | Propuesta de mejora al final de la sesión | Compara repeticiones dentro de la misma sesión; no usa valores ideales |
 
 ### Pendiente
@@ -183,7 +188,7 @@ Estado en `af77027` (2026-12-02).
 | Elemento | Estado |
 |---|---|
 | Contador de **press de banca** | Desactivado (`high`/`low` en `null`) |
-| Las **13 reglas técnicas** | Todas con `threshold: null` → `no_configurado`. **Ninguna está validada ni emite veredicto** |
+| Validación de las **13 reglas técnicas** | **Ninguna validada.** 9 emiten veredictos sin validar; 4 siguen sin umbral (`no_configurado`) |
 | Edición del Reglamento IPF | Por definir |
 | Criterio de referencia (entrenador o juez) | Sin etiquetas |
 | Validación con varias personas | Sin participantes (requiere consentimiento) |
@@ -319,7 +324,8 @@ powerlifting-ai/
     ├── 08_etapa7_datasets.md     Investigación de datasets y procedimiento de calibración
     ├── 09_protocolo_validacion_sentadilla.md  Protocolo v1 del contador (registro previo)
     ├── 10_demostracion_tecnica.md  Guía de demostración con estado verificado/experimental/pendiente
-    ├── 11_umbrales_borrador.md   Valores borrador de las 13 reglas (no aplicados)
+    ├── 11_umbrales_borrador.md   Valores muestrales de las 13 reglas; 9 activados sin validar (86d7eb6)
+    ├── 12_espera_inicial_contador.md  Espera inicial arm_s y prueba sin conexión 150/155/160
     └── MANUAL.md                 Este documento
 ```
 
@@ -414,47 +420,86 @@ reglas IPF.**
 
 | Ejercicio | Señal | `high` / `low` | Estado | Evidencia (no es validación) |
 |---|---|---|---|---|
-| Sentadilla | Ángulo de rodilla | 160 / 140 | **Experimental** (activado 01/12/2026) | RepCount A, prueba de 18 videos: MAE 3,17, exacto 5/18, F1 0,54. Redmi 13, una persona: desarrollo 10/10, diagonal 4/5 (no superada), protocolo v1 de perfil 5/5 |
+| Sentadilla | Ángulo de rodilla | 160 / 140 en `5829fdf` (`arm_s: 0.0`) | **Experimental** (activado 01/12/2026) | RepCount A, prueba de 18 videos: MAE 3,17, exacto 5/18, F1 0,54. Redmi 13, una persona: desarrollo 10/10, diagonal 4/5 (no superada), protocolo v1 de perfil 5/5; en vivo 6 de 9 sesiones laterales exactas |
 | Peso muerto | Ángulo de cadera | 155 / 75 (`rest_high: false`) | **Experimental** (activado 01/12/2026) | MyDeadlift, prueba: 59/60 exactos, pero cada video tiene 1 sola repetición (un contador que diga siempre 1 obtendría lo mismo). Sin pruebas con el teléfono |
 | Press de banca | Ángulo del codo | `null` / `null` | **Desactivado** | Borrador calculado en Penn Action (135/90), **no aplicado** |
 
 El contador en vivo elige la rodilla por confianza con histéresis y **no comprueba** la vista
 lateral: el teléfono debe estar de perfil.
 
+#### Estudio del límite alto y espera inicial (02/12/2026)
+
+1. **Límite alto 150 / 155 / 160 (reproducción sin conexión de 12 sesiones laterales,
+   60 repeticiones reales):** 150 → 8/12 exactas, 66 contadas; 155 → 7/12, 64; 160 → 8/12,
+   60. Mismo error total (10) en los tres: **no mejora; se quedó en 160**. Con 160 la
+   reproducción coincide con lo contado en vivo. Bajar a 150 sin más cuenta los
+   movimientos al colocarse.
+2. **Espera inicial `arm_s`** (`b1d6a77`, `5829fdf`; [`docs/12_espera_inicial_contador.md`](12_espera_inicial_contador.md)):
+   el contador solo se arma tras `arm_s` segundos seguidos con la rodilla en reposo
+   (`>= high`); un fotograma sin señal reinicia la espera; `arm_s = 0` la desactiva. En las
+   pruebas automáticas se desactiva salvo las marcadas `espera` (`conftest.py`).
+3. **Prueba sin conexión (11 sesiones laterales de 5; se excluye `65ec2011` por total real
+   dudoso):**
+
+   | Variante | Exactas | Error total | Nota |
+   |---|---|---|---|
+   | 160 sin espera (vigente en `5829fdf`) | 8/11 | 6 | — |
+   | 160 + 2 s (fijada **antes** de ver datos) | 7/11 | 11 | **No superada**: empeora `d8a91d77` (se arma a los 29,8 s) y `8eebca8d` |
+   | **150 + 2 s** | **10/11** | **2** | **Exploratoria**: elegida viendo estos mismos datos |
+   | 155 + 2 s | 9/11 | 3 | — |
+
+   Ninguna variante corrige `4c34342f` (sentadillas poco profundas, detección baja).
+4. **Decisión del autor (02/12/2026, 02:10 UTC):** instalar `high=150` + `arm_s=2.0` y
+   evaluarlo con un **criterio fijado antes de grabar**: en **5 sesiones nuevas** de 5
+   repeticiones, **al menos 4 exactas y error total ≤ 2**. Al grabar, quedarse ~3 s quieto
+   de pie antes de empezar. Cuando se escribió este manual la instalación estaba en curso;
+   compruebe `squat/config.yaml` y `git log` para el estado y el resultado.
+5. **Regla de inclusión de la muestra:** a partir de esa prueba, **toda grabación lateral de
+   5 repeticiones entra en la muestra, salga bien o mal**; no se eligen sesiones después de
+   ver los resultados. Las sesiones anteriores ya vistas son de desarrollo.
+
 ### 8.2 Las 13 reglas técnicas
 
-Todas tienen `threshold: null` → `threshold_status: pendiente` → resultado `no_configurado`.
-**Ninguna emite "cumple" o "no cumple".** La columna "Umbral de muestreo" es el
-`draft_reference` que la app dibuja en gris. Las cuatro marcadas con ⚠ estuvieron ocultas
-hasta `af77027` porque como referencia pueden inducir a error; a pedido del autor se
-registraron todas, conservando su limitación en la nota que muestra la app.
+Desde `86d7eb6` (02/12/2026, **decisión del autor**), 9 reglas tienen **umbral activo sin
+validar** (`threshold` = valor muestral, `threshold_status: borrador`): la app muestra
+"Corregir" o "Mantener" con la etiqueta **"Umbral sin validar"**. Las 4 marcadas con ⚠
+siguen con `threshold: null` (`no_configurado`) y solo muestran la **referencia muestral**
+(línea gris), porque como criterio inducirían a error. **Ninguna regla está validada.**
 
-| # | Regla (`id`) | Característica | Comparador | `kind` | Umbral de muestreo | Origen y limitación |
+| # | Regla (`id`) | Característica | Comparador | `kind` | Valor muestral (estado) | Origen y limitación |
 |---|---|---|---|---|---|---|
-| 1 | `squat_depth` | `max_depth_offset` | `>` | reglamentario | 0,0 ⚠ | Geométrico (cadera bajo rodilla); el p95 propio es −0,155: casi todas fallarían porque el centro articular no es el pliegue |
-| 2 | `squat_lockout_start` | `knee_angle_start` | `>=` | reglamentario | 163° | p5 de 30 repeticiones propias (Redmi 13), sin juez |
-| 3 | `squat_lockout_end` | `knee_angle_end` | `>=` | reglamentario | 165° | Ídem |
-| 4 | `squat_no_downward_movement` | `ascent_reversal` | `<=` | reglamentario | 0,195 | p95 (piso de ruido), 30 repeticiones propias |
-| 5 | `squat_trunk_inclination` | `max_trunk_inclination` | `<=` | biomecánico | 50,9° | p95 propio; no es un valor de la literatura |
-| 6 | `bench_lockout` | `elbow_angle_end` | `>=` | reglamentario | 137° ⚠ | p5 de 85 repeticiones de Penn Action; depende del contador experimental (high 135) |
-| 7 | `bench_elbow_depth` | `max_elbow_below_shoulder` | `>=` | reglamentario (criterio IPF **sin confirmar**, E6) | 0,0 | Geométrico (codo bajo hombro) |
-| 8 | `bench_pause` | `pause_duration_s` | `>=` | reglamentario | 0,31 s ⚠ | Mínimo detectable (2 intervalos a 6,46 FPS); no es la definición de pausa |
-| 9 | `bench_symmetry` | `max_symmetry_index` | `<=` | biomecánico | 195,6 ⚠ | p95 de 41 repeticiones de Penn Action; no discrimina (brazo oculto) |
-| 10 | `deadlift_knee_lockout` | `knee_angle_at_lockout` | `>=` | reglamentario | 159° | p5 de 188 repeticiones de MyDeadlift |
-| 11 | `deadlift_hip_lockout` | `hip_angle_at_lockout` | `>=` | reglamentario | 168° | Ídem |
-| 12 | `deadlift_shoulders_back` | `shoulder_ahead_at_lockout` | `<=` | reglamentario | 0,0 | Geométrico (hombro no delante de la barra) |
-| 13 | `deadlift_no_downward_movement` | `ascent_reversal` | `<=` | reglamentario | 0,042 | p95 de MyDeadlift; puede no servir a 6–8 FPS |
+| 1 | `squat_depth` | `max_depth_offset` | `>` | reglamentario | 0,0 ⚠ (solo referencia) | Geométrico (cadera bajo rodilla); el p95 propio es −0,155: casi todas fallarían porque el centro articular no es el pliegue |
+| 2 | `squat_lockout_start` | `knee_angle_start` | `>=` | reglamentario | 163° (**activo**, sin validar) | p5 de 30 repeticiones propias (Redmi 13), sin juez |
+| 3 | `squat_lockout_end` | `knee_angle_end` | `>=` | reglamentario | 165° (**activo**, sin validar) | Ídem |
+| 4 | `squat_no_downward_movement` | `ascent_reversal` | `<=` | reglamentario | 0,195 (**activo**, sin validar) | p95 (piso de ruido), 30 repeticiones propias |
+| 5 | `squat_trunk_inclination` | `max_trunk_inclination` | `<=` | biomecánico | 50,9° (**activo**, sin validar) | p95 propio; no es un valor de la literatura |
+| 6 | `bench_lockout` | `elbow_angle_end` | `>=` | reglamentario | 137° ⚠ (solo referencia) | p5 de 85 repeticiones de Penn Action; depende del contador experimental (high 135) |
+| 7 | `bench_elbow_depth` | `max_elbow_below_shoulder` | `>=` | reglamentario (criterio IPF **sin confirmar**, E6) | 0,0 (**activo**, sin validar) | Geométrico (codo bajo hombro) |
+| 8 | `bench_pause` | `pause_duration_s` | `>=` | reglamentario | 0,31 s ⚠ (solo referencia) | Mínimo detectable (2 intervalos a 6,46 FPS); no es la definición de pausa |
+| 9 | `bench_symmetry` | `max_symmetry_index` | `<=` | biomecánico | 195,6 ⚠ (solo referencia) | p95 de 41 repeticiones de Penn Action; no discrimina (brazo oculto) |
+| 10 | `deadlift_knee_lockout` | `knee_angle_at_lockout` | `>=` | reglamentario | 159° (**activo**, sin validar) | p5 de 188 repeticiones de MyDeadlift |
+| 11 | `deadlift_hip_lockout` | `hip_angle_at_lockout` | `>=` | reglamentario | 168° (**activo**, sin validar) | Ídem |
+| 12 | `deadlift_shoulders_back` | `shoulder_ahead_at_lockout` | `<=` | reglamentario | 0,0 (**activo**, sin validar) | Geométrico (hombro no delante de la barra) |
+| 13 | `deadlift_no_downward_movement` | `ascent_reversal` | `<=` | reglamentario | 0,042 (**activo**, sin validar) | p95 de MyDeadlift; puede no servir a 6–8 FPS |
 
-Resumen: 5 reglas de sentadilla, 4 de press de banca y 4 de peso muerto; 13 umbrales
-de muestreo registrados (4 con advertencia fuerte); 0 umbrales activos. `kind: reglamentario` indica la
+Resumen: 5 reglas de sentadilla, 4 de press de banca y 4 de peso muerto; **9 umbrales
+activos sin validar** (4 de sentadilla, 1 de press de banca, 4 de peso muerto) y **4 solo
+como referencia muestral**; 0 validados. `kind: reglamentario` indica la
 **intención** de corresponder a una falta del reglamento IPF, pero las citas de sección no
 están verificadas (`source: "IPF, edición por definir (referencia NO verificada; …)"`).
+
+**Cómo leer los veredictos.** Los umbrales de sentadilla son percentiles de las propias
+repeticiones del autor (p5 o p95): por construcción, ~5 % de repeticiones normales del
+mismo autor dan "Corregir" (ej.: inclinación del tronco 52,5° frente a 50,9° en una de las
+sesiones del 02/12). Que la técnica del autor pase **no valida** los umbrales; los bloqueos
+del autor miden ~161–163°, cerca de 163/165. Los de peso muerto salen de MyDeadlift y no se
+han probado con el teléfono.
 
 Detalle de cómo se calcularon los borradores y qué falta para convertirlos en umbrales:
 [`docs/11_umbrales_borrador.md`](11_umbrales_borrador.md) y
 `scripts/calibration/draft_rule_thresholds.py`.
 
-### 8.3 Qué falta para que una regla emita veredictos
+### 8.3 Qué falta para que un umbral pase a validado
 
 1. Confirmar la edición del Reglamento IPF y clasificar cada regla (reglamentaria o biomecánica).
 2. Repeticiones revisadas por una persona cualificada (juez o entrenador), con fallos reales.
@@ -518,15 +563,25 @@ anotado por tiempos. **Nada de esto es una validación.**
 | `d8a91d77…` | 01/12 | 5 de perfil, protocolo v1 (`docs/09`) | 5/5, vista lateral válida (r = 0,135) | Única prueba del protocolo v1, ya usada |
 | `65ec2011…` | 01/12 | Rendimiento | 8,14 FPS; 382 fotogramas | Rendimiento |
 | 3 sesiones con el contador en vivo | 01/12 tarde | Contador experimental | Contaron 5, 5 y 6 (total real no registrado) | Demostración |
-| `1b4aea4e…`, `181451f3…`, `1b8593b3…` | 02/12 | Perfil, contador en vivo | 5/5, 6/5 y 5/5 | Desarrollo; `181451f3` probablemente con una repetición falsa de ~36 s |
+| `1b4aea4e…`, `181451f3…`, `1b8593b3…` | 02/12 | Perfil, contador en vivo | 5/5, 6/5 y 5/5 | Desarrollo; `181451f3` con una repetición falsa de ~36 s |
+| `4c34342f…`, `34445d60…` | 02/12 (20:27 y 20:28 hora local) | Perfil, contador en vivo | 3/5 y 2/5 | Desarrollo; 20:27 con sentadillas poco profundas y peor detección |
+| `76f7c38c…`, `8eebca8d…` | 02/12 | Perfil, contador en vivo | 5/5 y 5/5 | Desarrollo |
+| 2 sesiones de las 20:43 (hora local) | 02/12 | Perfil, 9 umbrales activos | 5/5 y 5/5; 39 de 40 evaluaciones "Mantener"; 7,9 FPS en la primera | El único "Corregir": tronco 52,5° (rep. 3) |
+| `65ec2011…` | 01/12 | Primera sesión con la app nueva | Los tres límites cuentan 9 | **Excluida**: total real dudoso |
 
-Rendimiento observado: entre 4,5 y 8 FPS según la sesión; la conversión a JPEG en el
-teléfono tarda de 55 a 126 ms. Hay retraso visual del esqueleto en movimientos rápidos. Con
+**Contador en vivo antes del cambio a 150 + 2 s:** 6 de 9 sesiones laterales de 5
+exactas (41 contadas de 45 reales). Todas son de desarrollo: se vieron antes de fijar el
+criterio de la sección 8.1.
+
+Rendimiento observado: entre 4,5 y 8 FPS según la sesión. El cuello de botella es la
+conversión a JPEG en el teléfono (55–126 ms); la inferencia en la laptop tarda ~14 ms
+enchufada y en modo "Performance" (en batería/"Silent" se triplica). Falta confirmar si el
+panel en vivo plegado explica las sesiones más rápidas. Hay retraso visual del esqueleto en movimientos rápidos. Con
 estos FPS, no se puede afirmar que bastan para medir profundidad o tempo.
 
-> **En curso (02/12/2026):** el autor grabó un nuevo video de 5 repeticiones; su análisis y
-> las correcciones derivadas se están haciendo en paralelo y quedarán en commits posteriores
-> a `af77027`. Revise `git log` para ver el resultado.
+> **En curso (02/12/2026, 02:10 UTC):** instalación de `high=150` + espera de 2 s y prueba
+> prospectiva con 5 sesiones nuevas (criterio en la sección 8.1). El autor también grabó un
+> video nuevo. Revise `git log 5829fdf..` para ver los resultados.
 
 ---
 
@@ -601,6 +656,83 @@ visibles; elegir la cámara antes de empezar.
 | Conteo 0 o extraño | Contador desactivado (press de banca), vista no lateral, cuerpo cortado o cambio de cámara durante la serie |
 | La app se cierra al abrir | Se instaló el APK release; usar el debug |
 
+### 11.5 Si algo falla (guía de recuperación)
+
+Esta sección sirve para retomar el trabajo si se pierde una sesión de trabajo asistida, se
+cae el servidor o una versión nueva no funciona. **Principio: volver al último estado que
+funcionó, con cambios reversibles, y registrar qué se hizo.**
+
+#### Dónde está cada cosa
+
+| Elemento | Ubicación |
+|---|---|
+| Código | GitHub `alxismendz/powerlifting-ai`, rama `etapa-6/continuacion` (no `main`) |
+| Copia que ejecuta el servidor | Laptop: `C:\Users\dania\Desktop\tesis\powerlifting-ai-etapa6` (worktree en HEAD separado; contiene `datasets\raw\` con las grabaciones y los datasets descargados) |
+| Copia principal del autor | `C:\Users\dania\Desktop\tesis\powerlifting-ai`: **tiene cambios sin commit del autor; no tocarla** |
+| Base de datos de prueba | `data\pruebas_etapa6.db` en el worktree (la base original no se usa en pruebas) |
+| Grabaciones de landmarks | `datasets\raw\<sesión>\landmarks.jsonl` en el worktree. **No están en Git**: respaldarlas |
+| Documentos del proyecto (tesis, anteproyecto, capturas, este manual) | Archivos del proyecto del autor; copia del manual en `manual/MANUAL.md` |
+
+#### Servidor
+
+1. **Comprobar:** `http://<IP Wi-Fi actual>:8000/api/v1/health` → `status: ok`, `model.ready: true`.
+   La IP puede cambiar: `python scripts\show_ip.py` o la que muestra `run_backend.bat`.
+2. **Reiniciar:** cerrar la ventana del servidor (Ctrl+C) o terminar su proceso de Python, y
+   volver a lanzar `scripts\run_backend.bat` (o `python -m app.main` desde `backend\` con el
+   `.venv` activo) en el worktree. Configuración usada en las pruebas del 01–02/12:
+   `DATABASE_URL` → base de prueba, `RECORD_LANDMARKS=true`, `API_TOKEN` vacío (sin autenticación).
+   No copie valores del `.env` a documentos ni commits.
+3. **Cambiar de versión:** en el worktree, `git fetch origin` y `git checkout --detach <commit>`,
+   y **después reiniciar**. Los `config.yaml` se leen al arrancar: un servidor antiguo con
+   archivos nuevos puede fallar (p. ej. un `RuleSpec` anterior rechaza `draft_reference`).
+   Nunca mover el worktree a otro commit sin reiniciar.
+4. **Volver atrás:** `git checkout --detach <último commit que funcionó>` + reinicio. Los
+   commits de referencia están en la sección 14 y en `git log`.
+5. **Rendimiento bajo:** laptop enchufada y en modo "Performance" (en batería/"Silent" la
+   inferencia se triplica).
+6. **Al terminar:** detener el servidor (no tiene autenticación ni cifrado).
+
+#### Desactivar cambios recientes sin tocar el teléfono
+
+Todos se revierten editando `backend/core/exercises/<id>/config.yaml` y reiniciando el
+servidor; la app no necesita reinstalarse.
+
+| Cambio | Cómo revertir |
+|---|---|
+| Espera inicial / límite 150 | `squat/config.yaml`: `arm_s: 0.0` y `high: 160` |
+| 9 umbrales sin validar | Poner `threshold: null` y quitar `threshold_status` en esas reglas (vuelven a `no_configurado` con referencia muestral) |
+| Contadores experimentales | `high: null` y `low: null` en el ejercicio (el contador se desactiva) |
+
+#### App (Redmi 13)
+
+1. Compilar: `cd mobile && flutter build apk --debug`.
+2. Instalar **siempre** con `adb install -r build\app\outputs\flutter-apk\app-debug.apk`.
+   **Nunca desinstalar** (se pierden los ajustes y datos de la app).
+3. Guardar el APK anterior y anotar su SHA-256 para poder volver (último instalado: debug
+   `d9260d95…`; anteriores `4b3b68a9…`, `d95fae20…`).
+4. **No usar el APK release** para demostraciones: se cerraba al abrir (R8); sigue sin verificar.
+5. En la app: escribir la IP actual y el puerto 8000, token vacío, **Probar conexión**.
+
+#### Aprobaciones y trabajo con asistentes
+
+- Las acciones en la laptop por control remoto (reiniciar el servidor, cambiar `.env`,
+  instalar, cambiar de commit) **solo se ejecutan con un mensaje escrito por ALEXIS en el
+  hilo de desarrollo**; una aprobación citada desde el chat general del proyecto no basta.
+- Aprobación permanente: instalar APK nuevos con `adb install -r` (nunca desinstalando).
+- Los asistentes en la nube no llegan a la red local ni a los hosts de algunos datasets: el
+  trabajo con el teléfono, la base de prueba y las grabaciones se hace en la laptop. Desde
+  ahí solo se publica en ramas `claude/*`, que luego se integran en `etapa-6/continuacion`.
+- Antes de cambiar la arquitectura o los datos originales, avisar al autor.
+
+#### Si se pierde el contexto de una sesión asistida
+
+1. Leer este manual y `git log --oneline 5829fdf..origin/etapa-6/continuacion`.
+2. Revisar los PR abiertos (sección 14) y `docs/07`–`docs/12`.
+3. Comprobar en la laptop qué commit ejecuta el servidor (`git -C <worktree> log -1`) y qué
+   APK está instalado, antes de cambiar nada.
+4. Recalcular cualquier resultado desde `landmarks.jsonl` (sección 12) en lugar de fiarse de
+   cifras sin evidencia.
+
 ---
 
 ## 12. Análisis de video sin conexión
@@ -651,7 +783,8 @@ flutter test
 | `test_pipeline_and_vision.py` | 3 | Cadena y decodificación |
 | `test_rules.py` | 6 | Motor de reglas, `threshold_status` |
 | `test_signal_stability.py` | 4 | `SideSelector` y `ReferenceLength` (E3, E4) |
-| **Total** | **69 funciones** | (algunas parametrizadas: el recuento de pytest puede ser mayor) |
+| `test_arm_wait.py` | 5 | Espera inicial del contador (`arm_s`, marca `espera`) |
+| **Total** | **74 funciones** | 74 aprobadas en `5829fdf` |
 
 Flutter (`mobile/test/`): `cola_fotograma_test.dart`, `protocolo_test.dart`,
 `sesion_registrada_test.dart`, `visualizacion_test.dart`.
@@ -668,7 +801,7 @@ en Windows.
 |---|---|---|
 | `main` | Solo el commit inicial del repositorio | No contiene el código; no sobrescribir |
 | `etapa-5/refactor` | Refactorización: núcleo `core`, evaluación en 4 componentes (head `63a97e1`) | Base de la etapa 6 |
-| **`etapa-6/continuacion`** | **Rama de trabajo principal** (head `af77027` el 02/12/2026) | Activa |
+| **`etapa-6/continuacion`** | **Rama de trabajo principal** (head `5829fdf` el 02/12/2026) | Activa |
 | `claude/project-thread-*` | Ramas de trabajo de sesiones asistidas; se integran en `etapa-6/continuacion` | Temporales |
 
 | PR | Dirección | Estado |
@@ -677,6 +810,19 @@ en Windows.
 | #2 | UI: visualizaciones de retroalimentación técnica | Fusionado en `etapa-6/continuacion` (01/12) |
 | #3 | UI: panel plegable, avisos de medición, recorte a la serie | Fusionado (01/12) |
 | #4 | UI: referencia borrador como línea gris, sin veredicto | Fusionado (01/12) |
+| #5 | Este manual (`docs/MANUAL.md`) | Abierto |
+
+Commits de referencia en `etapa-6/continuacion` (útiles para volver atrás):
+
+| Commit | Qué marca |
+|---|---|
+| `1cae989` | Contadores de sentadilla y peso muerto activados como experimentales |
+| `e234a58` | UI con referencias grises; 13 reglas sin umbral activo |
+| `af77027` | 13 referencias registradas ("umbral de muestreo") |
+| `541a21e` | Etiqueta "Referencia muestral" |
+| `87f5317` | Ícono nuevo de la app (PAI, adaptable) |
+| `86d7eb6` | 9 umbrales activos sin validar (decisión del autor) |
+| `5829fdf` | Espera inicial `arm_s` implementada, desactivada (`arm_s: 0.0`, `high: 160`) |
 
 La versión original v0.2.0 (ZIP del autor) es el punto de partida histórico; la auditoría
 (`docs/01_auditoria.md`) registra sus problemas P1–P24.
@@ -689,7 +835,7 @@ modelos, datos de datasets ni grabaciones de personas.
 
 ## 15. Limitaciones conocidas
 
-1. **Ninguna regla emite veredictos**: las 13 tienen el umbral en `null`.
+1. **Ninguna regla está validada**: 9 emiten veredictos con umbrales muestrales sin validar (sacados de las propias repeticiones del autor o de MyDeadlift); 4 no tienen umbral.
 2. **Edición del Reglamento IPF por definir**; citas de sección sin verificar. La regla de codos en press de banca podría no existir en el reglamento (E6).
 3. **Una sola persona** en todos los datos propios; las repeticiones no son independientes.
 4. **Sin criterio de referencia** (entrenador o juez) ni etiquetas.
@@ -744,7 +890,7 @@ consentimientos, fecha de presentación.
 Orden de lectura recomendado:
 
 1. Este manual (`docs/MANUAL.md`).
-2. `git log --oneline af77027..origin/etapa-6/continuacion` para ver qué cambió después.
+2. `git log --oneline 5829fdf..origin/etapa-6/continuacion` para ver qué cambió después.
 3. `backend/core/pipeline.py` → `backend/core/exercises/base.py` → `backend/core/exercises/squat/{metrics,features}.py` y `config.yaml`.
 4. `backend/core/biomechanics/phases.py` (contador y ventanas) y `backend/core/evaluation/rules.py` (motor de reglas).
 5. `backend/app/api/ws_stream.py` y `backend/app/services/stream_session.py` (vivo).
@@ -753,8 +899,8 @@ Orden de lectura recomendado:
 
 Preguntas útiles para la IA:
 
-- "¿Qué reglas tienen `threshold` distinto de `null` en los `config.yaml` actuales?" (respuesta esperada a esta fecha: ninguna).
-- "¿Qué cambió en los contadores o en las reglas desde `af77027`?"
+- "¿Qué reglas tienen `threshold` distinto de `null` en los `config.yaml` actuales?" (respuesta esperada en `5829fdf`: las 9 de la sección 8.2, todas con `threshold_status: borrador`).
+- "¿Qué cambió en los contadores o en las reglas desde `5829fdf`? ¿Se superó el criterio de las 5 sesiones nuevas?"
 - "¿Qué afirmaciones de los documentos no están respaldadas por una prueba, un log o un commit?"
 - "¿Qué falta para cumplir el OB.3 (validación frente a un criterio de referencia)?"
 
@@ -778,7 +924,9 @@ grep -rn "draft_reference:" backend/core/exercises/*/config.yaml
 | Histéresis | Dos umbrales (`high`, `low`) para no contar oscilaciones como repeticiones |
 | `pre_window_s` / `post_window_s` | Ventanas antes y después de la repetición donde se busca la posición inicial y final |
 | `threshold_status` | Madurez del umbral: `pendiente`, `borrador`, `validado` |
-| `draft_reference` | "Umbral de muestreo" en la app: valor obtenido de una muestra, que solo se dibuja (línea gris); no decide |
+| `draft_reference` | "Referencia muestral" en la app: valor obtenido de una muestra; se dibuja (línea gris) solo cuando la regla no tiene umbral activo; no decide |
+| "Umbral sin validar" | Etiqueta de un veredicto con `threshold_status: borrador` |
+| `arm_s` | Espera inicial del contador: segundos seguidos en reposo antes de empezar a contar |
 | `no_configurado` | Resultado de una regla sin umbral |
 | `no_evaluable` | La regla tiene umbral pero faltan datos para calcular la característica |
 | `kind` | `reglamentario` (intención de falta IPF) o `biomecanico` (parámetro complementario) |
