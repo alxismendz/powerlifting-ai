@@ -811,7 +811,15 @@ en Windows.
 | `main` | Solo el commit inicial del repositorio | No contiene el código; no sobrescribir |
 | `etapa-5/refactor` | Refactorización: núcleo `core`, evaluación en 4 componentes (head `63a97e1`) | Base de la etapa 6 |
 | **`etapa-6/continuacion`** | **Rama de trabajo principal** (head `b923402` el 02/12/2026) | Activa |
-| `claude/project-thread-*` | Ramas de trabajo de sesiones asistidas; se integran en `etapa-6/continuacion` | Temporales |
+| `contador/umbrales-y-espera` | Contador, umbrales y espera inicial (antes `claude/project-thread-v1hi4h`) | Integrada en `etapa-6/continuacion` |
+| `calibracion/repcount` | Calibración del contador con RepCount A (antes `…-jhae0p`) | Integrada |
+| `calibracion/datasets-publicos` | Informes de Penn Action y MyDeadlift (antes `…-op0aoh`) | Integrada |
+| `ui/visualizaciones` | Visualizaciones de la app, PR #2–#4 (antes `…-z58pnh`) | Integrada |
+| `docs/manual` | Este manual, PR #6 (antes `claude/project-thread-160ajd`, PR #5) | Abierta |
+
+Las ramas se renombraron el 02/12/2026 a nombres descriptivos; los PR #2–#5 muestran los
+nombres antiguos. Las sesiones asistidas pueden crear ramas `claude/*` temporales que se
+renombran o integran después.
 
 | PR | Dirección | Estado |
 |---|---|---|
@@ -819,7 +827,8 @@ en Windows.
 | #2 | UI: visualizaciones de retroalimentación técnica | Fusionado en `etapa-6/continuacion` (01/12) |
 | #3 | UI: panel plegable, avisos de medición, recorte a la serie | Fusionado (01/12) |
 | #4 | UI: referencia borrador como línea gris, sin veredicto | Fusionado (01/12) |
-| #5 | Este manual (`docs/MANUAL.md`) | Abierto |
+| #5 | Primera versión de este manual | Cerrado al renombrar su rama (sin fusionar); sustituido por #6 |
+| #6 | Este manual (`docs/manual` → `etapa-6/continuacion`) | Abierto |
 
 Commits de referencia en `etapa-6/continuacion` (útiles para volver atrás):
 
