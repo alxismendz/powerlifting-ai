@@ -43,5 +43,5 @@ def test_arm_cero_mantiene_el_comportamiento_anterior():
 
 def test_config_de_sentadilla_lee_arm_s_y_lo_pasa_al_contador():
     cfg = load_config("squat")
-    assert cfg.arm_s == 0.0  # desactivada hasta validarla (docs/12)
+    assert (cfg.high, cfg.arm_s) == (150.0, 2.0)  # prueba prospectiva (docs/12)
     assert cfg.segmentation().arm_s == cfg.arm_s

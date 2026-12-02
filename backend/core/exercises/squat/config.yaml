@@ -23,7 +23,7 @@ counter:
   # EXPERIMENTAL (activado el 2026-12-01 a pedido del autor para la
   # demostración). Solo segmenta repeticiones: 140° NO es un criterio de
   # profundidad ni una regla IPF, y no activa ningún veredicto técnico.
-  high: 160           # umbral alto (posición de bloqueo)
+  high: 150           # umbral alto (reposo). 2026-12-02: 160 -> 150 con arm_s 2.0, decisión del autor (docs/12); en prueba prospectiva
   low: 140            # umbral bajo (punto crítico)
   status: experimental
   rest_high: true     # en reposo la rodilla está extendida (señal alta)
@@ -51,7 +51,9 @@ counter:
   # 2026-12-02, 11 sesiones laterales propias (5 reales c/u), docs/12:
   #   fijado antes: high=160 + arm_s=2.0 -> NO superado (7/11; empeora d8a91d77 y 8eebca8d).
   #   exploratorio: high=150 + arm_s=2.0 -> 10/11, error total 2 (sin validar).
-  arm_s: 0.0
+  # 2026-12-02 (decisión del autor): ACTIVA con high=150. Criterio fijado antes de grabar:
+  #   5 sesiones nuevas de 5 repeticiones -> al menos 4 exactas y error total <= 2.
+  arm_s: 2.0
 
 # Fase excéntrica/concéntrica a partir de la velocidad de la señal.
 direction:
