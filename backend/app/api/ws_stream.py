@@ -120,6 +120,8 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
                 if kind == "ping":
                     await ws.send_json({"type": "pong", "ts": data.get("ts")})
                 elif kind == "stop":
+                    for rep in session.flush_pending():
+                        await asyncio.to_thread(_db_call, repo.add_repetition, session_id, rep)
                     await ws.send_json(session.summary())
                     break
                 else:
@@ -128,6 +130,8 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
         pass
     finally:
         if session is not None:
+            for rep in session.flush_pending():  # desconexión sin "stop"
+                await asyncio.to_thread(_db_call, repo.add_repetition, session_id, rep)
             summary = session.summary()
             await asyncio.to_thread(
                 _db_call, repo.close_session, session_id, session.stats.frames,
@@ -140,5 +144,7 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
             _active -= 1
         try:
             await ws.close()
-        except RuntimeError:
+        except (RuntimeError, WebSocketDisconnect):
+            # El cliente ya cerró (p. ej. el teléfono finalizó y se desconectó
+            # antes del cierre del servidor): no hay nada más que cerrar.
             pass

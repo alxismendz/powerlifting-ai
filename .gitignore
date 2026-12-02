@@ -21,3 +21,5 @@ models/custom/
 # Editores / SO
 .DS_Store
 Thumbs.db
+# Datasets externos (etapa 7): solo se versionan manifiesto, README y registros.
+datasets/external/*/original/

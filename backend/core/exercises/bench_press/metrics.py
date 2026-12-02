@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from core.biomechanics.kinematics import (
     Differentiator,
+    ReferenceLength,
+    SideSelector,
     joint_angle,
-    normalized_vertical_offset,
     segment_length,
     symmetry_index,
 )
@@ -21,23 +22,29 @@ class BenchPressMetrics(MetricsExtractor):
 
     def __init__(self) -> None:
         self._wrist_vy = Differentiator()
+        self._ref = ReferenceLength()
+        self._side = SideSelector(self.required_joints)
 
     def compute(self, points: dict, t: float) -> dict[str, float | None]:
         left = joint_angle(points, "left_shoulder", "left_elbow", "left_wrist")
         right = joint_angle(points, "right_shoulder", "right_elbow", "right_wrist")
         angles = [a for a in (left, right) if a is not None]
-        side = "left" if left is not None and (right is None or
-                                               points["left_elbow"].confidence >= points["right_elbow"].confidence) else "right"
-        forearm = segment_length(points, f"{side}_elbow", f"{side}_wrist")
+        # Lado para las variables de un solo brazo, con histéresis (E4).
+        side = self._side.update(points) or "right"
+        # Longitud de referencia estable del antebrazo (E3): en el press el
+        # antebrazo cambia de longitud aparente al inclinarse fuera del plano.
+        forearm = self._ref.update(f"{side}_forearm", segment_length(points, f"{side}_elbow", f"{side}_wrist"))
         wrist_y = (points[f"{side}_wrist"].y / forearm) if forearm and f"{side}_wrist" in points else None
+        elbow_below = None
+        if forearm and f"{side}_elbow" in points and f"{side}_shoulder" in points:
+            elbow_below = (points[f"{side}_elbow"].y - points[f"{side}_shoulder"].y) / forearm
         return {
             "elbow_angle_left": left,
             "elbow_angle_right": right,
             "elbow_angle": sum(angles) / len(angles) if angles else None,
             "elbow_symmetry_index": symmetry_index(left, right),
             # > 0: el codo está por debajo del hombro en la imagen.
-            "elbow_below_shoulder": normalized_vertical_offset(
-                points, f"{side}_elbow", f"{side}_shoulder", f"{side}_elbow", f"{side}_wrist"),
+            "elbow_below_shoulder": elbow_below,
             # Velocidad vertical de la muñeca (aprox. barra), antebrazos/s.
             "wrist_vy": self._wrist_vy(wrist_y, t),
         }

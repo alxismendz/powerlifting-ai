@@ -19,12 +19,16 @@ Las decisiones heredadas de v0.2.0 se revisaron en la auditoría del 24/11/2026.
 | D11 | Las citas "IPF Reglamento Técnico 2026, sec. ..." de v0.2.0 se tratan como no verificadas | Vigente | El reglamento no está en el proyecto y la referencia [1] del anteproyecto no indica edición (P4) | Al adjuntar el reglamento |
 | D12 | Análisis de video grabado como vía principal de validación; el vivo, solo retroalimentación | Vigente (aprobada) | Tiempos reales del video, todos los fotogramas, resultados reproducibles (P2, P11) | — |
 | D13 | Retirar los analizadores Dart; ML Kit solo como vista previa | Vigente (aprobada) | Una única fuente de verdad para la evaluación (P15) | — |
-| D14 | Corrección de P1 (bloqueo) aplazada a la etapa 8 | Vigente | La etapa 5 es una refactorización sin cambios de comportamiento; P1 queda documentado con una prueba `xfail` estricta | Etapa 8 |
+| D14 | Corrección de P1 (bloqueo) aplazada a la etapa 8 | Sustituida por D21 (01/12/2026) | La etapa 5 es una refactorización sin cambios de comportamiento; P1 queda documentado con una prueba `xfail` estricta | Etapa 8 |
 | D15 | Ángulos 2D en píxeles sobre vista lateral | Provisional | Correcto en el plano sagital; error por perspectiva a medir frente a Kinovea | Etapa 7 |
 | D16 | Filtro One Euro en vivo; filtro de fase cero fuera de línea | Provisional | Causal en vivo; el análisis de video puede usar fotogramas futuros | Etapa 7 |
 | D17 | No entrenar un modelo de pose; no entrenar un clasificador de errores por ahora | Vigente | Fuera del alcance obligatorio; las reglas son interpretables. Un clasificador requeriría cientos de repeticiones etiquetadas y validación por participante | Si las reglas no alcanzan la concordancia esperada |
 | D18 | Sin servicios en la nube ni infraestructura nueva en esta etapa | Vigente | Requisito del usuario; Docker se conserva como opcional | — |
 | D19 | Git: `main` = v0.2.0 original; trabajo en ramas `etapa-N/...`; etiqueta `v0.2.0` como punto de restauración | Vigente | No sobrescribir la rama principal; cambios revisables | — |
+| D20 | Selección de lado con histéresis (margen 0,1 de confianza media, 5 fotogramas) | Provisional | `best_side` por fotograma alternaba de pierna con confianzas parecidas (E4); los valores son parámetros de estabilización, no criterios técnicos | Etapa 7, con videos propios |
+| D21 | Posición inicial y final en ventanas de 1 s antes y después de la repetición | Provisional | Corrige P1/E5: el bloqueo se mide como máximo dentro de la ventana; sin muestras la regla queda `no_evaluable` | Revisar la duración con las grabaciones |
+| D22 | Normalizar posiciones con la mediana de las últimas 30 longitudes del segmento | Provisional | Dividir por la longitud del mismo fotograma amplificaba su ruido (E3) | Etapa 7 |
+| D23 | Diagnóstico de captura guardado en cada sesión y grabación de landmarks opcional desde el teléfono | Vigente | Permite verificar orientación, rendimiento y calidad sin ver la pantalla, y calibrar con datos reales (E1); la grabación exige consentimiento y `RECORD_LANDMARKS=true` | — |
 
 ## Hechos registrados (no son decisiones nuevas)
 

@@ -88,10 +88,12 @@ El núcleo puede ejecutarse en Google Colab o en una GPU externa importando `bac
 procesando los mismos videos; no se ha implementado ningún servicio en la nube
 (ver [docs/05_escalabilidad_nube.md](docs/05_escalabilidad_nube.md)).
 
-## Limitaciones conocidas (al cierre de la etapa 5)
+## Limitaciones conocidas (etapa 6, 01/12/2026)
 
-Ver el detalle y la prioridad en el informe de auditoría (problemas P1–P24) y en
-[DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md). Las principales: umbrales en `null` (P3),
-bloqueo medido en el cruce del umbral del contador (P1, prueba `xfail` en
-`tests/test_known_issues.py`), sin análisis de video fuera de línea todavía (P2) y fuentes
-normativas sin verificar (P4).
+Ver el detalle y la prioridad en el informe de auditoría (problemas P1–P24), en el
+diagnóstico del 01/12/2026 (E1–E6) y en [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
+Las principales: umbrales en `null` (P3), fuentes normativas sin verificar (P4, E6) y
+ausencia de videos piloto y de etiquetas del criterio de referencia. P1 (bloqueo medido en
+el cruce del umbral) se corrigió con ventanas de posición inicial y final
+(`core/biomechanics/phases.py`). El análisis fuera de línea está en `core/offline.py` y
+`scripts/analyze_video.py`. Detalle de los cambios: [docs/07_etapa6_cambios.md](docs/07_etapa6_cambios.md).

@@ -1,0 +1,1160 @@
+{
+  "dataset": "mydeadlift",
+  "page": "https://data.mendeley.com/datasets/w5prmmxyt9/1",
+  "license": "CC BY 4.0",
+  "downloaded_at": "2026-12-01T16:09:58+00:00",
+  "files": [
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/ac917ab3-6840-4027-92b4-4ef1be885a43/file_downloaded",
+      "file": "mydeadlift\\original\\Extracted_keypoints.csv",
+      "bytes": 1395496,
+      "sha256": "1d823d39364f924c81a83f842264bd157c9eceb5c1a2fa683ee3e16a45679383"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/8cd7b69a-a1cf-4299-98a6-77edb3c7d9fc/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R01.mp4",
+      "bytes": 804132,
+      "sha256": "00ac077b0468064837f37d627867d975c4d89923da1879a9c23d61449eb807db"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/768d6ddc-a437-468c-8caa-b72d785e71ad/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R02.mp4",
+      "bytes": 885021,
+      "sha256": "bcecb6cf72e80003cb6e02f811a6ac95d382983abaec5f9849de94dd5c17a465"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/10a39a28-1eeb-45b5-8a8b-4fdc7d2b8e33/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R03.mp4",
+      "bytes": 858443,
+      "sha256": "30aee9442944f0a48290fed48e54622ac64dd6669795bd28dc8a1044748cca88"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/41b7b754-cc14-4e1e-a59a-57c2d0ffca5c/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R04.mp4",
+      "bytes": 859794,
+      "sha256": "e9e9ae7d342a3b75e5f75dbfbd9ed5b415978dd046c5273ced24afd87c6cd9e4"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/065c44d1-60e4-4b9e-be37-45a5c3382ee3/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R05.mp4",
+      "bytes": 832398,
+      "sha256": "c7ff1d2103fdedcddb044a96997f9456b4c02d7e31da4136f232b3b271dc6281"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/cb57f347-74bd-4365-9d5a-4b0da40b9d87/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R06.mp4",
+      "bytes": 819145,
+      "sha256": "5eb96368237467b5e7697eb56bed36db383bcb0c98922a0599d56d5d90f45366"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/33c95d1c-7921-4c31-9274-5c019fea6e35/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R07.mp4",
+      "bytes": 920581,
+      "sha256": "f33631e17430d0e80fb231668f9f298164d07fb8f456de594b550f65e56514cc"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/cab2ce49-251e-4482-8b3a-04b2f4bb0f37/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R08.mp4",
+      "bytes": 1041824,
+      "sha256": "ec553c87213451d79f66ae04ebdfd4378ec847fafe8d9023238d902f8eee40e9"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/f9e5251e-756f-4878-b47c-a9c0374f6241/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R09.mp4",
+      "bytes": 1006241,
+      "sha256": "bdb6d6c9209642d731f99498f4c33a04e78e8f9533881df3d7cc8c0039e563aa"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/33234443-2b6f-4633-8f5c-8731724ec78d/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R10.mp4",
+      "bytes": 855280,
+      "sha256": "c26fa9a361072fee056f3bb9c38f6765278470d467f77e724b03522d4d9d1bf6"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/a3fe9ffd-ad78-41e8-b9c2-8a4d673ccd36/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R11.mp4",
+      "bytes": 868416,
+      "sha256": "fc3adc0a6d7dcde2c12dba4ab15e5b8c79ac27df79066ff3739d50cd5a29e3a2"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/4231344f-dffa-43ba-a7cb-f3fabd806710/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R12.mp4",
+      "bytes": 858435,
+      "sha256": "32c1e00ba9193fc3b2277ec61bc2d7bd831f03ffb2b552c8ae8a8f9d8e6889ef"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/25392556-ed45-4e7f-9c41-d08dee27071a/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R13.mp4",
+      "bytes": 791841,
+      "sha256": "7ac3bca2a6e804a45d908a9fef5e40a559ed048942f817401ad7a08ac9997f8b"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/a58e132d-7c12-484d-96b5-46a11bfb628d/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R14.mp4",
+      "bytes": 871773,
+      "sha256": "c5bd39ff851d5636dce8a114d329abda033b0345ed6467c62a4fd6a1f9735767"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/1edf12c0-7c46-4ff5-98fe-bd83a915575d/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R15.mp4",
+      "bytes": 882758,
+      "sha256": "f06be9f8597d9247dc2629a2b123c8868e32bccffc1fd7a242563dd2e387690d"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/fe917f4c-c5d9-467e-a051-19edb3e04b83/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R16.mp4",
+      "bytes": 965630,
+      "sha256": "b73aa1d9b4103ca09c549e64be9686f98d82dc8285a39a59c97a920a8e493243"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/19e4a4c3-dc85-4de7-be6f-3ee30409bbef/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R17.mp4",
+      "bytes": 900076,
+      "sha256": "340d8b637c52ecb546b84490f4e304a35987cd01f03ab72ddc37f0cfebd17604"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/d9140334-cb48-45f0-8a41-d1071b7d961f/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R18.mp4",
+      "bytes": 865994,
+      "sha256": "4760532304ce60d7ed5e69408866e310ed93db5b6812e893af0b62d3670ab475"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/0b660c7d-c3bc-4c21-aa9c-14a9c71b767a/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R19.mp4",
+      "bytes": 1034825,
+      "sha256": "8c51b59007814aaadd74dcb77d191a0174eb16b6da05de88c699089f39b3aec5"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/963fbd8a-5d6b-4549-97e5-0e861630f504/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R20.mp4",
+      "bytes": 904503,
+      "sha256": "1c0fe80123fe5ab0cc6c4629f70c923c20f1b1a3615c6051a3d2ed4b5dd5521e"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/ccffb71a-1642-48ac-a7ca-be95f9d8530e/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R21.mp4",
+      "bytes": 1012159,
+      "sha256": "ffb26e58d25020d6a88090e9c73b784f882c5275c240070c2fe8d8fa02fe5300"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/fae67075-dd66-484c-8024-d74b3ac26cea/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R22.mp4",
+      "bytes": 918696,
+      "sha256": "4d30300dc64fb6c12ebefb853109cd10c1177b15406711897a5fdbc64c133840"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/785b5c90-dd75-4172-8b96-ab0eb498b11c/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R23.mp4",
+      "bytes": 885188,
+      "sha256": "aed345cc36e5468fc27816a1d9944721f465f2bb5d9cc24ccbfbaa80dd991fc5"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/5ccdfa50-c21c-4984-afba-51e4fac8cf25/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S01_R24.mp4",
+      "bytes": 1013131,
+      "sha256": "c5836b0b1c1b7674ba87971521ebf06e554efc5175b0ac3d8864f9a67e19e662"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/77974d3d-acf0-4ae7-b16c-10d791d13277/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S02_R25.mp4",
+      "bytes": 541338,
+      "sha256": "fe52dc59ddf08bbc047747f33275d84d6866f6d77a9651cbc4f8ffbcb79878a9"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/d44ed9c5-39aa-4bb4-bcd9-9aaf201a81d0/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S02_R26.mp4",
+      "bytes": 534638,
+      "sha256": "cb548369f291b2567b81462f344000aa4c6b6443c8a32073597b95fb67723a3a"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/40e9b1d7-7cca-442f-bfd8-3f7af3f04dea/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S02_R27.mp4",
+      "bytes": 568084,
+      "sha256": "a3c10f3592d09731280b9f00f1932ff1e6d65170e9c4fee92320170ff60ace9d"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/b64d0376-37cb-4fb2-8ba9-bd1bcf5bbfc9/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S02_R28.mp4",
+      "bytes": 565573,
+      "sha256": "94582cc8bf8b49fa47e013fc382ca81186acf030528dfd810236919c20403ba2"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/a82b6c18-eb63-4706-a5d9-4fb08d36f0ad/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S02_R29.mp4",
+      "bytes": 572462,
+      "sha256": "32aa8a4bb62e8beaa538097a5aad593ae1619d030173437632b5b16fbb5c28cf"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/7c27d689-bc8b-4b7a-bbed-b7946e5921ed/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S02_R30.mp4",
+      "bytes": 558926,
+      "sha256": "eabde52da6e5bd473bd679f604befbf7fb6c0a1d5c3fb291cc90f6fc54da3fe4"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/0a10b390-dee0-43a9-8881-acf547d90ea8/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S02_R31.mp4",
+      "bytes": 539014,
+      "sha256": "b2ea98a9ca15401e709d632d2fba16137499c90b88e99c7363efba4addb513b1"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/8cd614e5-d16c-49c5-986c-1c6706c24c46/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S02_R32.mp4",
+      "bytes": 486095,
+      "sha256": "4d7e1baa5bb8f7a63871323a098c556bdb005bcb4f20f514c979835dace71b25"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/d6b076e9-d010-40c9-99f9-b3b4c390c049/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S02_R33.mp4",
+      "bytes": 560794,
+      "sha256": "35166b84ba2e30ab1d19570f301ddf52f1960eaba37a472681e813905a83fa7e"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/efb2bbbd-f34a-4b44-8f58-03fda5b258dc/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S02_R34.mp4",
+      "bytes": 580498,
+      "sha256": "e261715bc33d72e4cadb31ff87e5bf14fb31c5dc1e724b0f72e2030da2e5af4f"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/c3ebb856-7e52-4355-9bef-cce9bbb2644e/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S02_R35.mp4",
+      "bytes": 642557,
+      "sha256": "6dde140dca0666771f4e6e6f3b6056c76028d132a2f8c207b3feb2cc73519b0c"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/f32a2b1a-bdd5-4c90-a691-316127af915f/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S03_R36.mp4",
+      "bytes": 571210,
+      "sha256": "3f06bfef1ff29520247c2b82bdd659912f1e3740cdd872c7968e4afe7d6ff0aa"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/d6a3842e-39ac-4602-a015-bcc1c19055fb/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S03_R37.mp4",
+      "bytes": 613389,
+      "sha256": "ee280eb86030bb1a80074665986f77b3102a70bc21f4ff72557435e236fdb22e"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/8296d1f7-e63d-49f7-8deb-32233efddbbd/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S03_R38.mp4",
+      "bytes": 601115,
+      "sha256": "e5a17a427bd6bfb179c8154b18dbf985650fc73179cb3b42b1c2f8cf08ab81a1"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/149df33f-27d4-4f10-a3b2-f4773eae460b/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S03_R39.mp4",
+      "bytes": 433704,
+      "sha256": "976d1ad8ed2da812e4a1c92199cf56936ddae421ea955f913ccd96b65cf0db17"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/657317cc-86d9-4913-a65e-67ff2a7bc4b0/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S03_R40.mp4",
+      "bytes": 575729,
+      "sha256": "8dfec5debe05cf65baf34b11b5cc23e5f572b2b17925623dea37c76aeb32ce17"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/acf9841b-b90e-44fa-ba91-fa4b26135dbe/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S03_R41.mp4",
+      "bytes": 606718,
+      "sha256": "e93e1aeec85c4d5942ce57d18681389aa3fcba16959907ac99c7f6ff52f33801"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/f98057e2-52a5-4a2a-8eaf-eff22d275068/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S03_R42.mp4",
+      "bytes": 411250,
+      "sha256": "5dffc2d3290d54e776c817e16b9ed79f162559f972ef3ba76bded8e3013debcd"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/ec24b1da-0ff1-493e-ba80-d957d23355dc/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S03_R43.mp4",
+      "bytes": 404469,
+      "sha256": "e640150fae5269faf4641dc1e9263f6d1ef4d14a350e48846c597dea34ea3710"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/a340ce6a-fb16-49e1-9057-dcbf51d996ef/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S04_R01.mp4",
+      "bytes": 558713,
+      "sha256": "a45c7186f109df4b79c35d051a9094fd0fd44237879a98b5f8681ab3d9732f8b"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/88820ea1-8475-4efe-807e-e941f557f3e9/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S04_R02.mp4",
+      "bytes": 581829,
+      "sha256": "a82946e4d4a868ae82c2230d1b8ca7cfb852ec509845b5eb65e892edbea4ab2b"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/183856cf-e3e2-4a74-8bc5-75bf7c1464eb/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S04_R03.mp4",
+      "bytes": 565821,
+      "sha256": "2221ec40f552102026f7b1218abfd998f2e4b1cb8ee6f15d47a3e417e0b79c05"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/75b7c3c4-431e-4db6-b9d1-4f204d51fc5c/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S04_R04.mp4",
+      "bytes": 609892,
+      "sha256": "673e0e3594c01a4c0897cc077384bace8e82ebf2cd4b246b2c3393ee51e669db"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/011657f7-008d-4934-ab0d-e8cf32e7e4da/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S04_R05.mp4",
+      "bytes": 576279,
+      "sha256": "59fca6cdc5e130aac4d521c13af3094fa98458c6fada0f73d3ea9db637a08539"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/73a762ed-2a17-4912-889f-0d6f0005021f/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S04_R06.mp4",
+      "bytes": 630563,
+      "sha256": "a8a09dc99d86f60fcd068b751b7d8f8a5394663b8021c382dd24a072c0539935"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/0d9e97d8-e2cf-41ed-8202-0f065d18f680/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S04_R07.mp4",
+      "bytes": 577161,
+      "sha256": "3e442cedc94b1257c79b4db730136644ad6ea9d9786a4e3ba8e9f441ec2156d9"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/31ddf64e-9f45-4c48-bbb2-eb499b4d2eee/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S04_R08.mp4",
+      "bytes": 646955,
+      "sha256": "1dca9ab23f99bffb0fb744977b17a5efc201cdb7b1a87a2ab1196b1cad16099b"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/cede17d8-9e68-4403-9fc9-b750df04b702/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S04_R09.mp4",
+      "bytes": 587399,
+      "sha256": "67efee33239dbbaa492d469929a1fa983d16a558188fd1c3487de02bd4066015"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/51133249-d61e-498d-9157-95df0a7ef674/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S04_R10.mp4",
+      "bytes": 593708,
+      "sha256": "0ea04f37a283dd1278996bdb52fefea66913448d2e2a83297e8b979d8aad3b3e"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/a528502c-e3fe-453f-b9f7-5682924b5c82/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S05_R44.mp4",
+      "bytes": 547554,
+      "sha256": "7da951a09535756dd752a1daa888373db250111215d26a4e765c55ed66afc750"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/bf4dc016-f27f-4e39-8df7-1260919f8419/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S05_R45.mp4",
+      "bytes": 527621,
+      "sha256": "cc0a98ec3759abeed8e35f1577dfabf75fa6df730cfa04ba2b6db818003cf67f"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/2df80a3a-fcdc-4013-aff3-c6c58646e5f7/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S05_R46.mp4",
+      "bytes": 584598,
+      "sha256": "ff83e25f0e138658bbfd527edf1a8401194bed559af72fa2bc1cff222761ab13"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/c438061e-67be-4429-a478-477680ce3c6d/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S05_R47.mp4",
+      "bytes": 520143,
+      "sha256": "25e0e71f5f76092c6ce486f10c93c367e1c32fc22a52c743ffe1fb5910e0a697"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/f85dee3b-3800-4916-b2ec-3eaec3a6d2a0/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S05_R48.mp4",
+      "bytes": 559687,
+      "sha256": "1539142db9a4acdd9995a92643490cc68c6354614ff7d7d2f197ad8c11dffd38"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/ecd21a49-bf25-4e1e-a1cb-03f3935acbc3/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S05_R49.mp4",
+      "bytes": 502735,
+      "sha256": "a04df2ea15ddfe848810c70620a9ff063425b83532bdc2fb3f25c4564373d367"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/24482e5a-bba4-4b89-af2f-3517d87d9d72/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S05_R50.mp4",
+      "bytes": 458585,
+      "sha256": "0d16e17a41f40e21aef40f7fe0a3933153cb057232335bfe1fb11b38d585e0f3"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/ac240445-c705-4a45-b469-d39f899a9c14/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S05_R51.mp4",
+      "bytes": 587246,
+      "sha256": "44d8d2f2c8e3b1214521cfe5c10ffbb02b2b5289ee3845529e87f3688a9ebdc6"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/239cbebc-e793-4bf7-a370-15422e200a7d/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S05_R52.mp4",
+      "bytes": 581989,
+      "sha256": "12d4a60cf84ed3bce61187b2f1fabbe867f4301472afaa85301b474144de24fc"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/ea2a49b2-18f6-4890-9c1f-2eb0de37b543/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S05_R53.mp4",
+      "bytes": 588486,
+      "sha256": "75ca726e65e663fb8e07cc177da0711b9cb23888e59f2adb94d9eecd44cefc9a"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/6b4593b9-6622-4fd5-8441-16738370bb16/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S06_R54.mp4",
+      "bytes": 612987,
+      "sha256": "c28d7db2f05512c6c92033ae480ba0622b61d3f325707aa083aaf8ad95ca1230"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/de7eb547-42ca-4e4a-bad8-f73a1bc77090/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S06_R55.mp4",
+      "bytes": 600832,
+      "sha256": "a28e600c6c9a7de138580db845662dce9ef2da7ee3f7d1104104dde590d9a2a1"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/8dce31d8-2a4c-4374-8cbe-3a33b59a5011/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S06_R56.mp4",
+      "bytes": 583506,
+      "sha256": "7ffe26b4cba0a9f054d538514c1c8d3fd7ee830dd5b76f2ee47984019a5d00fd"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/cd50c27e-e9f7-4939-b6bb-1bb0522f0641/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S06_R57.mp4",
+      "bytes": 653800,
+      "sha256": "364908f5fb84564315fc3aee4b3b54a0e2aadf9e86eacf8ec824e77db44e45e3"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/3cab00c3-1f9f-4a36-94d0-f2ed453cbe70/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S06_R58.mp4",
+      "bytes": 583613,
+      "sha256": "24d9b7b86af16d4cf2e3d5cda421f0a720986cefa985f6cd593090fd757406a1"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/52ee238c-ad87-42b9-8c90-2e11a3b9dad9/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S06_R59.mp4",
+      "bytes": 602880,
+      "sha256": "074baeb48c4908d2e58e3b237b221b22c8526aa66500be22635ef4a508d4187f"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/773cc8b8-3a18-414d-8103-a89f46a79c41/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S06_R60.mp4",
+      "bytes": 643359,
+      "sha256": "949eed8ce92eace471f228cf87ef0ce57ab0d6fa5c447b70bc66f4db91e6918f"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/eb200f33-0674-41b1-9818-07ae35eb235d/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S06_R61.mp4",
+      "bytes": 592746,
+      "sha256": "f816b513bb816eac8078566937ce9e8f946211369b279d600da01f5b790d7c38"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/bfa5fd3c-d6b0-4895-be6d-b4a902647f7c/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S06_R62.mp4",
+      "bytes": 536070,
+      "sha256": "aed9a6804aee857ddfb7a6ff09ba71fc4ee3d4c0c212e7a2f9b4a241c309b151"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/dd2688aa-7efe-410a-afc2-f0f4be61c505/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S06_R63.mp4",
+      "bytes": 644832,
+      "sha256": "c42a21f6a9d75328148643d00a3b9afb026bc98941adad643bba7c0665cfb3b3"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/db615e02-5ace-4f15-a636-3b70320ed325/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S07_R11.mp4",
+      "bytes": 735225,
+      "sha256": "2ccf15ef900487b602ddce320f9dbbaf0736fe081136f79244495e83e151b969"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/6cc0f14e-2034-4157-8528-e1644ca7e479/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S07_R12.mp4",
+      "bytes": 760638,
+      "sha256": "0c230663252133567f3b9bfa657ffafa5964806e024f585ad26c639053241bc5"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/eebd13f2-3ba4-4dfe-9817-c867bd3da204/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S07_R13.mp4",
+      "bytes": 761118,
+      "sha256": "64e0eceb0c88bb0962629ae327895672d786ec268a9e77f25318dad35309c292"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/2715bde3-5154-42e6-a591-cb9c5faac12c/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S07_R14.mp4",
+      "bytes": 818409,
+      "sha256": "5cc4e850cba7837c80633f3583941321401a573188fb0b6e62265baa43fbcfd8"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/d98e2c35-1241-43ae-9018-7dd1086e918e/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S07_R15.mp4",
+      "bytes": 705051,
+      "sha256": "2f7a6cb8a38a6fac591f5a93ee042abe3992482d95133f5a57e3249744481620"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/49fdf9f8-8000-4d22-88c6-83397be70f18/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S07_R16.mp4",
+      "bytes": 755129,
+      "sha256": "11abcc7c56eff7efd459c17fa47ebc6e5348bef197c2358f17168164b4c40589"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/dbf3314f-b5c9-4c6c-b9e9-dea00594733d/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S07_R17.mp4",
+      "bytes": 748252,
+      "sha256": "ba0bf79b7bd1361b94fc3933566adad5cafef4fc456fbc48ab820c540e1a3514"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/d4bb1e08-820a-4bc1-804d-dd7e4d887897/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S07_R18.mp4",
+      "bytes": 759757,
+      "sha256": "c6f14299349b6e463c28f84a74a8a06b6db2df255b34f2f9d3e69d2b8777d775"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/ef1b3dc5-bcb6-42b0-aa02-d0206371b347/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S07_R19.mp4",
+      "bytes": 733687,
+      "sha256": "051e00e93db467d606c952f696d57100eda51fdfa6e876693dbdba9dd5d99826"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/7443ecb2-40d2-41db-80a5-36e88d46d82d/file_downloaded",
+      "file": "mydeadlift\\original\\Gerakan Benar\\GB_S07_R20.mp4",
+      "bytes": 727395,
+      "sha256": "0154e07f5ca5516157414391eb973378fcdcb76a9516b854bfcb1fe7b2709aa0"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/83f3104d-7dfc-40ce-95a2-92393691d5b3/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S01_R01.mp4",
+      "bytes": 691219,
+      "sha256": "d6de1c5e619b0f3f77438a576788c528173d06b1d4eb64013d1bfde82a356bd0"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/5ecd2e59-aa7f-4b96-bbd0-e4550d44b675/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S01_R02.mp4",
+      "bytes": 680356,
+      "sha256": "0271e11079198880dec7e08f6f998976a2564afa27f76f90a9eb99bb122d946a"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/c738d1d0-1768-4d36-925a-9dfd1cabb7b1/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S01_R03.mp4",
+      "bytes": 764242,
+      "sha256": "87279358ef15d58e5fd3165b351d975c6be445509642da25ff91038831a01220"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/fee8b539-f367-487f-b9b4-11835cfe6623/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S01_R04.mp4",
+      "bytes": 712177,
+      "sha256": "f90989d6d8f0d0db0e03b5c237142136b89bddd205de62bb0583a117bf0105eb"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/71d8a9aa-93b6-4448-ada5-14aae172c458/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S01_R05.mp4",
+      "bytes": 819844,
+      "sha256": "56fb14869afb5ac1b60f431c765eb1288d5493b00073ac98f74b204c8666d92c"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/e128c24a-679e-4884-8233-40b07ad22e60/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S01_R06.mp4",
+      "bytes": 691353,
+      "sha256": "ef591c1c45054b4f713aa3ecd0d98c147e8ddb287a23e39d833b374686f1cc61"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/a88bf50a-e95f-4f73-a87b-f7e30a53c4fa/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S01_R07.mp4",
+      "bytes": 954965,
+      "sha256": "023092f319bf880b65e6311f6598dda174281f9eced92d24e12b1f466f6df96b"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/160db860-28f8-4379-ba21-3ab407b3eacc/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S01_R08.mp4",
+      "bytes": 705899,
+      "sha256": "8abd56308501bbe235e70427059deb685bf8845e245ad0a6bd5c242aaa6589dc"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/0ed2ae51-53c1-412a-8762-fea82e740bae/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S01_R09.mp4",
+      "bytes": 615830,
+      "sha256": "ee93d59bc097570f208749b82347c8f15a17806342c74eca7ea1b6b594776aeb"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/84d81243-6cd1-4b3e-9c37-729e73c7bf31/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S01_R10.mp4",
+      "bytes": 760445,
+      "sha256": "edf57d6cb30f230dfff102e05b10a8c68d573a46b04c165cdcb28183c3b8a5dd"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/c5d3b453-4d0c-46fe-aa64-d97c6c0969d2/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S03_R11.mp4",
+      "bytes": 749915,
+      "sha256": "0b3c31c39a78162d1d4d208b821b56b9fb5bb9fceeeaaeb69da93cec6be4a9c4"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/9fa56fe8-81b0-4104-bc20-d820cc92e951/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S03_R12.mp4",
+      "bytes": 440261,
+      "sha256": "1fe950a8d4b26de09139e51bbdf4bf172abec4e6effcc46e2b9f35ed3e49de84"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/47a21ba5-975b-44be-96de-bf4ed1149174/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S03_R13.mp4",
+      "bytes": 769711,
+      "sha256": "857677d8d287deac6d971ea646ae9c4926c493c0b899bf38a6e71b25b89af41b"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/c025e657-7703-456c-8d84-3371c40d4f88/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S03_R14.mp4",
+      "bytes": 462927,
+      "sha256": "e5eb24612b77255b842709d8fc4a8d474aab3d306c8bec8cb699cb5fbcbec832"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/7a224203-ea9b-447f-9648-7d99cd618380/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S04_R01.mp4",
+      "bytes": 700829,
+      "sha256": "1d501079a011ecbe1eeb88d6411271b30aecb8fbc35302ec9f54b7b6287279bf"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/80b3fd6d-0c76-4d5e-bcda-a31b6db0d04a/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S04_R02.mp4",
+      "bytes": 720016,
+      "sha256": "b73475e500718aee09ed00ed9817f031c705922978ed4afa236505afef17f945"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/54effa55-1ccd-481a-9361-b8bb43bb8e46/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S04_R03.mp4",
+      "bytes": 669256,
+      "sha256": "a6a5f548b57648cd7f380fb7070d2ab9fc6c61d5d44495e489a1395ad6d53ad9"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/40c4e6e4-cc42-4b74-917f-5e981e81453f/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S04_R04.mp4",
+      "bytes": 726363,
+      "sha256": "4386bb7038d14dbf4bc8027f871b493a910003c269477006c355e69a54181667"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/e11805ee-eb96-4d99-916d-2b82cc9eb851/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S04_R05.mp4",
+      "bytes": 638568,
+      "sha256": "9a36697fe0c57636a094b8df5d4435ab093500bc93cc4600ee7b963c14332a60"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/2c0a7758-6275-4deb-a0ad-9721c744748f/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S04_R06.mp4",
+      "bytes": 730085,
+      "sha256": "09bbc808c85c189e9e2c325202e88bbdfda37edd32711f5f16c643b19eccbc3b"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/9fb34028-e75f-417d-984d-61e2d7e5a933/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S04_R07.mp4",
+      "bytes": 588341,
+      "sha256": "a6ad7e4d2c34f2c1003d9b6cdcf77dcc344dfc11b76d4f201da26bbbd8d03dac"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/56e8bbc2-1798-4d0d-ae85-26e1c4fb813b/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S04_R08.mp4",
+      "bytes": 660409,
+      "sha256": "5793bf6c60f05efa9dec904a272f241c5cf5b348c87123bcb0df5f9bafec681c"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/520fc4e1-83db-44b3-9872-1e45a62d898b/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S04_R09.mp4",
+      "bytes": 600597,
+      "sha256": "0f502871dcae71bd45f95d87c85ca03140760d0da1114317d02449a11f3114d4"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/9dcf7a15-34d5-4e2a-b92a-2fb189e65c09/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S04_R10.mp4",
+      "bytes": 584155,
+      "sha256": "aa46ce2773be5394df2d3329e0c76ed26773aab3da22e41445d16e26c8da81ec"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/9dd02a8e-849a-461f-b6f4-97a071050245/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S05_R15.mp4",
+      "bytes": 577772,
+      "sha256": "3d134d7269ba9b0f8c0bce67acb47786943ac42c6bd12c50cecf868a82510dea"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/8af3c9d2-e666-4fb1-bf01-c2f3c9e42fce/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S05_R16.mp4",
+      "bytes": 571122,
+      "sha256": "fc954eddeff0c1f207d44a37e16723919d50c336c3fef503b0edb0347417387a"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/c73b60f7-5d59-495c-ab5d-6bf13754b6a0/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S05_R17.mp4",
+      "bytes": 513887,
+      "sha256": "a9fbc5f180b9fa324dff90f26a388f2d7338dbd9f55d1bfef8b5f0fdc90759a9"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/4c7e8740-bd04-4a74-b577-e450a7a1d61f/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S05_R18.mp4",
+      "bytes": 514841,
+      "sha256": "844ec5a50589ff99dbbb0bd56fab6d8381324e597424f25bbef1614d8f9fc959"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/cb247a32-5ed0-44b8-a1b4-845ca91ed44d/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S05_R19.mp4",
+      "bytes": 560032,
+      "sha256": "591a813d6aedf302963ddd07a1a7937994109e6f6b7454665df0bf30c06535a1"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/d2894ab6-c3aa-45e4-9611-274203e0742f/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S05_R20.mp4",
+      "bytes": 605641,
+      "sha256": "08ffa24afec24a1c672123eeb119b8edbbad39213feaf6b9bfb48508fd2fd4c9"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/f3479039-f09d-4aed-b602-5633521df9fe/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S05_R21.mp4",
+      "bytes": 509519,
+      "sha256": "752b3de6dc95810455307ea6ef8adfcdea51bfbc1dfc8ca408aed44d225e8e6d"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/07820d26-9ba4-4725-a0a1-d5bbf4cd1f2d/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S05_R22.mp4",
+      "bytes": 488543,
+      "sha256": "f6cdd568fe90322cfc9b998eeb4fadc14c1f50d2471f73459f4fe9f04d50168f"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/88c6500f-2b45-4540-a099-ad17fe0c2e64/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S05_R23.mp4",
+      "bytes": 540366,
+      "sha256": "6d7fbf54fc9357c3eeceaa334a38aba2e28a6262c21cb4dddf2c7fc1ff1f56f6"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/b3163649-b832-4d2a-8205-ad624696895f/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S05_R24.mp4",
+      "bytes": 543265,
+      "sha256": "7e5fc12bc1879eac401824db3afd5f2096cfa12bc248df1bbe4a2612a7acaf85"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/b6e24493-8c10-4ffe-9daf-49dff65f4a5a/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S06_R25.mp4",
+      "bytes": 701859,
+      "sha256": "2626f3a5837acfcb83abc9a24e71d6c74634abb33b16ac01e4048cfd1696eccc"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/2ac0acc8-10a3-4d5f-9686-5d651f50bf4d/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S06_R26.mp4",
+      "bytes": 672585,
+      "sha256": "0b7dc1a2e5c11592413b64548d8a4455b878a52c1a2d2a522efc1da87fd1a4cf"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/30116d0b-f8c9-46e4-8bb6-57d8f0e52cd1/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S06_R27.mp4",
+      "bytes": 656738,
+      "sha256": "404b08a91fbf33b66d7f28b07fafd41f851dab05512418b88a3f1c36db1a7bef"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/d0aee768-6221-4a95-8a24-41ecb5319537/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S06_R28.mp4",
+      "bytes": 667707,
+      "sha256": "893276982ff51daeb24c7f29f7a3c2d5f7c44383d812a62d54e6d8ab924fd09b"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/5a62d7ff-30f5-4c6b-84e2-49521c3dd741/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S06_R29.mp4",
+      "bytes": 705837,
+      "sha256": "1a3d744cf9a218bd13fb57a5d5b29452087d9d015d0852fe00a55158783add63"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/f270bb15-30e4-4eb3-a9cf-b3c4fbbab1c1/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S06_R30.mp4",
+      "bytes": 678069,
+      "sha256": "67b900c9f3318c7386f767f654c209af828e9cf2c33dec352467b7272a33da7d"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/31aa9ddb-03e0-4415-a33d-d9929cd03c3f/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S06_R31.mp4",
+      "bytes": 660337,
+      "sha256": "b6ec1ff9ad3a6680870e541092a8587c75a725b0a1db17d7774ffc9d5621359d"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/43b37885-87ce-4781-b1c9-7ccf1bf6baef/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S06_R32.mp4",
+      "bytes": 699708,
+      "sha256": "e26926692d50dab10415effaf086c1e7c0c59b0a6d6f0c120d3ac7e5fe74109a"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/3db1a419-3b3a-416c-8c92-ba2b43e4b40f/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S06_R33.mp4",
+      "bytes": 712712,
+      "sha256": "4eb0171af983247e5728dfebe99460e4356f61d9bc6a3831d042d3046353166f"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/3647925c-ceef-43a3-bd32-575fe3edc370/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S06_R34.mp4",
+      "bytes": 675574,
+      "sha256": "3e71c9cd1f86b18325e441c1f25024c74e7776d32c9555f68b2c2f14f5c21348"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/d879e8c0-5960-4659-afd2-b22e08211ef8/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S07_R11.mp4",
+      "bytes": 867288,
+      "sha256": "47147c6759406c92fc0225472b153cfc288ec62bfc0965298a98508b69740f85"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/e85f531d-a905-4dcb-b990-433255886ef0/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S07_R12.mp4",
+      "bytes": 730868,
+      "sha256": "26c69c1ea8fb63a6184c18764258ef51bf3a520bd8baadb8a9ac11c9cc9da354"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/abd7fef1-d278-485e-9ddf-e0b7477950f5/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S07_R13.mp4",
+      "bytes": 909511,
+      "sha256": "ec272308882d16254f92afe89bc1db28bb3ec188ede1220cafe37b9f3bf785c2"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/226dd57e-669e-4e7e-822c-6d357bb4b614/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S07_R14.mp4",
+      "bytes": 979958,
+      "sha256": "c0904b41f0db608ecb0ccf376d07944fd2461c17b4f5954b784f859b4ddfe8a1"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/d4896c85-ae5b-40fe-8a8c-7a9ee451daa4/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S07_R15.mp4",
+      "bytes": 829103,
+      "sha256": "e19f04d2ab80a5f89f928c8749da17276f89382a6e4ef0c0ea1a15365ae120e5"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/3587a338-1ea0-4e89-8ce5-578f24c95566/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S07_R16.mp4",
+      "bytes": 872376,
+      "sha256": "a86d8495787860d55bec789dbb03302486f607b741d54b954a99fd3258b8913e"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/c97f6fe9-ccef-4cba-a859-e8cd8d1974fa/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S07_R17.mp4",
+      "bytes": 924739,
+      "sha256": "00e464101df17788d120c0faffcbd436a928b47e619727e561e30218bf234c45"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/18a330e8-1693-4fbc-8e66-3a35d6f738bd/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S07_R18.mp4",
+      "bytes": 855399,
+      "sha256": "79cb344a2c5ec30b0016add2200ca6236991bca1080695921830c7e04cdd1ac6"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/b4bebc2a-eee9-4d6a-8b7c-af4cbfc28fa5/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S07_R19.mp4",
+      "bytes": 903985,
+      "sha256": "89a4dd4f19da305147dc826e8e763bdd8dc1f91f774e2f6373c73a4f5c47a06a"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/4f214d58-7265-42aa-92f5-828e9915025a/file_downloaded",
+      "file": "mydeadlift\\original\\Lutut Lebih Jari Kaki\\LLK_S07_R20.mp4",
+      "bytes": 947717,
+      "sha256": "fea01b7987319935d970159a5a31ef61ba6c6140ea68377bac2f693127fd3821"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/b2e7d36d-a715-41bb-99c4-fd7cd516a93d/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S01_R01.mp4",
+      "bytes": 674262,
+      "sha256": "6828b5542b936345297ed84db8fe9178d0f3a048a04f0833d040ac4e0ac301c1"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/54990b28-711f-4e4e-bd73-2dd0523917a4/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S01_R02.mp4",
+      "bytes": 591482,
+      "sha256": "34dfd2cd904f696e431e0105e20d3247143b89484ba5fd79f60bbb02bdd88607"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/9eef009c-229d-45ea-95c7-35940ade5c12/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S01_R03.mp4",
+      "bytes": 824877,
+      "sha256": "072185dad448e0ba3b066b463ef571f2fc1407ccba4dfa64b8649478a31dce8a"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/ba4fdaca-56f1-4992-80dc-f05fbd21abcb/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S01_R04.mp4",
+      "bytes": 852916,
+      "sha256": "bc8241d923e6e082b202bfb38b40d2b447b87e0fc70433d33b1786165ed9b0f1"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/a348417b-37f7-4d22-8118-f7f52b695a70/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S01_R05.mp4",
+      "bytes": 833847,
+      "sha256": "fc6d0949dda597ab80f9b64f5e00e4038898744a1526fe5b23b1969e83da5ade"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/37c449e7-b786-43e7-b871-c99e608b853a/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S01_R06.mp4",
+      "bytes": 869353,
+      "sha256": "e2180a562ab86dde91e5afe219cbc529339ca65dc0a7fa7d176ae925611c6f35"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/6f492ae6-e339-4195-93d4-b9b969694449/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S01_R07.mp4",
+      "bytes": 667038,
+      "sha256": "d08e803888a6555c01a3afa94864ba995bcabb4141cbabf9b34c8d9f0f95a974"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/c1e4577e-85c4-4e50-8f06-09bfc7200ece/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S01_R08.mp4",
+      "bytes": 554812,
+      "sha256": "271d05b8a8ae289ce54053daf6599b55fb5ecf2b6df042e8406526bcb82d7aad"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/27aeddc9-271c-42bc-bbe8-251a6aac81f1/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S01_R09.mp4",
+      "bytes": 605077,
+      "sha256": "a91aef2f08973b8274e9843382dd8d090850dc105b6a5151859eab1c8fbf6784"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/59b1ea62-ba32-4ada-9ab0-4a73c6c79e4f/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S01_R10.mp4",
+      "bytes": 829870,
+      "sha256": "8623f548646a12cc3b1448ff3ecd192f3bfa294babb78748225dd21d10c7203a"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/e26ed909-b649-4a24-82c4-0a77c1e7ac71/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S03_R11.mp4",
+      "bytes": 527123,
+      "sha256": "06e9aef46c600d81d356ed9835a27cc5fe80c0991fb14195349dcaa791bd4a6c"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/f3dd70c2-9586-4f7d-a6ef-0423224449f7/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S03_R12.mp4",
+      "bytes": 666497,
+      "sha256": "04196317d47f4fd20986541e7f65ab0169b2b45c0414032132cc5ec2b7cb5daa"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/ceafdb4a-7bd8-44eb-bd36-4cdd6bfa63d6/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S03_R13.mp4",
+      "bytes": 571476,
+      "sha256": "b2f20a3cb166552c77abb4b487dec2435221de2071d294396525f42abbcf10b0"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/b6003611-6c00-441a-82d8-21cbb01fa4c7/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S03_R14.mp4",
+      "bytes": 682236,
+      "sha256": "21db30ca2877ef106cbe20b9d6a3db757238940c1eecdfdf809228bcb5ad9dd2"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/a4b8e78b-222b-4fd6-bc9b-37ab1d019f91/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S04_R01.mp4",
+      "bytes": 995413,
+      "sha256": "75549d20af2db7ef4ee56df41c8c33a27734516fc8dfd6c76cfdfd521653a936"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/64c6db30-c5fb-4cb7-aae6-835e83db6232/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S04_R02.mp4",
+      "bytes": 847255,
+      "sha256": "d065e69b0e354db62b660f255fd6b8af3afc8ca4dd5b24ebcbd0eed7afc50ec5"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/ac4582db-35f7-45b1-b238-e7b6e3ac8924/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S04_R03.mp4",
+      "bytes": 912762,
+      "sha256": "a62bd6734ab21299e156008b5b1753ae821ddcb4f5d927c28fa02af655ab7531"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/1294ed8f-c098-4baf-8bbe-9ccd52f43d0d/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S04_R04.mp4",
+      "bytes": 630072,
+      "sha256": "355d94b1f5b84f26f8dfbda473641bce59bbb51f4d62ebda5e1f2cb90aeaaba0"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/6f678d2b-007b-489f-878d-7eb9067de217/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S04_R05.mp4",
+      "bytes": 771760,
+      "sha256": "126a113ff0b03bc9e98eb25cabc07628047d636f953985015036b998f8b219bd"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/3184ce4d-06b7-44cb-9765-71ae1c1ed6ad/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S04_R06.mp4",
+      "bytes": 774392,
+      "sha256": "2d097bf09fa0b874fa270156f76695e2dfb831b88d53c5e9dae348f6fa949536"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/b68e20d6-0c58-4278-a2a0-43bf70d0cbd8/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S04_R07.mp4",
+      "bytes": 856617,
+      "sha256": "058bb3af08e1764daab61d321c034e610cdab2b6feeff05e621aeea101165dea"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/15c4a2b7-e006-4e0d-b557-6878c688db70/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S04_R08.mp4",
+      "bytes": 860489,
+      "sha256": "eac7cff303d0ee4300157617ddb6c28ce9e317121a06a613151978a5b6b5bc49"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/2082d09b-4ab9-4977-a6c1-5ae707286669/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S04_R09.mp4",
+      "bytes": 882202,
+      "sha256": "88c0eaea90ab65d62c817695ec4f8e818b1a7bb4b64710f0b6c7fcf57ed0bab3"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/70588254-d0b0-48ec-b680-bfc55ac044a9/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S04_R10.mp4",
+      "bytes": 914302,
+      "sha256": "2625f1acfcb8105cd074b38e87569bb3e35a526d514f465fd9fa2d014d845467"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/7ccc3159-3974-48f0-8851-ea6ffad4d2b0/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S05_R15.mp4",
+      "bytes": 641105,
+      "sha256": "baebf494ff56eeef0d20b3e766016bc146a2ebad91c3c08bb6b77613eaf362a5"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/bfa544c0-a03d-49d3-881b-93d84d7a6cc1/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S05_R16.mp4",
+      "bytes": 563640,
+      "sha256": "d143d43a1404d1228f08024bc62c3cb8c6795716e4309d7aef9c47285fd78732"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/fe8c098c-034d-4a1a-a9a0-daf85ebe7511/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S05_R17.mp4",
+      "bytes": 614275,
+      "sha256": "39b5abf2d4cd078653882a80e31f4b3fb01f625497d4e63f07954f3b945f5840"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/b65a2e2f-73eb-4626-9ff0-1554874c884a/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S05_R18.mp4",
+      "bytes": 572139,
+      "sha256": "ac1b09b272452edb1f8cc6b66c33d6cb9354781f68d15b8b8ace910024a34950"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/fac138a2-9ada-401b-878d-7159fbd5e40f/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S05_R19.mp4",
+      "bytes": 518526,
+      "sha256": "92d2cb9eee5ae9b4b6b1f3992df57646b04a46fdfd0f9b8947f9201ba8206519"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/f481a1de-22fe-4f20-940c-29a23f9255ad/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S05_R20.mp4",
+      "bytes": 634668,
+      "sha256": "70a8fb4381db788ee54bbb84dde040140ad0185d722b2c1521f3c6a48b5d08cd"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/e9c16acd-da64-4300-8683-06f002696923/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S05_R21.mp4",
+      "bytes": 534285,
+      "sha256": "af2d759ec7b77cab9fa416bf2d8c38e28eb7cc677e166a1205acca64778f331f"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/645ec8b5-2239-4710-af72-bcf85143ae63/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S05_R22.mp4",
+      "bytes": 590949,
+      "sha256": "1c3741983ab5d9b779a3061442d5f108c6e49ef5e73c7daa76a6a38b90799558"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/2d74ec41-cac0-487e-8af0-86c7722d3d09/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S05_R23.mp4",
+      "bytes": 572663,
+      "sha256": "76b025ffe2a511683a5310a0671b08d086c9246a46f04cad8e7795483bd7e23d"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/11368e6a-3b5e-4db6-9990-a21124a24d1d/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S05_R24.mp4",
+      "bytes": 603321,
+      "sha256": "4187848f6150c3a39577fffd80642095f4c0dc0048019f8c51d224999f22ee50"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/1b50ed99-7d4a-40da-b76b-fed656dfcf1a/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S06_R25.mp4",
+      "bytes": 715431,
+      "sha256": "9e362d3b817603bfc61ff48be0eec11724e2c7787c42a199bb772312d707a3b1"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/c9b1303b-b32c-4233-b029-082911cb762c/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S06_R26.mp4",
+      "bytes": 708504,
+      "sha256": "2f217b22fd3bdb6910cd4b7fc2f63a0205cbf875c615f4bca4f1735b309d9c96"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/34c17458-319e-4f41-97cd-d50d81bded1a/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S06_R27.mp4",
+      "bytes": 707897,
+      "sha256": "b132053a465613c6107c97f5b8516b1819e2cb349a37e629b58d2ceb22137e83"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/e16387a6-b16e-495b-906f-66ae22fa2870/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S06_R28.mp4",
+      "bytes": 749414,
+      "sha256": "a004f518bcb1ce0a4976100330fa5bdc006d80c22b472dca71be1cf775e5c72d"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/7870275d-334b-43b3-915e-695a31656f2f/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S06_R29.mp4",
+      "bytes": 730753,
+      "sha256": "dc8aad6d7f613776366eeba2940b426022dda367d96105ea39a6f79b67e0d845"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/909e307b-1254-4a20-9d2d-dc48eba6cfd3/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S06_R30.mp4",
+      "bytes": 717782,
+      "sha256": "39aeec7761a9f364586adac019aea5baaecaca9dbdb50115af33901867f0a101"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/fcf60823-805a-4ccb-8951-317b1bd8df8d/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S06_R31.mp4",
+      "bytes": 690951,
+      "sha256": "7d00449981c6ce716b8238f979b2456fdcead6f7175f617a6840f7f950243f2f"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/7e64edcc-47ef-4cbd-92b2-6bd860155766/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S06_R32.mp4",
+      "bytes": 753403,
+      "sha256": "6ab81a3a401fcc4748242af5404d47ed008596278c6728f27f0325d321e4c265"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/92316438-a589-4c80-aecd-9c40211aa07b/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S06_R33.mp4",
+      "bytes": 761402,
+      "sha256": "f45213938622a79f4c8d3abfa33a3a75f5410db678ff45798011a7573af8da1e"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/8ac009e3-9874-4818-b9c4-df59881bbf03/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S06_R34.mp4",
+      "bytes": 718990,
+      "sha256": "9a7938cb9d8cb4b0873a0cd22429cae7bfe50455d77139fa4058b099f5417cb6"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/088228d3-8012-4fe0-94e2-5cf8ebe4b453/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S07_R11.mp4",
+      "bytes": 708051,
+      "sha256": "91fee4a7cc09e13390c738552ee5196262a12292eec182ba05952d6d4302c16b"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/a2f36897-7572-4125-a5e2-45a07e30f0bd/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S07_R12.mp4",
+      "bytes": 707944,
+      "sha256": "e77e69f8adf3bd11ff2cd5ac129b3bdbbf1f5a3dd5498206ee3c832c0eeb55c4"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/82d5c959-ce73-4d05-ab22-c3cc95fb8915/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S07_R13.mp4",
+      "bytes": 725617,
+      "sha256": "7155f3ba3a922b78973fcb1b5113fb95cb8b17588c9b39a7e81eff2ef334f960"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/c80308d9-30be-4e9a-a361-ba77852e182a/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S07_R14.mp4",
+      "bytes": 748348,
+      "sha256": "f703b7f139ee606e7744a8dea7cb5571a1c687b81866ac78262f432d3b588e7d"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/40d9001f-4b45-4825-8672-43f32ce9e8a0/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S07_R15.mp4",
+      "bytes": 831933,
+      "sha256": "32486af36e557a07ad6b325f6a3e216b4b8d575d2232ffa8bbc6a77cec00937c"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/4087cace-c67c-4b69-b7c6-62f492b65a46/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S07_R16.mp4",
+      "bytes": 679872,
+      "sha256": "50bc376d9420839bc032a72e8362a53971d423e97c3c844eebb726e8838aca83"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/6ab1fbad-6a9d-473a-8cf1-1910346cc699/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S07_R17.mp4",
+      "bytes": 773809,
+      "sha256": "4ac3932e69f2870b31cbc579f5ec85fc0b3ee5cc269a490506513a9b7e05377f"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/6a695461-d969-42e2-803b-222c26862206/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S07_R18.mp4",
+      "bytes": 721208,
+      "sha256": "19f936b52d3a39a77539ea50f0ba62691a2ecace9b298fda62063a4ed1bdfb10"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/f8a1db0a-61a9-4c13-96ac-e55cb03dfa61/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S07_R19.mp4",
+      "bytes": 798620,
+      "sha256": "5b8fb22d685ba13c27d2eb62557adfe6e78e24b0255afac942bbaf0cc96ad242"
+    },
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/e6583a0c-ffaa-4c98-b1c6-c20521540cb1/file_downloaded",
+      "file": "mydeadlift\\original\\Punggung Bungkuk\\PB_S07_R20.mp4",
+      "bytes": 602425,
+      "sha256": "ee118b8346271f80b5725f36653a83fc5f56da7b2b8380d63b7d23bd2073854c"
+    }
+  ]
+}

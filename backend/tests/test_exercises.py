@@ -12,8 +12,13 @@ def test_all_configs_load_and_thresholds_pending():
     for ex in EXERCISES:
         cfg = load_config(ex)
         assert cfg.rules, ex
-        # Ningún umbral técnico viene "inventado" de fábrica.
-        assert all(r.threshold is None for r in cfg.rules)
+        # Ningún umbral activo se presenta como validado: los muestrales
+        # activados por decisión del autor (docs/11) van como "borrador".
+        assert all(r.threshold is None or r.threshold_status == "borrador" for r in cfg.rules)
+    # Las 4 referencias engañosas (docs/11) nunca deciden.
+    hidden = {"squat_depth", "bench_lockout", "bench_pause", "bench_symmetry"}
+    for ex in EXERCISES:
+        assert all(r.threshold is None for r in load_config(ex).rules if r.id in hidden)
     assert {d["id"] for d in describe_all()} == set(EXERCISES)
 
 
@@ -36,7 +41,12 @@ def test_squat_metrics_and_not_configured_rules():
     assert an.counter.count >= 3
     rep = an.rep_results[0]
     assert rep["features"]["max_depth_offset"] > 0  # el simulador baja la cadera bajo la rodilla
-    assert all(r["status"] == RuleStatus.NOT_CONFIGURED.value for r in rep["rules"])
+    by_id = {r["rule_id"]: r for r in rep["rules"]}
+    # squat_depth sigue sin umbral; las activas llevan threshold_status "borrador".
+    assert by_id["squat_depth"]["status"] == RuleStatus.NOT_CONFIGURED.value
+    for r in rep["rules"]:
+        if r["status"] != RuleStatus.NOT_CONFIGURED.value:
+            assert r["threshold_status"] == "borrador"
 
 
 def test_squat_rule_evaluates_when_configured():
@@ -52,3 +62,32 @@ def test_empty_frame_is_safe():
     for ex in EXERCISES:
         res = create_analyzer(ex).process({}, 0.0)
         assert res.reps == 0 and res.metrics == {}
+
+
+def test_counter_status_is_explicit_and_consistent(tmp_path):
+    """El contador activado con datasets públicos se informa como experimental;
+    sin umbrales queda desactivado; nunca se acepta un estado desconocido."""
+    from pathlib import Path
+
+    import pytest
+
+    from core.exercises.base import ExerciseConfig
+
+    root = Path(__file__).resolve().parents[1] / "core" / "exercises"
+    assert ExerciseConfig.load(root / "squat" / "config.yaml").counter_status == "experimental"
+    assert ExerciseConfig.load(root / "deadlift" / "config.yaml").counter_status == "experimental"
+    assert ExerciseConfig.load(root / "bench_press" / "config.yaml").counter_status == "desactivado"
+
+    base = (root / "squat" / "config.yaml").read_text(encoding="utf-8")
+    bad = tmp_path / "bad.yaml"
+    bad.write_text(base.replace("status: experimental", "status: validadisimo"), encoding="utf-8")
+    with pytest.raises(ValueError):
+        ExerciseConfig.load(bad)
+
+
+def test_active_window_trims_idle_time():
+    cfg = replace(load_config("squat"), high=150.0, low=110.0)
+    s = _run_fake_squat(cfg).summary()
+    w = s["active_window"]
+    assert w is not None and w["start_t"] <= s["reps"][0]["start_t"] and w["end_t"] >= s["reps"][-1]["end_t"]
+    assert create_analyzer("squat").summary()["active_window"] is None  # sin repeticiones

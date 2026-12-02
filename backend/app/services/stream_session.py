@@ -13,6 +13,7 @@ from typing import Any
 
 from app.api.protocol import FrameHeader
 from app.core.config import Settings
+from app.services.diagnostics import SessionDiagnostics
 from app.storage.files import SessionRecorder
 from core.exercises.base import ExerciseAnalyzer
 from core.pipeline import FramePipeline
@@ -47,6 +48,7 @@ class StreamSession:
         self.pipeline = FramePipeline(estimator, analyzer, settings.signal_config())
         self.recorder = recorder
         self.stats = SessionStats()
+        self.diagnostics = SessionDiagnostics()
 
     @property
     def estimator(self) -> PoseEstimator:
@@ -67,6 +69,7 @@ class StreamSession:
             "skeleton": list(JOINTS),
             "connections": [list(c) for c in CONNECTIONS],
             "counter_enabled": self.analyzer.counter.enabled,
+            "counter_status": self.analyzer.config.counter_status,
         }
 
     def process_frame(self, header: FrameHeader, jpeg: bytes) -> dict[str, Any]:
@@ -78,6 +81,7 @@ class StreamSession:
         self.stats.last_seq = header.seq
 
         bgr = decode_jpeg(jpeg)
+        input_size = (bgr.shape[1], bgr.shape[0])
         rgb = prepare_frame(bgr, header.rotation, False, self.settings.max_input_side)
         t_decoded = time.perf_counter()
 
@@ -104,6 +108,7 @@ class StreamSession:
             "landmarks": landmarks,
             "metrics": metrics,
             "phase": analysis.phase.value,
+            "rep_state": analysis.rep_state,
             "reps": analysis.reps,
             "counter_enabled": analysis.counter_enabled,
             "feedback": analysis.feedback,
@@ -116,12 +121,25 @@ class StreamSession:
         }
         if analysis.completed_rep is not None:
             message["completed_rep"] = analysis.completed_rep
+        self.diagnostics.record(
+            jpeg_bytes=len(jpeg), input_size=input_size, processed_size=(w, h),
+            rotation=header.rotation, ts_ms=header.ts, detected=pose.detected,
+            points=r.points, timing_ms=message["timing_ms"],
+            phone_conversion_ms=header.conv_ms, phone_rtt_ms=header.rtt_ms,
+            phone_lost=header.lost, phone_stale=header.stale,
+        )
         if self.recorder is not None:
             self.recorder.record(
                 header.seq, header.ts / 1000.0,
-                {"detected": pose.detected, "landmarks": landmarks, "metrics": metrics}, jpeg,
+                {"detected": pose.detected, "image": {"w": w, "h": h}, "landmarks": landmarks,
+                 "metrics": metrics}, jpeg,
             )
         return message
+
+    def flush_pending(self) -> list[dict[str, Any]]:
+        """Repeticiones que esperaban su posición final al terminar la sesión."""
+        rep = self.analyzer.flush()
+        return [rep] if rep is not None else []
 
     def summary(self) -> dict[str, Any]:
         s = self.analyzer.summary()
@@ -130,6 +148,8 @@ class StreamSession:
             "mean_inference_ms": self.stats.mean_inference_ms,
             "frames_received": self.stats.frames,
             "duration_s": round(time.time() - self.stats.started, 1),
+            "dropped_out_of_order": self.stats.dropped_out_of_order,
+            "diagnostics": self.diagnostics.to_dict(),
         })
         return s
 

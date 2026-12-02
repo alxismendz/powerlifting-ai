@@ -123,3 +123,82 @@ class Differentiator:
         if prev is None or t <= prev[1]:
             return None
         return (value - prev[0]) / (t - prev[1])
+
+
+def _side_score(points: Points, side: str, joints: tuple[str, ...]) -> float | None:
+    vals = [points[f"{side}_{j}"].confidence for j in joints if f"{side}_{j}" in points]
+    return sum(vals) / len(vals) if len(vals) == len(joints) else None
+
+
+class SideSelector:
+    """Elige el lado (izquierdo/derecho) visible con histéresis temporal.
+
+    ``best_side`` decide en cada fotograma de forma independiente: si las dos
+    confianzas son parecidas, el lado elegido alterna y las variables saltan
+    entre la pierna cercana y la lejana (problema E4). Aquí el lado solo cambia
+    si (a) el lado actual deja de estar completo, o (b) el otro lado supera al
+    actual en más de ``margin`` de confianza media durante ``hold_frames``
+    fotogramas seguidos.
+
+    ``margin`` y ``hold_frames`` son parámetros de estabilización de la señal,
+    no criterios técnicos del ejercicio.
+    """
+
+    def __init__(self, joints: tuple[str, ...], margin: float = 0.1, hold_frames: int = 5) -> None:
+        self.joints = joints
+        self.margin = margin
+        self.hold_frames = hold_frames
+        self.side: str | None = None
+        self._streak = 0
+
+    def reset(self) -> None:
+        self.side, self._streak = None, 0
+
+    def update(self, points: Points) -> str | None:
+        scores = {s: _side_score(points, s, self.joints) for s in ("left", "right")}
+        available = {s: v for s, v in scores.items() if v is not None}
+        if not available:
+            self._streak = 0
+            return None
+        if self.side not in available:
+            self.side = max(available, key=available.get)  # type: ignore[arg-type]
+            self._streak = 0
+            return self.side
+        other = "right" if self.side == "left" else "left"
+        if other in available and available[other] > available[self.side] + self.margin:
+            self._streak += 1
+            if self._streak >= self.hold_frames:
+                self.side, self._streak = other, 0
+        else:
+            self._streak = 0
+        return self.side
+
+
+class ReferenceLength:
+    """Longitud de segmento estable para normalizar posiciones (problema E3).
+
+    Dividir una posición absoluta (cientos de píxeles) entre la longitud del
+    segmento medida en el MISMO fotograma amplifica el ruido de esa longitud:
+    un 1 % de error en el muslo mueve ``y/muslo`` tanto como un desplazamiento
+    real. Se usa en su lugar la mediana de las últimas ``window`` longitudes
+    válidas de cada segmento, que cambia lentamente.
+    """
+
+    def __init__(self, window: int = 30) -> None:
+        self.window = window
+        self._values: dict[str, list[float]] = {}
+
+    def reset(self) -> None:
+        self._values.clear()
+
+    def update(self, key: str, length: float | None) -> float | None:
+        vals = self._values.setdefault(key, [])
+        if length:
+            vals.append(length)
+            if len(vals) > self.window:
+                del vals[0]
+        if not vals:
+            return None
+        s = sorted(vals)
+        n = len(s)
+        return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2

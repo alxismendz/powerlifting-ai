@@ -1,0 +1,5 @@
+# OPCIONAL (etapa 7): herramientas de calibración con datasets públicos.
+# No las necesita el servidor ni el streaming.
+# scipy: solo para leer las anotaciones .mat de Penn Action (scipy.io.loadmat).
+-r requirements.txt
+scipy>=1.11

@@ -139,14 +139,14 @@ class PintorEsqueleto extends CustomPainter {
     // Contorno oscuro debajo de las líneas y los puntos: los hace legibles
     // tanto sobre fondos claros (piel, ropa clara) como oscuros.
     final contornoLineas = Paint()
-      ..color = Colors.black.withOpacity(0.35)
+      ..color = Colors.black.withValues(alpha: 0.35)
       ..strokeWidth = 7
       ..strokeCap = StrokeCap.round;
     final pincelLineas = Paint()
       ..color = azulPrincipal
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round;
-    final contornoPuntos = Paint()..color = Colors.black.withOpacity(0.35);
+    final contornoPuntos = Paint()..color = Colors.black.withValues(alpha: 0.35);
     final pincelPuntos = Paint()..color = turquesa;
 
     for (final (a, b) in conexiones) {

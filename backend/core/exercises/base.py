@@ -19,12 +19,27 @@ from typing import Any
 
 import yaml
 
-from core.biomechanics.phases import Phase
+from core.biomechanics.phases import Phase, Repetition
 from core.evaluation.extractors import FeatureExtractor, MetricsExtractor
 from core.evaluation.rules import RuleEngine, RuleSpec, RuleStatus
 from core.evaluation.segmentation import PhaseSegmenter, SegmentationConfig
 
 __all__ = ["ExerciseAnalyzer", "ExerciseConfig", "FrameAnalysis", "RuleStatus"]
+
+
+COUNTER_STATUSES = ("desactivado", "experimental", "validado")
+
+
+def _counter_status(c: dict[str, Any], path: Path) -> str:
+    has_thresholds = c.get("high") is not None and c.get("low") is not None
+    status = c.get("status", "experimental" if has_thresholds else "desactivado")
+    if status not in COUNTER_STATUSES:
+        raise ValueError(f"{path}: counter.status debe ser uno de {COUNTER_STATUSES}")
+    if not has_thresholds:
+        return "desactivado"
+    if status == "desactivado":
+        raise ValueError(f"{path}: counter.status 'desactivado' con umbrales definidos")
+    return status
 
 
 @dataclass
@@ -40,7 +55,14 @@ class ExerciseConfig:
     deadband_per_s: float
     descending_is_eccentric: bool
     rules: list[RuleSpec]
+    pre_window_s: float = 0.0
+    post_window_s: float = 0.0
+    arm_s: float = 0.0
     params: dict[str, Any] = field(default_factory=dict)
+    # Estado del contador: "desactivado" (umbrales null), "experimental"
+    # (umbrales calibrados con datasets públicos, sin validación propia) o
+    # "validado". Se informa al cliente para que lo muestre al usuario.
+    counter_status: str = "desactivado"
 
     @classmethod
     def load(cls, path: Path) -> ExerciseConfig:
@@ -58,12 +80,17 @@ class ExerciseConfig:
             deadband_per_s=float(d.get("deadband_per_s", 5.0)),
             descending_is_eccentric=bool(d.get("descending_is_eccentric", True)),
             rules=rules, params=raw.get("params", {}) or {},
+            pre_window_s=float(c.get("pre_window_s", 0.0)),
+            post_window_s=float(c.get("post_window_s", 0.0)),
+            arm_s=float(c.get("arm_s", 0.0)),
+            counter_status=_counter_status(c, path),
         )
 
     def segmentation(self) -> SegmentationConfig:
         return SegmentationConfig(
             self.signal, self.high, self.low, self.rest_high, self.min_duration_s,
             self.deadband_per_s, self.descending_is_eccentric,
+            self.pre_window_s, self.post_window_s, self.arm_s,
         )
 
 
@@ -75,6 +102,7 @@ class FrameAnalysis:
     counter_enabled: bool
     feedback: list[str] = field(default_factory=list)
     completed_rep: dict[str, Any] | None = None
+    rep_state: str = "reposo"
 
 
 class ExerciseAnalyzer:
@@ -114,21 +142,33 @@ class ExerciseAnalyzer:
         step = self.segmenter.update(metrics, t)
         completed = None
         if step.completed is not None:
-            rep = step.completed
-            features = self.features.extract(rep)
-            features["duration_s"] = rep.duration_s
-            results = self.rules.evaluate(features)
-            completed = {
-                "index": rep.index,
-                "start_t": rep.start_t,
-                "end_t": rep.end_t,
-                "features": features,
-                "rules": [r.to_dict() for r in results],
-            }
-            self.rep_results.append(completed)
-            feedback.extend(r.message for r in results if r.status == RuleStatus.FAIL and r.message)
+            completed, messages = self._evaluate(step.completed)
+            feedback.extend(messages)
         return FrameAnalysis(metrics, step.phase, self.segmenter.count, self.segmenter.enabled,
-                             feedback, completed)
+                             feedback, completed, step.rep_state)
+
+    def _evaluate(self, rep: Repetition) -> tuple[dict[str, Any], list[str]]:
+        features = self.features.extract(rep)
+        features["duration_s"] = rep.duration_s
+        # Tempo: duración hasta el punto crítico y desde él hasta volver al reposo.
+        features["time_to_critical_point_s"] = rep.turn_t - rep.start_t
+        features["time_from_critical_point_s"] = rep.end_t - rep.turn_t
+        results = self.rules.evaluate(features)
+        completed = {
+            "index": rep.index,
+            "start_t": rep.start_t,
+            "turn_t": rep.turn_t,
+            "end_t": rep.end_t,
+            "features": features,
+            "rules": [r.to_dict() for r in results],
+        }
+        self.rep_results.append(completed)
+        return completed, [r.message for r in results if r.status == RuleStatus.FAIL and r.message]
+
+    def flush(self) -> dict[str, Any] | None:
+        """Evalúa la repetición que aún observaba su posición final (fin de sesión)."""
+        rep = self.segmenter.flush()
+        return self._evaluate(rep)[0] if rep is not None else None
 
     @staticmethod
     def _joint_visible(points: dict, joint: str) -> bool:
@@ -144,9 +184,22 @@ class ExerciseAnalyzer:
             "exercise": self.config.id,
             "repetitions": self.segmenter.count,
             "counter_enabled": self.segmenter.enabled,
+            "counter_status": self.config.counter_status,
             "frames": self.frames,
             "frames_with_pose": self.frames_with_pose,
             "detection_rate": (self.frames_with_pose / self.frames) if self.frames else 0.0,
             "rules_summary": statuses,
             "reps": self.rep_results,
+            "active_window": self.active_window(),
         }
+
+    def active_window(self) -> dict[str, float] | None:
+        """Recorte automático: desde ``pre_window_s`` antes de la primera
+        repetición hasta ``post_window_s`` después de la última. El tiempo de
+        espera fuera de esta ventana no interviene en el análisis por
+        repetición; los datos crudos no se borran."""
+        if not self.rep_results:
+            return None
+        start = max(0.0, self.rep_results[0]["start_t"] - self.config.pre_window_s)
+        end = self.rep_results[-1]["end_t"] + self.config.post_window_s
+        return {"start_t": round(start, 3), "end_t": round(end, 3), "duration_s": round(end - start, 3)}

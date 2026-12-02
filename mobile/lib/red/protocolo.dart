@@ -21,8 +21,24 @@ Uint8List empaquetarFotograma({
   required int ts,
   required int rotacion,
   required Uint8List jpeg,
+  double? conversionMs,
+  double? latenciaAnteriorMs,
+  int? perdidosPorTiempo,
+  int? descartadosCola,
 }) {
-  final encabezado = utf8.encode(jsonEncode({'seq': seq, 'ts': ts, 'rotation': rotacion}));
+  // conv_ms, rtt_ms, lost y stale son opcionales (diagnóstico); un servidor que no los
+  // conozca los ignora, por eso no cambia la versión del protocolo.
+  final encabezado = utf8.encode(jsonEncode({
+    'seq': seq,
+    'ts': ts,
+    'rotation': rotacion,
+    if (conversionMs != null) 'conv_ms': double.parse(conversionMs.toStringAsFixed(1)),
+    if (latenciaAnteriorMs != null) 'rtt_ms': double.parse(latenciaAnteriorMs.toStringAsFixed(1)),
+    // Contadores acumulados en el teléfono (diagnóstico): fotogramas sin
+    // respuesta a tiempo y fotogramas convertidos que se descartaron sin enviar.
+    if (perdidosPorTiempo != null) 'lost': perdidosPorTiempo,
+    if (descartadosCola != null) 'stale': descartadosCola,
+  }));
   final salida = BytesBuilder(copy: false);
   final longitud = ByteData(4)..setUint32(0, encabezado.length, Endian.big);
   salida.add(longitud.buffer.asUint8List());
@@ -41,10 +57,15 @@ class PuntoRemoto {
 
 class ResultadoPose {
   final int seq;
+  /// Instante de captura del fotograma en el teléfono (ms), devuelto por el servidor.
+  final int ts;
   final bool detectado;
   final Map<String, PuntoRemoto> puntos;
   final Map<String, double?> metricas;
   final String fase;
+  /// Estado de la repetición en el servidor: reposo, en_movimiento,
+  /// zona_critica o bloqueo_final.
+  final String estadoRepeticion;
   final int repeticiones;
   final bool conteoActivo;
   final List<String> retroalimentacion;
@@ -53,10 +74,12 @@ class ResultadoPose {
 
   const ResultadoPose({
     required this.seq,
+    this.ts = 0,
     required this.detectado,
     required this.puntos,
     required this.metricas,
     required this.fase,
+    this.estadoRepeticion = 'reposo',
     required this.repeticiones,
     required this.conteoActivo,
     required this.retroalimentacion,
@@ -82,10 +105,12 @@ class ResultadoPose {
     final tiempos = j['timing_ms'] as Map<String, dynamic>? ?? {};
     return ResultadoPose(
       seq: j['seq'] as int,
+      ts: (j['ts'] as num?)?.toInt() ?? 0,
       detectado: j['detected'] as bool? ?? false,
       puntos: puntos,
       metricas: metricas,
       fase: j['phase'] as String? ?? 'desconocida',
+      estadoRepeticion: j['rep_state'] as String? ?? 'reposo',
       repeticiones: j['reps'] as int? ?? 0,
       conteoActivo: j['counter_enabled'] as bool? ?? false,
       retroalimentacion: (j['feedback'] as List<dynamic>? ?? []).cast<String>(),

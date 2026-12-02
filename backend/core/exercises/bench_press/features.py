@@ -1,7 +1,7 @@
 """Press de banca: características por repetición.
 
-``elbow_angle_end`` se toma del último fotograma de la repetición (cruce del
-umbral del contador), no del bloqueo real: problema P1, etapa 8.
+``elbow_angle_end`` es el ángulo de codo máximo en la posición final
+(ventana tras el ascenso), no el del fotograma que cruza el umbral (P1/E5).
 """
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from core.evaluation.extractors import FeatureExtractor
 
 class BenchPressFeatures(FeatureExtractor):
     def extract(self, rep: Repetition) -> dict[str, float | None]:
-        last = rep.samples[-1] if rep.samples else {}
         pause = None
         vmax = self.params.get("pause_max_wrist_speed")
         if vmax is not None:
@@ -26,7 +25,7 @@ class BenchPressFeatures(FeatureExtractor):
                     run_start = None
         return {
             "min_elbow_angle": self.extreme(rep, "elbow_angle", min),
-            "elbow_angle_end": last.get("elbow_angle"),
+            "elbow_angle_end": self.extreme_in(rep.post_samples, "elbow_angle", max),
             "max_elbow_below_shoulder": self.extreme(rep, "elbow_below_shoulder", max),
             "max_symmetry_index": self.extreme(rep, "elbow_symmetry_index", max),
             "pause_duration_s": pause,

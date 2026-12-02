@@ -18,6 +18,11 @@ counter:
   low: null           # barra en el pecho – calibrar
   rest_high: true
   min_duration_s: 0.5
+  # Ventanas para observar la posición inicial y final reales (P1/E5). No son
+  # criterios técnicos: solo delimitan dónde buscar el bloqueo (máximo del
+  # ángulo). Valor inicial de 1 s, a revisar con las grabaciones reales.
+  pre_window_s: 1.0
+  post_window_s: 1.0
 
 direction:
   deadband_per_s: 15.0
@@ -34,17 +39,29 @@ rules:
     feature: elbow_angle_end
     comparator: ">="
     threshold: null
+    draft_reference: 137   # referencia muestral, NO decide (docs/11)
+    draft_reference_note: "p5 de 85 repeticiones de Penn Action; circular con el contador borrador (high 135)"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
     feedback_fail: "Extiende completamente los codos al final"
 
+  # PENDIENTE DE VERIFICAR (E6): el texto del Reglamento Técnico IPF vigente
+  # describe el descenso de la barra al pecho o abdomen, la pausa inmóvil y la
+  # extensión completa de los brazos. Confirmar si existe un criterio de
+  # "codos al nivel del hombro" en la edición oficial; si no existe, esta regla
+  # debe pasar a kind: biomecanico con su fuente bibliográfica o retirarse.
+  # La posición del codo es además un sustituto 2D: no detecta el contacto
+  # real de la barra con el pecho.
   - id: bench_elbow_depth
     description: Codos al nivel del hombro o por debajo en el punto crítico
     feature: max_elbow_below_shoulder
     comparator: ">="
-    threshold: null
+    threshold: 0.0   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
+    draft_reference: 0.0   # referencia muestral, NO decide (docs/11)
+    draft_reference_note: "Geométrico (codo bajo hombro); criterio IPF sin confirmar"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
     feedback_fail: "Baja más: los codos no llegaron al nivel de los hombros"
 
   - id: bench_pause
@@ -52,8 +69,10 @@ rules:
     feature: pause_duration_s
     comparator: ">="
     threshold: null
+    draft_reference: 0.31   # referencia muestral, NO decide (docs/11)
+    draft_reference_note: "Mínimo detectable (2 intervalos a 6,46 FPS); no es la definición de pausa"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
     feedback_fail: "Mantén la barra inmóvil en el pecho antes de empujar"
 
   - id: bench_symmetry
@@ -61,6 +80,8 @@ rules:
     feature: max_symmetry_index
     comparator: "<="
     threshold: null
+    draft_reference: 195.6   # referencia muestral, NO decide (docs/11)
+    draft_reference_note: "p95 de 41 repeticiones de Penn Action; no discrimina (medida poco fiable)"
     kind: biomecanico
     source: "Literatura biomecánica (Cap. II, 2.3.2)"
     feedback_fail: "Empuje asimétrico entre los brazos"

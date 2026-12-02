@@ -14,6 +14,15 @@ void main() {
     expect(datos.sublist(4 + n), jpeg);
   });
 
+  test('empaquetarFotograma incluye los tiempos de diagnóstico opcionales', () {
+    final jpeg = Uint8List.fromList([0xFF, 0xD8]);
+    final datos = empaquetarFotograma(
+        seq: 1, ts: 10, rotacion: 0, jpeg: jpeg, conversionMs: 12.345, latenciaAnteriorMs: 98.76);
+    final n = ByteData.sublistView(datos, 0, 4).getUint32(0, Endian.big);
+    final encabezado = jsonDecode(utf8.decode(datos.sublist(4, 4 + n))) as Map<String, dynamic>;
+    expect(encabezado, {'seq': 1, 'ts': 10, 'rotation': 0, 'conv_ms': 12.3, 'rtt_ms': 98.8});
+  });
+
   test('ResultadoPose.desdeJson interpreta el mensaje del servidor', () {
     final r = ResultadoPose.desdeJson({
       'type': 'pose',
@@ -25,6 +34,7 @@ void main() {
       },
       'metrics': {'knee_angle': 120.5, 'depth_offset': null},
       'phase': 'excentrica',
+      'rep_state': 'zona_critica',
       'reps': 2,
       'counter_enabled': true,
       'feedback': ['No se ven bien: ankle'],
@@ -36,5 +46,6 @@ void main() {
     expect(r.metricas['depth_offset'], isNull);
     expect(r.repeticiones, 2);
     expect(r.tiempoInferenciaMs, 21.3);
+    expect(r.estadoRepeticion, 'zona_critica');
   });
 }

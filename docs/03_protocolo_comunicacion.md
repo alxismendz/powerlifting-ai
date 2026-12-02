@@ -45,6 +45,8 @@ Documentación interactiva: `http://IP:8000/docs`. Con `API_TOKEN` definido, env
 ```
 `ts`: milisegundos desde que empezó la captura (reloj monotónico del teléfono). `rotation`: grados horarios para poner la imagen vertical.
 
+Campos opcionales de diagnóstico (desde la etapa 6, compatibles con la versión 1): `conv_ms`, tiempo de conversión a JPEG en el teléfono; `rtt_ms`, latencia ida y vuelta del fotograma anterior medida en el teléfono. El servidor los promedia en `summary.diagnostics`.
+
 **4. Resultado (servidor → teléfono), uno por fotograma:**
 ```json
 {"type": "pose", "seq": 12, "ts": 4033, "detected": true, "image": {"w": 480, "h": 720},
@@ -58,6 +60,10 @@ Documentación interactiva: `http://IP:8000/docs`. Con `API_TOKEN` definido, env
 Cada punto: `[x, y, confianza, interpolado]` con x, y normalizados (0–1) sobre la imagen ya girada. `completed_rep` aparece solo en el fotograma en que termina una repetición.
 
 **5. Control:** `{"type":"ping","ts":…}` → `{"type":"pong"}`; `{"type":"stop"}` → `{"type":"summary", …}`.
+
+El resumen incluye `diagnostics`: resolución recibida y procesada, rotaciones, KB por JPEG, fotogramas por segundo recibidos, tiempos medios por etapa (servidor y teléfono) y, por articulación, `seen_rate`, `interpolated_rate` y `confidence_mean`. Se guarda en `training_sessions.summary`.
+
+`record: true` en `start` solicita grabar los puntos clave en `datasets/raw/<sesión>/landmarks.jsonl`; solo se graba si además el servidor tiene `RECORD_LANDMARKS=true`. El teléfono lo envía desde *Ajustes de captura → Grabar puntos clave de la sesión* (requiere consentimiento informado).
 
 **Errores:** `{"type":"error","code":"…","message":"…"}`. Códigos: `bad_start`, `model_missing`, `model_error`, `busy` (fatales), `bad_frame`, `bad_json`, `unknown_type` (no fatales).
 

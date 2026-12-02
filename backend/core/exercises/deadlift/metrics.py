@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 from core.biomechanics.kinematics import (
-    best_side,
+    ReferenceLength,
+    SideSelector,
     inclination_from_vertical,
     joint_angle,
     segment_length,
@@ -13,12 +14,17 @@ from core.evaluation.extractors import MetricsExtractor
 class DeadliftMetrics(MetricsExtractor):
     required_joints = ("shoulder", "hip", "knee", "ankle", "wrist")
 
+    def __init__(self) -> None:
+        self._side = SideSelector(("shoulder", "hip", "knee", "ankle"))
+        self._ref = ReferenceLength()
+
     def compute(self, points: dict, t: float) -> dict[str, float | None]:
-        side = best_side(points, ("shoulder", "hip", "knee", "ankle"))
+        side = self._side.update(points)
         if side is None:
             return {}
         s, h, k, a, w = (f"{side}_{j}" for j in self.required_joints)
-        trunk = segment_length(points, h, s)
+        # Longitud de referencia estable del tronco (E3).
+        trunk = self._ref.update(f"{side}_trunk", segment_length(points, h, s))
         # Sentido hacia donde mira el deportista (punta del pie respecto al talón).
         facing = None
         heel, toe = f"{side}_heel", f"{side}_foot_index"

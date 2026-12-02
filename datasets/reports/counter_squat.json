@@ -1,0 +1,386 @@
+{
+  "exercise": "squat",
+  "dataset": "repcount_a",
+  "signal": "knee_angle",
+  "rest_high": true,
+  "min_duration_s": 0.5,
+  "previous": {
+    "high": null,
+    "low": null
+  },
+  "videos": {
+    "calibration": 117,
+    "test": 18
+  },
+  "signal_valid_rate_mean": 0.9375,
+  "selected": {
+    "high": 160.0,
+    "low": 140.0
+  },
+  "calibration": {
+    "count": {
+      "videos": 117,
+      "mae": 2.128205128205128,
+      "mae_normalized": 0.2420302469584706,
+      "obo": 0.6495726495726496,
+      "exact": 0.5128205128205128
+    },
+    "intervals": {
+      "tp": 860,
+      "fp": 403,
+      "fn": 532,
+      "precision": 0.6809184481393508,
+      "recall": 0.617816091954023,
+      "f1": 0.6478342749529191
+    }
+  },
+  "test": {
+    "count": {
+      "videos": 18,
+      "mae": 3.1666666666666665,
+      "mae_normalized": 0.4414541255098531,
+      "obo": 0.5,
+      "exact": 0.2777777777777778
+    },
+    "intervals": {
+      "tp": 79,
+      "fp": 48,
+      "fn": 85,
+      "precision": 0.6220472440944882,
+      "recall": 0.4817073170731707,
+      "f1": 0.5429553264604811
+    }
+  },
+  "test_without_shared_origin": {
+    "videos": 13,
+    "excluded": [
+      "test_stu4_68",
+      "test_stu5_62",
+      "test_stu5_68",
+      "test_stu6_65",
+      "test_stu9_64"
+    ],
+    "note": "Solo excluye orígenes compartidos CONOCIDOS (filename_mapping.xlsx cubre los clips stu*); los clips sin origen conocido (squant) se mantienen: no es una prueba libre de fuga.",
+    "unknown_origin_test_videos": 5,
+    "count": {
+      "videos": 13,
+      "mae": 2.5384615384615383,
+      "mae_normalized": 0.48044602456367164,
+      "obo": 0.5384615384615384,
+      "exact": 0.3076923076923077
+    },
+    "intervals": {
+      "tp": 17,
+      "fp": 36,
+      "fn": 57,
+      "precision": 0.32075471698113206,
+      "recall": 0.22972972972972974,
+      "f1": 0.26771653543307083
+    }
+  },
+  "baseline_constant_median": {
+    "prediction": 10,
+    "test": {
+      "videos": 18,
+      "mae": 7.555555555555555,
+      "mae_normalized": 2.301671765197307,
+      "obo": 0.0,
+      "exact": 0.0
+    }
+  },
+  "test_per_video": [
+    {
+      "name": "test_stu4_63",
+      "gt": 14,
+      "pred": 1
+    },
+    {
+      "name": "test_stu4_64",
+      "gt": 14,
+      "pred": 17
+    },
+    {
+      "name": "test_stu4_68",
+      "gt": 5,
+      "pred": 8
+    },
+    {
+      "name": "test_stu4_69",
+      "gt": 2,
+      "pred": 2
+    },
+    {
+      "name": "test_stu5_62",
+      "gt": 32,
+      "pred": 32
+    },
+    {
+      "name": "test_stu5_68",
+      "gt": 20,
+      "pred": 11
+    },
+    {
+      "name": "test_stu6_63",
+      "gt": 17,
+      "pred": 11
+    },
+    {
+      "name": "test_stu6_65",
+      "gt": 19,
+      "pred": 8
+    },
+    {
+      "name": "test_stu6_68",
+      "gt": 6,
+      "pred": 6
+    },
+    {
+      "name": "test_stu8_70",
+      "gt": 4,
+      "pred": 6
+    },
+    {
+      "name": "test_stu8_71",
+      "gt": 4,
+      "pred": 4
+    },
+    {
+      "name": "test_stu9_64",
+      "gt": 14,
+      "pred": 15
+    },
+    {
+      "name": "test_stu9_71",
+      "gt": 1,
+      "pred": 2
+    },
+    {
+      "name": "test_test2315",
+      "gt": 3,
+      "pred": 0
+    },
+    {
+      "name": "test_test2320",
+      "gt": 4,
+      "pred": 1
+    },
+    {
+      "name": "test_train3899",
+      "gt": 2,
+      "pred": 2
+    },
+    {
+      "name": "test_val1244",
+      "gt": 1,
+      "pred": 0
+    },
+    {
+      "name": "test_val1257",
+      "gt": 2,
+      "pred": 1
+    }
+  ],
+  "grid_top10": [
+    {
+      "high": 160.0,
+      "low": 140.0,
+      "count": {
+        "videos": 117,
+        "mae": 2.128205128205128,
+        "mae_normalized": 0.2420302469584706,
+        "obo": 0.6495726495726496,
+        "exact": 0.5128205128205128
+      },
+      "intervals": {
+        "tp": 860,
+        "fp": 403,
+        "fn": 532,
+        "precision": 0.6809184481393508,
+        "recall": 0.617816091954023,
+        "f1": 0.6478342749529191
+      }
+    },
+    {
+      "high": 160.0,
+      "low": 150.0,
+      "count": {
+        "videos": 117,
+        "mae": 2.1367521367521367,
+        "mae_normalized": 0.2369299978298814,
+        "obo": 0.6752136752136753,
+        "exact": 0.5042735042735043
+      },
+      "intervals": {
+        "tp": 861,
+        "fp": 421,
+        "fn": 531,
+        "precision": 0.671606864274571,
+        "recall": 0.6185344827586207,
+        "f1": 0.643979057591623
+      }
+    },
+    {
+      "high": 160.0,
+      "low": 145.0,
+      "count": {
+        "videos": 117,
+        "mae": 2.1452991452991452,
+        "mae_normalized": 0.2443718437332658,
+        "obo": 0.6581196581196581,
+        "exact": 0.5128205128205128
+      },
+      "intervals": {
+        "tp": 861,
+        "fp": 412,
+        "fn": 531,
+        "precision": 0.6763550667714061,
+        "recall": 0.6185344827586207,
+        "f1": 0.6461538461538462
+      }
+    },
+    {
+      "high": 155.0,
+      "low": 140.0,
+      "count": {
+        "videos": 117,
+        "mae": 2.1709401709401708,
+        "mae_normalized": 0.25282819307692955,
+        "obo": 0.6666666666666666,
+        "exact": 0.5042735042735043
+      },
+      "intervals": {
+        "tp": 779,
+        "fp": 473,
+        "fn": 613,
+        "precision": 0.6222044728434505,
+        "recall": 0.5596264367816092,
+        "f1": 0.5892586989409985
+      }
+    },
+    {
+      "high": 160.0,
+      "low": 135.0,
+      "count": {
+        "videos": 117,
+        "mae": 2.1794871794871793,
+        "mae_normalized": 0.25066984809807175,
+        "obo": 0.6666666666666666,
+        "exact": 0.5042735042735043
+      },
+      "intervals": {
+        "tp": 860,
+        "fp": 393,
+        "fn": 532,
+        "precision": 0.6863527533918595,
+        "recall": 0.617816091954023,
+        "f1": 0.6502835538752364
+      }
+    },
+    {
+      "high": 155.0,
+      "low": 135.0,
+      "count": {
+        "videos": 117,
+        "mae": 2.2051282051282053,
+        "mae_normalized": 0.26012228787102437,
+        "obo": 0.6666666666666666,
+        "exact": 0.49572649572649574
+      },
+      "intervals": {
+        "tp": 779,
+        "fp": 469,
+        "fn": 613,
+        "precision": 0.624198717948718,
+        "recall": 0.5596264367816092,
+        "f1": 0.5901515151515152
+      }
+    },
+    {
+      "high": 155.0,
+      "low": 145.0,
+      "count": {
+        "videos": 117,
+        "mae": 2.2051282051282053,
+        "mae_normalized": 0.25657785472132805,
+        "obo": 0.6581196581196581,
+        "exact": 0.49572649572649574
+      },
+      "intervals": {
+        "tp": 780,
+        "fp": 478,
+        "fn": 612,
+        "precision": 0.6200317965023847,
+        "recall": 0.5603448275862069,
+        "f1": 0.5886792452830188
+      }
+    },
+    {
+      "high": 155.0,
+      "low": 130.0,
+      "count": {
+        "videos": 117,
+        "mae": 2.2222222222222223,
+        "mae_normalized": 0.260712438461175,
+        "obo": 0.6666666666666666,
+        "exact": 0.49572649572649574
+      },
+      "intervals": {
+        "tp": 779,
+        "fp": 465,
+        "fn": 613,
+        "precision": 0.6262057877813505,
+        "recall": 0.5596264367816092,
+        "f1": 0.5910470409711684
+      }
+    },
+    {
+      "high": 160.0,
+      "low": 130.0,
+      "count": {
+        "videos": 117,
+        "mae": 2.230769230769231,
+        "mae_normalized": 0.25297587540409905,
+        "obo": 0.6581196581196581,
+        "exact": 0.5042735042735043
+      },
+      "intervals": {
+        "tp": 859,
+        "fp": 382,
+        "fn": 533,
+        "precision": 0.6921837228041902,
+        "recall": 0.6170977011494253,
+        "f1": 0.6524876566654007
+      }
+    },
+    {
+      "high": 165.0,
+      "low": 150.0,
+      "count": {
+        "videos": 117,
+        "mae": 2.2393162393162394,
+        "mae_normalized": 0.2765910645501024,
+        "obo": 0.6410256410256411,
+        "exact": 0.452991452991453
+      },
+      "intervals": {
+        "tp": 927,
+        "fp": 363,
+        "fn": 465,
+        "precision": 0.7186046511627907,
+        "recall": 0.665948275862069,
+        "f1": 0.6912751677852349
+      }
+    }
+  ],
+  "search": {
+    "step": 5.0,
+    "min_gap": 10.0,
+    "ranges": [
+      40,
+      150,
+      90,
+      180
+    ],
+    "criterion": "MAE de conteo, luego F1 de intervalos, luego mayor histéresis"
+  }
+}

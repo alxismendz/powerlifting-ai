@@ -28,6 +28,12 @@ class AjustesConexion {
   /// Identificador anónimo y persistente de este teléfono.
   String idDispositivo;
 
+  /// Pide al servidor que guarde los puntos clave de la sesión (no las
+  /// imágenes) para calibrar umbrales y validar el sistema. Solo debe
+  /// activarse con el consentimiento informado del participante. El servidor
+  /// además debe tener RECORD_LANDMARKS=true en su archivo .env.
+  bool grabarLandmarks;
+
   AjustesConexion({
     this.host = '',
     this.puerto = 8000,
@@ -37,6 +43,7 @@ class AjustesConexion {
     this.fpsMaximo = 15,
     this.correccionRotacion = 0,
     this.idDispositivo = '',
+    this.grabarLandmarks = false,
   });
 
   ResolutionPreset get presetResolucion =>
@@ -69,6 +76,7 @@ class AjustesConexion {
       fpsMaximo: p.getInt('fpsMaximo') ?? 15,
       correccionRotacion: p.getInt('correccionRotacion') ?? 0,
       idDispositivo: id,
+      grabarLandmarks: p.getBool('grabarLandmarks') ?? false,
     );
   }
 
@@ -81,5 +89,6 @@ class AjustesConexion {
     await p.setInt('calidadJpeg', calidadJpeg);
     await p.setInt('fpsMaximo', fpsMaximo);
     await p.setInt('correccionRotacion', correccionRotacion);
+    await p.setBool('grabarLandmarks', grabarLandmarks);
   }
 }

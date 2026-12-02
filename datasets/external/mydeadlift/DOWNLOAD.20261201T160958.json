@@ -1,0 +1,14 @@
+{
+  "dataset": "mydeadlift",
+  "page": "https://data.mendeley.com/datasets/w5prmmxyt9/1",
+  "license": "CC BY 4.0",
+  "downloaded_at": "2026-12-01T15:59:40+00:00",
+  "files": [
+    {
+      "url": "https://data.mendeley.com/public-files/datasets/w5prmmxyt9/files/ac917ab3-6840-4027-92b4-4ef1be885a43/file_downloaded",
+      "file": "mydeadlift\\original\\Extracted_keypoints.csv",
+      "bytes": 1395496,
+      "sha256": "1d823d39364f924c81a83f842264bd157c9eceb5c1a2fa683ee3e16a45679383"
+    }
+  ]
+}
