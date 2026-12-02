@@ -66,6 +66,7 @@ mismos pasos, pero no se usó en esa verificación.
 
 ## Documentación
 
+- **[docs/MANUAL.md](docs/MANUAL.md) — manual completo del proyecto (estado actual, verificado / experimental / pendiente); empezar aquí**
 - [ARCHITECTURE.md](ARCHITECTURE.md) — arquitectura vigente
 - [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) — registro de decisiones
 - [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) — etapas y criterios de salida
