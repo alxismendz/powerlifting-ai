@@ -14,12 +14,16 @@ recommended_view: lateral
 
 counter:
   signal: hip_angle
-  high: null          # posición de bloqueo – calibrar
-  low: null           # posición inicial con la barra en el suelo – calibrar
+  # EXPERIMENTAL (activado el 2026-12-01 a pedido del autor para la
+  # demostración). Solo segmenta repeticiones; no es un criterio de bloqueo
+  # IPF y no activa ningún veredicto técnico. Sin pruebas con el Redmi 13.
+  high: 155           # posición de bloqueo
+  low: 75             # posición inicial con la barra en el suelo
+  status: experimental
   rest_high: false    # el levantamiento empieza abajo (cadera flexionada)
   min_duration_s: 0.5
-  # Historial de calibración (no aplicado: high/low siguen en null).
-  # 2026-12-01, etapa 7: candidato experimental high=155, low=75 con
+  # Historial de calibración:
+  # 2026-12-01, etapa 7: candidato high=155, low=75 con
   #   MyDeadlift (191 videos, división por sujeto; datasets/reports/counter_deadlift.json):
   #   prueba 59/60 videos con conteo exacto. NO validado: cada video tiene
   #   exactamente 1 repetición (un contador que siempre diga 1 obtendría lo
@@ -42,8 +46,10 @@ rules:
     feature: knee_angle_at_lockout
     comparator: ">="
     threshold: null
+    draft_reference: 159   # borrador, NO decide (docs/11)
+    draft_reference_note: "p5 de 188 repeticiones de MyDeadlift (1 por video)"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.3, punto 2"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3, punto 2)"
     feedback_fail: "Bloquea las rodillas al final"
 
   - id: deadlift_hip_lockout
@@ -51,8 +57,10 @@ rules:
     feature: hip_angle_at_lockout
     comparator: ">="
     threshold: null
+    draft_reference: 168   # borrador, NO decide (docs/11)
+    draft_reference_note: "p5 de 188 repeticiones de MyDeadlift (1 por video)"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.3.1, punto 2"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3.1, punto 2)"
     feedback_fail: "Termina erguido, con la cadera completamente extendida"
 
   - id: deadlift_shoulders_back
@@ -60,8 +68,10 @@ rules:
     feature: shoulder_ahead_at_lockout
     comparator: "<="
     threshold: null
+    draft_reference: 0.0   # borrador, NO decide (docs/11)
+    draft_reference_note: "Geométrico (hombro no delante de la barra)"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.3, punto 2"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3, punto 2)"
     feedback_fail: "Lleva los hombros hacia atrás en el bloqueo"
 
   - id: deadlift_no_downward_movement
@@ -69,6 +79,8 @@ rules:
     feature: ascent_reversal
     comparator: "<="
     threshold: null
+    draft_reference: 0.042   # borrador, NO decide (docs/11)
+    draft_reference_note: "p95 (piso de ruido) de 188 repeticiones de MyDeadlift; puede no servir a 6–8 FPS"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.3.1, punto 1"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3.1, punto 1)"
     feedback_fail: "La barra descendió durante la subida"

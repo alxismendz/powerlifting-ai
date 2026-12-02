@@ -20,15 +20,25 @@ recommended_view: lateral
 # Señal usada para segmentar repeticiones (ángulo de rodilla, en grados).
 counter:
   signal: knee_angle
-  high: null          # umbral alto (posición de bloqueo) – calibrar
-  low: null           # umbral bajo (punto crítico) – calibrar
+  # EXPERIMENTAL (activado el 2026-12-01 a pedido del autor para la
+  # demostración). Solo segmenta repeticiones: 140° NO es un criterio de
+  # profundidad ni una regla IPF, y no activa ningún veredicto técnico.
+  high: 160           # umbral alto (posición de bloqueo)
+  low: 140            # umbral bajo (punto crítico)
+  status: experimental
   rest_high: true     # en reposo la rodilla está extendida (señal alta)
   min_duration_s: 0.5 # descarta oscilaciones breves (parámetro de señal)
-  # Historial de calibración (no aplicado: high/low siguen en null).
-  # 2026-12-01, etapa 7: mejor par high=160, low=140 con RepCount A (117 clips
+  # Evidencia disponible (no constituye validación):
+  # - RepCount A (prueba, 18 videos): MAE 3,17, exacto 5/18 (ver abajo).
+  # - Redmi 13, una persona, análisis sin conexión (docs/09): desarrollo 10/10;
+  #   prueba en diagonal 4/5 (no superada); protocolo v1 de perfil 5/5.
+  # - El contador en vivo elige la rodilla por confianza con histéresis y no
+  #   comprueba la vista lateral: usar el teléfono de perfil.
+  # Historial de calibración:
+  # 2026-12-01, etapa 7 (entonces no aplicado): mejor par high=160, low=140 con RepCount A (117 clips
   #   de calibración, 18 de prueba; datasets/reports/counter_squat.json). En
   #   prueba: MAE 3,17 repeticiones por video, exacto 5/18, OBO 0,50, F1 0,54.
-  #   Insuficiente para activarlo: videos de fitness desde cualquier ángulo,
+  #   Insuficiente para validarlo: videos de fitness desde cualquier ángulo,
   #   sin sujetos identificados y con clips del mismo video de YouTube en
   #   varias divisiones. 140° solo segmenta; no es un criterio de profundidad.
   # Ventanas para observar la posición inicial y final reales (P1/E5). No son
@@ -48,8 +58,10 @@ rules:
     feature: max_depth_offset
     comparator: ">"
     threshold: null   # p. ej. 0 + margen de tolerancia calibrado (centro articular ≠ pliegue)
+    draft_reference: null   # oculto: engañoso como referencia (valor y motivo en docs/11)
+    draft_reference_note: "Geométrico (cadera bajo rodilla); el p95 de 30 repeticiones propias es −0,155: el centro articular no es el pliegue"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.1, punto 3"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1, punto 3)"
     feedback_fail: "Falta profundidad: la cadera no bajó del nivel de la rodilla"
     feedback_pass: "Profundidad adecuada"
 
@@ -58,8 +70,10 @@ rules:
     feature: knee_angle_start
     comparator: ">="
     threshold: null
+    draft_reference: 163   # borrador, NO decide (docs/11)
+    draft_reference_note: "p5 de 30 repeticiones propias de perfil (Redmi 13), sin juez"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.1.1, punto 3"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1.1, punto 3)"
     feedback_fail: "Inicia con las rodillas completamente extendidas"
 
   - id: squat_lockout_end
@@ -67,8 +81,10 @@ rules:
     feature: knee_angle_end
     comparator: ">="
     threshold: null
+    draft_reference: 165   # borrador, NO decide (docs/11)
+    draft_reference_note: "p5 de 30 repeticiones propias de perfil (Redmi 13), sin juez"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.1.1, punto 3"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1.1, punto 3)"
     feedback_fail: "Termina con las rodillas completamente extendidas"
 
   - id: squat_no_downward_movement
@@ -76,8 +92,10 @@ rules:
     feature: ascent_reversal
     comparator: "<="
     threshold: null
+    draft_reference: 0.195   # borrador, NO decide (docs/11)
+    draft_reference_note: "p95 (piso de ruido) de 30 repeticiones propias"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.1.1"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1.1)"
     feedback_fail: "Se detectó un descenso durante la subida (doble rebote)"
 
   - id: squat_trunk_inclination
@@ -85,6 +103,8 @@ rules:
     feature: max_trunk_inclination
     comparator: "<="
     threshold: null
+    draft_reference: 50.9   # borrador, NO decide (docs/11)
+    draft_reference_note: "p95 de 30 repeticiones propias; no es un criterio de la literatura"
     kind: biomecanico
     source: "Literatura biomecánica (Cap. II, 2.1.3)"
     feedback_fail: "Inclinación del tronco elevada"

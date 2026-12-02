@@ -52,3 +52,32 @@ def test_empty_frame_is_safe():
     for ex in EXERCISES:
         res = create_analyzer(ex).process({}, 0.0)
         assert res.reps == 0 and res.metrics == {}
+
+
+def test_counter_status_is_explicit_and_consistent(tmp_path):
+    """El contador activado con datasets públicos se informa como experimental;
+    sin umbrales queda desactivado; nunca se acepta un estado desconocido."""
+    from pathlib import Path
+
+    import pytest
+
+    from core.exercises.base import ExerciseConfig
+
+    root = Path(__file__).resolve().parents[1] / "core" / "exercises"
+    assert ExerciseConfig.load(root / "squat" / "config.yaml").counter_status == "experimental"
+    assert ExerciseConfig.load(root / "deadlift" / "config.yaml").counter_status == "experimental"
+    assert ExerciseConfig.load(root / "bench_press" / "config.yaml").counter_status == "desactivado"
+
+    base = (root / "squat" / "config.yaml").read_text(encoding="utf-8")
+    bad = tmp_path / "bad.yaml"
+    bad.write_text(base.replace("status: experimental", "status: validadisimo"), encoding="utf-8")
+    with pytest.raises(ValueError):
+        ExerciseConfig.load(bad)
+
+
+def test_active_window_trims_idle_time():
+    cfg = replace(load_config("squat"), high=150.0, low=110.0)
+    s = _run_fake_squat(cfg).summary()
+    w = s["active_window"]
+    assert w is not None and w["start_t"] <= s["reps"][0]["start_t"] and w["end_t"] >= s["reps"][-1]["end_t"]
+    assert create_analyzer("squat").summary()["active_window"] is None  # sin repeticiones

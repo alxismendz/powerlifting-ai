@@ -67,13 +67,13 @@ se haya validado su precisión.
 | Comprobación de vista lateral (r ≤ 0,35) | Válida en la sesión del protocolo v1 | Límite definido con pocos datos; no está en la app |
 | Ángulos y otras variables en 2D | Se calculan y se guardan | Dependen de la vista; sin comparación con una referencia |
 | Conversión solapada de JPEG | Cuatro sesiones anteriores: 5,54–7,05 FPS. Una nueva: 8,14 FPS | Sin comparación controlada. No atribuir toda la diferencia al cambio ni afirmar que bastan para medir profundidad o tempo |
-| APK release | Compilado e instalado con la firma debug | **Falta probarlo.** No usarlo en la demostración hasta completar una sesión |
+| APK release | Compilado con la firma debug. **Se cerraba al abrirse** (R8 eliminó el constructor de `WorkDatabase_Impl`; 2026-12-01). Corrección con regla de R8 en `proguard-rules.pro`, pendiente de compilar y probar | **No usarlo en la demostración.** Usar el APK debug (`03b9870`, SHA-256 `2212ba6e…`), que se abre y completó sesiones reales |
 
 ### Pendientes de validación o definición
 
 | Elemento | Estado |
 |---|---|
-| Conteo en vivo (tres ejercicios) | Desactivado: `high` y `low` en `null` |
+| Conteo en vivo | **Sentadilla (160/140) y peso muerto (155/75) activados como experimentales** el 2026-12-01 a pedido del autor (`counter_status: experimental`). Press de banca sigue desactivado (sin datos). Ningún contador está validado |
 | Reglas técnicas: 5 de sentadilla, 4 de press de banca y 4 de peso muerto | Las 13 tienen el umbral en `null`: no emiten veredictos |
 | Criterios reglamentarios | Edición del Reglamento IPF por definir. Las referencias de los `config.yaml` no están verificadas y no deben presentarse como definitivas |
 | Press de banca y peso muerto con el teléfono | Sin sesiones revisadas en la base de prueba |
@@ -98,7 +98,7 @@ profundidad con precisión o cuenta repeticiones en vivo.
 
 ## 4. Comprobación pendiente tras el reinicio
 
-Completar con una sesión del APK release y el servidor actual. No marcar como verificado
+Completar con una sesión del APK **debug** (`03b9870`) y el servidor actual (la release falla al abrirse). No marcar como verificado
 nada que no conste en los logs, la base o la grabación.
 
 | Comprobación | Evidencia necesaria | Resultado |

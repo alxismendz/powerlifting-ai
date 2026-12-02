@@ -8,6 +8,7 @@ import '../config/ajustes_conexion.dart';
 import '../red/cliente_api.dart';
 import '../red/protocolo.dart';
 import '../tema/paleta.dart';
+import 'pantalla_guia_metricas.dart';
 import 'pantalla_historial.dart';
 import 'pantalla_modo_local.dart';
 import 'pantalla_sesion_remota.dart';
@@ -138,7 +139,10 @@ class _PantallaConexionState extends State<PantallaConexion> {
       body: a == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+              // Margen inferior con la barra de navegación de Android
+              // (edge-to-edge): evita que tape el último botón.
+              padding: EdgeInsets.fromLTRB(
+                  16, 8, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [
                 _encabezadoSeccion(
                   'Conexión',
@@ -167,7 +171,6 @@ class _PantallaConexionState extends State<PantallaConexion> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              flex: 3,
                               child: TextField(
                                 controller: _controladorHost,
                                 keyboardType: TextInputType.url,
@@ -179,12 +182,20 @@ class _PantallaConexionState extends State<PantallaConexion> {
                               ),
                             ),
                             const SizedBox(width: 10),
-                            Expanded(
+                            // Ancho fijo: con Expanded el campo quedaba
+                            // demasiado estrecho y el puerto se cortaba.
+                            SizedBox(
+                              width: 104,
                               child: TextField(
                                 controller: _controladorPuerto,
                                 keyboardType: TextInputType.number,
-                                decoration:
-                                    const InputDecoration(labelText: 'Puerto'),
+                                maxLength: 5,
+                                decoration: const InputDecoration(
+                                  labelText: 'Puerto',
+                                  counterText: '',
+                                  contentPadding: EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 16),
+                                ),
                               ),
                             ),
                           ],
@@ -305,6 +316,16 @@ class _PantallaConexionState extends State<PantallaConexion> {
                   ),
                   icon: const Icon(Icons.center_focus_strong),
                   label: const Text('Abrir vista previa de pose'),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (_) =>
+                            PantallaGuiaMetricas(ejercicioInicial: _ejercicio)),
+                  ),
+                  icon: const Icon(Icons.help_outline),
+                  label: const Text('Cómo leer el análisis'),
                 ),
                 const SizedBox(height: 8),
                 const Text(

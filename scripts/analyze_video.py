@@ -113,7 +113,7 @@ def main() -> None:
     paths = result.write(out)
     s = result.summary
     print(f"Fotogramas: {s['frames']} | con pose: {s['detection_rate']:.1%} | repeticiones: {s['repetitions']}"
-          f" | conteo {'activo' if s['counter_enabled'] else 'desactivado (umbrales null)'}")
+          f" | conteo {s.get('counter_status', 'activo') if s['counter_enabled'] else 'desactivado (umbrales null)'}")
     for name, p in paths.items():
         print(f"  {name}: {p}")
 
