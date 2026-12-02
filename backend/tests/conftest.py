@@ -28,3 +28,21 @@ def jpeg_bytes() -> bytes:
     ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 70])
     assert ok
     return buf.tobytes()
+
+
+@pytest.fixture(autouse=True)
+def _sin_espera_inicial(request, monkeypatch):
+    """Las secuencias sintéticas empiezan a moverse en t=0. La espera inicial
+    (arm_s) se prueba aparte (marca ``espera``); en el resto se desactiva."""
+    if request.node.get_closest_marker("espera"):
+        return
+    from dataclasses import replace
+
+    from core.exercises.base import ExerciseConfig
+
+    original = ExerciseConfig.load.__func__
+
+    def load(cls, path):
+        return replace(original(cls, path), arm_s=0.0)
+
+    monkeypatch.setattr(ExerciseConfig, "load", classmethod(load))

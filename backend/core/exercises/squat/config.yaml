@@ -46,6 +46,12 @@ counter:
   # ángulo). Valor inicial de 1 s, a revisar con las grabaciones reales.
   pre_window_s: 1.0
   post_window_s: 1.0
+  # Espera inicial (arm_s): el contador se arma tras arm_s segundos seguidos
+  # con la rodilla en reposo (>= high). DESACTIVADA (0.0). Prueba sin conexión
+  # 2026-12-02, 11 sesiones laterales propias (5 reales c/u), docs/12:
+  #   fijado antes: high=160 + arm_s=2.0 -> NO superado (7/11; empeora d8a91d77 y 8eebca8d).
+  #   exploratorio: high=150 + arm_s=2.0 -> 10/11, error total 2 (sin validar).
+  arm_s: 0.0
 
 # Fase excéntrica/concéntrica a partir de la velocidad de la señal.
 direction:
