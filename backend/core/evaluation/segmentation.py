@@ -34,6 +34,7 @@ class SegmentationConfig:
     descending_is_eccentric: bool = True
     pre_window_s: float = 0.0
     post_window_s: float = 0.0
+    arm_s: float = 0.0  # espera inicial (ver RepetitionCounter)
 
 
 @dataclass
@@ -48,7 +49,7 @@ class PhaseSegmenter:
         self.config = config
         self.counter = RepetitionCounter(
             config.high, config.low, config.rest_high, config.min_duration_s,
-            config.pre_window_s, config.post_window_s,
+            config.pre_window_s, config.post_window_s, config.arm_s,
         )
         self.direction = MotionDirection(config.deadband_per_s, config.descending_is_eccentric)
         self._velocity = Differentiator()

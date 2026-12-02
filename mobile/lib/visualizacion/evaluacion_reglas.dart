@@ -185,9 +185,9 @@ class EscalaRegla extends StatelessWidget {
         ]),
         if (regla.umbral == null && regla.referenciaBorrador != null) ...[
           Text(
-              'Umbral de muestreo (línea gris): ${regla.comparador} '
+              'Referencia muestral (línea gris): ${regla.comparador} '
               '${info?.formatear(regla.referenciaBorrador) ?? regla.referenciaBorrador!.toStringAsFixed(2)} · '
-              'referencia de muestra, sin veredicto',
+              'sin validar; no se usa para evaluar',
               style: const TextStyle(fontSize: 11.5, color: colorAdvertencia)),
           if (regla.notaBorrador.isNotEmpty)
             Text(regla.notaBorrador, style: const TextStyle(fontSize: 11, color: textoSecundario, height: 1.3)),

@@ -46,6 +46,12 @@ counter:
   # ángulo). Valor inicial de 1 s, a revisar con las grabaciones reales.
   pre_window_s: 1.0
   post_window_s: 1.0
+  # Espera inicial (arm_s): el contador se arma tras arm_s segundos seguidos
+  # con la rodilla en reposo (>= high). DESACTIVADA (0.0). Prueba sin conexión
+  # 2026-12-02, 11 sesiones laterales propias (5 reales c/u), docs/12:
+  #   fijado antes: high=160 + arm_s=2.0 -> NO superado (7/11; empeora d8a91d77 y 8eebca8d).
+  #   exploratorio: high=150 + arm_s=2.0 -> 10/11, error total 2 (sin validar).
+  arm_s: 0.0
 
 # Fase excéntrica/concéntrica a partir de la velocidad de la señal.
 direction:
@@ -58,7 +64,7 @@ rules:
     feature: max_depth_offset
     comparator: ">"
     threshold: null   # p. ej. 0 + margen de tolerancia calibrado (centro articular ≠ pliegue)
-    draft_reference: 0.0   # registrado (docs/11); ver la limitación en la nota
+    draft_reference: 0.0   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "Geométrico (cadera bajo rodilla); el p95 de 30 repeticiones propias es −0,155: el centro articular no es el pliegue"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1, punto 3)"
@@ -69,8 +75,9 @@ rules:
     description: Rodillas bloqueadas al inicio
     feature: knee_angle_start
     comparator: ">="
-    threshold: null
-    draft_reference: 163   # borrador, NO decide (docs/11)
+    threshold: 163   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
+    draft_reference: 163   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p5 de 30 repeticiones propias de perfil (Redmi 13), sin juez"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1.1, punto 3)"
@@ -80,8 +87,9 @@ rules:
     description: Rodillas bloqueadas al final
     feature: knee_angle_end
     comparator: ">="
-    threshold: null
-    draft_reference: 165   # borrador, NO decide (docs/11)
+    threshold: 165   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
+    draft_reference: 165   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p5 de 30 repeticiones propias de perfil (Redmi 13), sin juez"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1.1, punto 3)"
@@ -91,8 +99,9 @@ rules:
     description: Sin movimiento descendente durante la subida
     feature: ascent_reversal
     comparator: "<="
-    threshold: null
-    draft_reference: 0.195   # borrador, NO decide (docs/11)
+    threshold: 0.195   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
+    draft_reference: 0.195   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p95 (piso de ruido) de 30 repeticiones propias"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1.1)"
@@ -102,8 +111,9 @@ rules:
     description: Inclinación máxima del tronco (criterio biomecánico, no reglamentario)
     feature: max_trunk_inclination
     comparator: "<="
-    threshold: null
-    draft_reference: 50.9   # borrador, NO decide (docs/11)
+    threshold: 50.9   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
+    draft_reference: 50.9   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p95 de 30 repeticiones propias; no es un criterio de la literatura"
     kind: biomecanico
     source: "Literatura biomecánica (Cap. II, 2.1.3)"

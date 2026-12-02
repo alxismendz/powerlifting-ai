@@ -92,6 +92,12 @@ class RepetitionCounter:
     inicial y final (p. ej. el máximo del ángulo); no son criterios técnicos.
     La repetición se cuenta en el cruce (``count``) y se entrega completa al
     cerrar la ventana final, o antes si empieza la siguiente repetición.
+
+    Espera inicial (``arm_s``): el contador solo se arma cuando la señal pasa
+    ``arm_s`` segundos seguidos en la zona de reposo (persona quieta en la
+    posición inicial). Antes de armarse no empieza ninguna repetición, para no
+    contar los movimientos al colocarse. Un fotograma sin señal reinicia la
+    espera. ``arm_s = 0`` desactiva la espera (comportamiento anterior).
     """
 
     def __init__(
@@ -102,6 +108,7 @@ class RepetitionCounter:
         min_duration_s: float = 0.0,
         pre_window_s: float = 0.0,
         post_window_s: float = 0.0,
+        arm_s: float = 0.0,
     ) -> None:
         self.high = high
         self.low = low
@@ -109,6 +116,9 @@ class RepetitionCounter:
         self.min_duration_s = min_duration_s
         self.pre_window_s = pre_window_s
         self.post_window_s = post_window_s
+        self.arm_s = arm_s
+        self._armed = arm_s <= 0
+        self._arm_since: float | None = None
         self.count = 0
         self.reps: list[Repetition] = []
         self._state = CounterState.REST
@@ -126,6 +136,11 @@ class RepetitionCounter:
     @property
     def state(self) -> str:
         return self._state.value
+
+    @property
+    def armed(self) -> bool:
+        """False mientras dura la espera inicial."""
+        return self._armed
 
     @property
     def pending(self) -> bool:
@@ -158,6 +173,19 @@ class RepetitionCounter:
     def update(self, value: float | None, t: float, sample: dict | None = None) -> Repetition | None:
         """Procesa una muestra; devuelve la repetición si acaba de completarse."""
         if not self.enabled:
+            return None
+        if not self._armed:
+            if value is None or self._away(value):
+                self._arm_since = None
+                return None
+            if self._arm_since is None:
+                self._arm_since = t
+            if sample is not None:  # reposo inicial: sirve de ventana previa
+                self._rest_buffer.append(sample)
+                while self._rest_buffer and t - self._rest_buffer[0]["t"] > self.pre_window_s:
+                    self._rest_buffer.pop(0)
+            if t - self._arm_since >= self.arm_s:
+                self._armed = True
             return None
         done: Repetition | None = None
         if self._state == CounterState.FINISHING:
