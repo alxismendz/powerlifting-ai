@@ -69,7 +69,8 @@ rules:
     description: Rodillas bloqueadas al inicio
     feature: knee_angle_start
     comparator: ">="
-    threshold: null
+    threshold: 163   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
     draft_reference: 163   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p5 de 30 repeticiones propias de perfil (Redmi 13), sin juez"
     kind: reglamentario
@@ -80,7 +81,8 @@ rules:
     description: Rodillas bloqueadas al final
     feature: knee_angle_end
     comparator: ">="
-    threshold: null
+    threshold: 165   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
     draft_reference: 165   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p5 de 30 repeticiones propias de perfil (Redmi 13), sin juez"
     kind: reglamentario
@@ -91,7 +93,8 @@ rules:
     description: Sin movimiento descendente durante la subida
     feature: ascent_reversal
     comparator: "<="
-    threshold: null
+    threshold: 0.195   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
     draft_reference: 0.195   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p95 (piso de ruido) de 30 repeticiones propias"
     kind: reglamentario
@@ -102,7 +105,8 @@ rules:
     description: Inclinación máxima del tronco (criterio biomecánico, no reglamentario)
     feature: max_trunk_inclination
     comparator: "<="
-    threshold: null
+    threshold: 50.9   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
     draft_reference: 50.9   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p95 de 30 repeticiones propias; no es un criterio de la literatura"
     kind: biomecanico

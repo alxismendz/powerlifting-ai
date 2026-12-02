@@ -56,7 +56,8 @@ rules:
     description: Codos al nivel del hombro o por debajo en el punto crítico
     feature: max_elbow_below_shoulder
     comparator: ">="
-    threshold: null
+    threshold: 0.0   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
     draft_reference: 0.0   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "Geométrico (codo bajo hombro); criterio IPF sin confirmar"
     kind: reglamentario

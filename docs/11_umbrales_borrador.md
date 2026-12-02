@@ -55,3 +55,13 @@ incluidos `squat_depth` (0,0), `bench_lockout` (137), `bench_pause` (0,31 s) y `
 de una muestra de repeticiones de referencia, **sin validación externa y sin veredicto**. Las
 limitaciones de la columna "Problema" se mantienen en `draft_reference_note` y se muestran junto
 a cada valor. En el código interno el estado sigue llamándose `borrador`.
+
+## Activación de 9 umbrales sin validar (2026-12-02, decisión del autor)
+El autor eligió activar como umbral (`threshold`, con `threshold_status: borrador`) 9 de los 13
+valores: `squat_lockout_start` 163, `squat_lockout_end` 165, `squat_no_downward_movement` 0,195,
+`squat_trunk_inclination` 50,9, `bench_elbow_depth` 0,0, `deadlift_knee_lockout` 159,
+`deadlift_hip_lockout` 168, `deadlift_shoulders_back` 0,0 y `deadlift_no_downward_movement` 0,042.
+Desde ahora la app emite "Corregir"/"Mantener" para ellas, **siempre con la etiqueta "Umbral sin
+validar"**. Siguen sin umbral, solo como referencia muestral: `squat_depth`, `bench_lockout`,
+`bench_pause` y `bench_symmetry` (motivos en la columna "Problema"). Esta decisión sustituye la
+condición 7 del autor solo para esas 9 reglas; los puntos 1–4 de "Qué falta" siguen pendientes.

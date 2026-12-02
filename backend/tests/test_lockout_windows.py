@@ -43,7 +43,8 @@ def test_without_windows_lockout_is_not_evaluable():
     f = an.rep_results[0]["features"]
     assert f["knee_angle_start"] is None
     rules = {r["rule_id"]: r["status"] for r in an.rep_results[0]["rules"]}
-    assert rules["squat_lockout_start"] == "no_configurado"  # umbral null: no se evalúa
+    # Con umbral activo, una medida ausente da "no_evaluable" (nunca un veredicto).
+    assert rules["squat_lockout_start"] == "no_evaluable"
 
 
 def test_pending_rep_is_delivered_on_flush():

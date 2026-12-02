@@ -45,7 +45,8 @@ rules:
     description: Rodillas bloqueadas en la posición final
     feature: knee_angle_at_lockout
     comparator: ">="
-    threshold: null
+    threshold: 159   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
     draft_reference: 159   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p5 de 188 repeticiones de MyDeadlift (1 por video)"
     kind: reglamentario
@@ -56,7 +57,8 @@ rules:
     description: Posición erguida (cadera extendida) en la posición final
     feature: hip_angle_at_lockout
     comparator: ">="
-    threshold: null
+    threshold: 168   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
     draft_reference: 168   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p5 de 188 repeticiones de MyDeadlift (1 por video)"
     kind: reglamentario
@@ -67,7 +69,8 @@ rules:
     description: Hombros hacia atrás (deltoides detrás de la proyección de la barra)
     feature: shoulder_ahead_at_lockout
     comparator: "<="
-    threshold: null
+    threshold: 0.0   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
     draft_reference: 0.0   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "Geométrico (hombro no delante de la barra)"
     kind: reglamentario
@@ -78,7 +81,8 @@ rules:
     description: Sin movimiento descendente de la barra antes de la posición final
     feature: ascent_reversal
     comparator: "<="
-    threshold: null
+    threshold: 0.042   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
     draft_reference: 0.042   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p95 (piso de ruido) de 188 repeticiones de MyDeadlift; puede no servir a 6–8 FPS"
     kind: reglamentario
