@@ -58,7 +58,7 @@ rules:
     feature: max_depth_offset
     comparator: ">"
     threshold: null   # p. ej. 0 + margen de tolerancia calibrado (centro articular ≠ pliegue)
-    draft_reference: null   # oculto: engañoso como referencia (valor y motivo en docs/11)
+    draft_reference: 0.0   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "Geométrico (cadera bajo rodilla); el p95 de 30 repeticiones propias es −0,155: el centro articular no es el pliegue"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1, punto 3)"
@@ -70,7 +70,7 @@ rules:
     feature: knee_angle_start
     comparator: ">="
     threshold: null
-    draft_reference: 163   # borrador, NO decide (docs/11)
+    draft_reference: 163   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p5 de 30 repeticiones propias de perfil (Redmi 13), sin juez"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1.1, punto 3)"
@@ -81,7 +81,7 @@ rules:
     feature: knee_angle_end
     comparator: ">="
     threshold: null
-    draft_reference: 165   # borrador, NO decide (docs/11)
+    draft_reference: 165   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p5 de 30 repeticiones propias de perfil (Redmi 13), sin juez"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1.1, punto 3)"
@@ -92,7 +92,7 @@ rules:
     feature: ascent_reversal
     comparator: "<="
     threshold: null
-    draft_reference: 0.195   # borrador, NO decide (docs/11)
+    draft_reference: 0.195   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p95 (piso de ruido) de 30 repeticiones propias"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1.1)"
@@ -103,7 +103,7 @@ rules:
     feature: max_trunk_inclination
     comparator: "<="
     threshold: null
-    draft_reference: 50.9   # borrador, NO decide (docs/11)
+    draft_reference: 50.9   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p95 de 30 repeticiones propias; no es un criterio de la literatura"
     kind: biomecanico
     source: "Literatura biomecánica (Cap. II, 2.1.3)"

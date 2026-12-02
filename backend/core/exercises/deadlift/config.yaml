@@ -46,7 +46,7 @@ rules:
     feature: knee_angle_at_lockout
     comparator: ">="
     threshold: null
-    draft_reference: 159   # borrador, NO decide (docs/11)
+    draft_reference: 159   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p5 de 188 repeticiones de MyDeadlift (1 por video)"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3, punto 2)"
@@ -57,7 +57,7 @@ rules:
     feature: hip_angle_at_lockout
     comparator: ">="
     threshold: null
-    draft_reference: 168   # borrador, NO decide (docs/11)
+    draft_reference: 168   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p5 de 188 repeticiones de MyDeadlift (1 por video)"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3.1, punto 2)"
@@ -68,7 +68,7 @@ rules:
     feature: shoulder_ahead_at_lockout
     comparator: "<="
     threshold: null
-    draft_reference: 0.0   # borrador, NO decide (docs/11)
+    draft_reference: 0.0   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "Geométrico (hombro no delante de la barra)"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3, punto 2)"
@@ -79,7 +79,7 @@ rules:
     feature: ascent_reversal
     comparator: "<="
     threshold: null
-    draft_reference: 0.042   # borrador, NO decide (docs/11)
+    draft_reference: 0.042   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p95 (piso de ruido) de 188 repeticiones de MyDeadlift; puede no servir a 6–8 FPS"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3.1, punto 1)"

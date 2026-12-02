@@ -264,7 +264,7 @@ void main() {
     expect(obs.first.tipo, TipoObservacion.corregir);
     expect(obs.first.borrador, isTrue);
     await t.pumpWidget(_app(const Scaffold(body: EscalaRegla(regla: regla))));
-    expect(find.text('Borrador, no validado'), findsOneWidget);
+    expect(find.text('Umbral sin validar'), findsOneWidget);
   });
 
   testWidgets('referencia borrador: se dibuja y no da veredicto', (t) async {
@@ -276,7 +276,7 @@ void main() {
     });
     expect(regla.referenciaBorrador, 165.0);
     await t.pumpWidget(_app(Scaffold(body: EscalaRegla(regla: regla))));
-    expect(find.textContaining('borrador, no evaluado'), findsOneWidget);
+    expect(find.textContaining('sin validar; no se usa para evaluar'), findsOneWidget);
     expect(find.text('Calibrado con videos públicos; sin validar.'), findsOneWidget);
     expect(find.text('Cumple'), findsNothing);
     expect(find.text('No cumple'), findsNothing);

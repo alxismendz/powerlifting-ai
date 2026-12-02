@@ -263,7 +263,7 @@ class _PintorComparacion extends CustomPainter {
       for (var x = area.left; x < area.right; x += 6) {
         canvas.drawLine(Offset(x, yr), Offset(math.min(x + 3, area.right), yr), gris);
       }
-      final tr = _t('referencia borrador ${info.formatear(ref)}');
+      final tr = _t('ref. muestral ${info.formatear(ref)}');
       tr.paint(canvas, Offset(area.left + 2, yr + 1));
     }
   }
@@ -287,7 +287,7 @@ class EtiquetaBorrador extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: colorAdvertencia),
         ),
-        child: const Text('Borrador, no validado',
+        child: const Text('Umbral sin validar',
             style: TextStyle(fontSize: 10.5, color: colorAdvertencia, fontWeight: FontWeight.w600)),
       );
 }
