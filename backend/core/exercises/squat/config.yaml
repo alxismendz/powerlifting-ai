@@ -58,7 +58,7 @@ rules:
     feature: max_depth_offset
     comparator: ">"
     threshold: null   # p. ej. 0 + margen de tolerancia calibrado (centro articular ≠ pliegue)
-    draft_reference: 0.0   # borrador, NO decide (docs/11)
+    draft_reference: null   # oculto: engañoso como referencia (valor y motivo en docs/11)
     draft_reference_note: "Geométrico (cadera bajo rodilla); el p95 de 30 repeticiones propias es −0,155: el centro articular no es el pliegue"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1, punto 3)"

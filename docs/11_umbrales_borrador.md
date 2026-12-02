@@ -46,3 +46,8 @@ No se cita ninguna edición del Reglamento IPF: la edición está por definir.
 3. Protocolo fijado antes de grabar, con varias personas (con consentimiento) y sesiones nuevas.
 4. Para profundidad: un margen entre el centro articular estimado y el pliegue de la cadera,
    medido contra una referencia.
+
+## Referencias ocultas en la app
+`squat_depth`, `bench_lockout`, `bench_pause` y `bench_symmetry` tienen `draft_reference: null`
+en los `config.yaml`: como línea de referencia inducirían a error (ver la columna "Problema").
+Sus valores calculados quedan solo en esta tabla.
