@@ -6,7 +6,7 @@ artificial y estimación de pose humana.**
 | Dato | Valor |
 |---|---|
 | Fecha de este manual | 2026-12-02 |
-| Commit base revisado | `c930f62` de la rama `etapa-6/continuacion` (actualizado el 2026-12-02, 02:25 UTC) |
+| Commit base revisado | `b923402` de la rama `etapa-6/continuacion` (actualizado el 2026-12-02, 02:30 UTC) |
 | Guía de operación de la laptop | [`docs/13_estado_y_guia_operacion.md`](13_estado_y_guia_operacion.md): rutas exactas, procesos y "Si algo falla" detallado |
 | Repositorio | `github.com/alxismendz/powerlifting-ai` |
 | Tipo de proyecto | Trabajo de grado, Universidad Técnica del Norte (UTN), Carrera de Telecomunicaciones |
@@ -19,8 +19,8 @@ artificial y estimación de pose humana.**
 >
 > ```bash
 > git fetch origin
-> git log --oneline c930f62..origin/etapa-6/continuacion   # cambios posteriores a este manual
-> git diff --stat c930f62 origin/etapa-6/continuacion
+> git log --oneline b923402..origin/etapa-6/continuacion   # cambios posteriores a este manual
+> git diff --stat b923402 origin/etapa-6/continuacion
 > ```
 >
 > **Si algo se rompe**, vaya directo a la sección [11.5 Si algo falla](#115-si-algo-falla-guía-de-recuperación).
@@ -154,7 +154,7 @@ anteriores de la misma etiqueta: "borrador" (hasta `af77027`) y "umbral de muest
 
 ## 3. Resumen del estado actual
 
-Estado en `c930f62` (2026-12-02, ~02:25 UTC).
+Estado en `b923402` (2026-12-02, ~02:30 UTC).
 
 ### Verificado (funcionamiento)
 
@@ -175,7 +175,7 @@ Estado en `c930f62` (2026-12-02, ~02:25 UTC).
 
 | Elemento | Estado |
 |---|---|
-| Contador de **sentadilla** (rodilla, `high=160`, `low=140`) | Activado el 01/12/2026 a pedido del autor, `status: experimental`. Desde `8a58358` (02/12): **`high=150`, `low=140`, espera inicial `arm_s=2.0`**, en **prueba prospectiva** (sección 8.1). Antes, con 160 sin espera: 6 de 9 sesiones laterales de 5 exactas (41 contadas de 45) |
+| Contador de **sentadilla** (rodilla, `high=160`, `low=140`) | Activado el 01/12/2026 a pedido del autor, `status: experimental`. Desde `8a58358` (02/12): **`high=150`, `low=140`, espera inicial `arm_s=2.0`**, **superó la prueba prospectiva** con un sujeto: 5 de 5 sesiones exactas, 25 de 25, error 0 (sección 8.1). Sigue siendo **experimental, no validado**. Antes, con 160 sin espera: 6 de 9 sesiones laterales de 5 exactas (41 contadas de 45) |
 | Contador de **peso muerto** (cadera, `high=155`, `low=75`) | Activado el 01/12/2026, `status: experimental`; **sin pruebas con el teléfono** |
 | Comprobación de vista lateral (`r ≤ 0,35`) | Definida con pocos datos; usada en el protocolo sin conexión, no en la app |
 | Variables 2D (ángulos, profundidad relativa, inclinación del tronco) | Se calculan y se muestran; sin comparación con una referencia |
@@ -456,8 +456,14 @@ lateral: el teléfono debe estar de perfil.
    repeticiones, **al menos 4 exactas y error total ≤ 2**. Al grabar, quedarse ~3 s quieto
    de pie antes de empezar. **Instalado** en `8a58358` (servidor reiniciado). Cuentan las
    **primeras 5 sesiones laterales de 5 repeticiones grabadas después de las 21:11:35 hora
-   local (02:11:35 UTC del 02/12)**. El resultado se registrará en `docs/12`/`docs/13`;
-   compruebe `git log` antes de citarlo.
+   local (02:11:35 UTC del 02/12)**.
+
+   **Resultado (`9dd48f5`, registrado en `docs/12` y `docs/13`): superada.** Las 5 sesiones
+   (`a83b64d3`, `f090d4d0`, `c3d28088`, `c57a1d42`, `f429f10f`) contaron **5 de 5 cada una:
+   25 de 25, error total 0**. Una sesión extra fuera de la prueba (`b11e12f2`) también dio 5.
+   Redacción correcta para la tesis: **"experimental; superó una prueba prospectiva con un
+   sujeto"**, no "validado". Sigue faltando probarlo con otras personas, otras vistas y otros
+   lugares, y comparar cada intervalo con el video (solo se comparó el total).
 5. **Regla de inclusión de la muestra:** a partir de esa prueba, **toda grabación lateral de
    5 repeticiones entra en la muestra, salga bien o mal**; no se eligen sesiones después de
    ver los resultados. Las sesiones anteriores ya vistas son de desarrollo.
@@ -572,6 +578,8 @@ anotado por tiempos. **Nada de esto es una validación.**
 | `76f7c38c…`, `8eebca8d…` | 02/12 | Perfil, contador en vivo | 5/5 y 5/5 | Desarrollo |
 | 2 sesiones de las 20:43 (hora local) | 02/12 | Perfil, 9 umbrales activos | 5/5 y 5/5; 39 de 40 evaluaciones "Mantener"; 7,9 FPS en la primera | El único "Corregir": tronco 52,5° (rep. 3) |
 | `65ec2011…` | 01/12 | Primera sesión con la app nueva | Los tres límites cuentan 9 | **Excluida**: total real dudoso |
+| `a83b64d3…`, `f090d4d0…`, `c3d28088…`, `c57a1d42…`, `f429f10f…` | 02/12 (después de 21:11:35 hora local) | Perfil, `high=150` + espera 2 s | 5/5 en las cinco (25 de 25) | **Prueba prospectiva superada** (sección 8.1) |
+| `b11e12f2…` | 02/12 | Ídem, fuera de la prueba | 5/5 | Adicional |
 
 **Contador en vivo antes del cambio a 150 + 2 s:** 6 de 9 sesiones laterales de 5
 exactas (41 contadas de 45 reales). Todas son de desarrollo: se vieron antes de fijar el
@@ -582,10 +590,6 @@ conversión a JPEG en el teléfono (55–126 ms); la inferencia en la laptop tar
 enchufada y en modo "Performance" (en batería/"Silent" se triplica). Falta confirmar si el
 panel en vivo plegado explica las sesiones más rápidas. Hay retraso visual del esqueleto en movimientos rápidos. Con
 estos FPS, no se puede afirmar que bastan para medir profundidad o tempo.
-
-> **En curso (02/12/2026):** prueba prospectiva de `high=150` + espera de 2 s con las primeras
-> 5 sesiones laterales de 5 grabadas después de las 21:11:35 hora local (criterio en la
-> sección 8.1). Revise `git log c930f62..` para ver los resultados.
 
 ---
 
@@ -731,7 +735,7 @@ servidor; la app no necesita reinstalarse.
 
 #### Si se pierde el contexto de una sesión asistida
 
-1. Leer este manual, `docs/13_estado_y_guia_operacion.md` y `git log --oneline c930f62..origin/etapa-6/continuacion`.
+1. Leer este manual, `docs/13_estado_y_guia_operacion.md` y `git log --oneline b923402..origin/etapa-6/continuacion`.
 2. Revisar los PR abiertos (sección 14) y `docs/07`–`docs/12`.
 3. Comprobar en la laptop qué commit ejecuta el servidor (`git -C <worktree> log -1`) y qué
    APK está instalado, antes de cambiar nada.
@@ -806,7 +810,7 @@ en Windows.
 |---|---|---|
 | `main` | Solo el commit inicial del repositorio | No contiene el código; no sobrescribir |
 | `etapa-5/refactor` | Refactorización: núcleo `core`, evaluación en 4 componentes (head `63a97e1`) | Base de la etapa 6 |
-| **`etapa-6/continuacion`** | **Rama de trabajo principal** (head `c930f62` el 02/12/2026) | Activa |
+| **`etapa-6/continuacion`** | **Rama de trabajo principal** (head `b923402` el 02/12/2026) | Activa |
 | `claude/project-thread-*` | Ramas de trabajo de sesiones asistidas; se integran en `etapa-6/continuacion` | Temporales |
 
 | PR | Dirección | Estado |
@@ -828,7 +832,8 @@ Commits de referencia en `etapa-6/continuacion` (útiles para volver atrás):
 | `87f5317` | Ícono nuevo de la app (PAI, adaptable) |
 | `86d7eb6` | 9 umbrales activos sin validar (decisión del autor) |
 | `5829fdf` | Espera inicial `arm_s` implementada, desactivada (`arm_s: 0.0`, `high: 160`) |
-| `8a58358` / `c930f62` | Sentadilla con `high: 150` + `arm_s: 2.0` (en prueba prospectiva); guía `docs/13` |
+| `8a58358` / `c930f62` | Sentadilla con `high: 150` + `arm_s: 2.0`; guía `docs/13` |
+| `b923402` | Resultado de la prueba prospectiva: 5/5 sesiones exactas, error 0 |
 
 La versión original v0.2.0 (ZIP del autor) es el punto de partida histórico; la auditoría
 (`docs/01_auditoria.md`) registra sus problemas P1–P24.
@@ -898,7 +903,7 @@ consentimientos, fecha de presentación.
 Orden de lectura recomendado:
 
 1. Este manual (`docs/MANUAL.md`).
-2. `git log --oneline c930f62..origin/etapa-6/continuacion` para ver qué cambió después, y `docs/13` para operar la laptop.
+2. `git log --oneline b923402..origin/etapa-6/continuacion` para ver qué cambió después, y `docs/13` para operar la laptop.
 3. `backend/core/pipeline.py` → `backend/core/exercises/base.py` → `backend/core/exercises/squat/{metrics,features}.py` y `config.yaml`.
 4. `backend/core/biomechanics/phases.py` (contador y ventanas) y `backend/core/evaluation/rules.py` (motor de reglas).
 5. `backend/app/api/ws_stream.py` y `backend/app/services/stream_session.py` (vivo).
@@ -907,8 +912,8 @@ Orden de lectura recomendado:
 
 Preguntas útiles para la IA:
 
-- "¿Qué reglas tienen `threshold` distinto de `null` en los `config.yaml` actuales?" (respuesta esperada en `c930f62`: las 9 de la sección 8.2, todas con `threshold_status: borrador`).
-- "¿Qué cambió en los contadores o en las reglas desde `c930f62`? ¿Se superó el criterio de las 5 sesiones nuevas?"
+- "¿Qué reglas tienen `threshold` distinto de `null` en los `config.yaml` actuales?" (respuesta esperada en `b923402`: las 9 de la sección 8.2, todas con `threshold_status: borrador`).
+- "¿Qué cambió en los contadores o en las reglas desde `b923402`?"
 - "¿Qué afirmaciones de los documentos no están respaldadas por una prueba, un log o un commit?"
 - "¿Qué falta para cumplir el OB.3 (validación frente a un criterio de referencia)?"
 
