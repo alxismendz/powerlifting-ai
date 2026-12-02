@@ -6,7 +6,8 @@ artificial y estimación de pose humana.**
 | Dato | Valor |
 |---|---|
 | Fecha de este manual | 2026-12-02 |
-| Commit base revisado | `5829fdf` de la rama `etapa-6/continuacion` (actualizado el 2026-12-02, 02:20 UTC) |
+| Commit base revisado | `c930f62` de la rama `etapa-6/continuacion` (actualizado el 2026-12-02, 02:25 UTC) |
+| Guía de operación de la laptop | [`docs/13_estado_y_guia_operacion.md`](13_estado_y_guia_operacion.md): rutas exactas, procesos y "Si algo falla" detallado |
 | Repositorio | `github.com/alxismendz/powerlifting-ai` |
 | Tipo de proyecto | Trabajo de grado, Universidad Técnica del Norte (UTN), Carrera de Telecomunicaciones |
 | Autor | Alexis Daniel Méndez Rodríguez |
@@ -18,8 +19,8 @@ artificial y estimación de pose humana.**
 >
 > ```bash
 > git fetch origin
-> git log --oneline 5829fdf..origin/etapa-6/continuacion   # cambios posteriores a este manual
-> git diff --stat 5829fdf origin/etapa-6/continuacion
+> git log --oneline c930f62..origin/etapa-6/continuacion   # cambios posteriores a este manual
+> git diff --stat c930f62 origin/etapa-6/continuacion
 > ```
 >
 > **Si algo se rompe**, vaya directo a la sección [11.5 Si algo falla](#115-si-algo-falla-guía-de-recuperación).
@@ -153,14 +154,14 @@ anteriores de la misma etiqueta: "borrador" (hasta `af77027`) y "umbral de muest
 
 ## 3. Resumen del estado actual
 
-Estado en `5829fdf` (2026-12-02, ~02:20 UTC).
+Estado en `c930f62` (2026-12-02, ~02:25 UTC).
 
 ### Verificado (funcionamiento)
 
 | Elemento | Evidencia | Límite |
 |---|---|---|
 | Núcleo `backend/core` independiente de FastAPI y de la base de datos | Prueba automática `test_core_structure.py` | — |
-| Pruebas del backend | 74 aprobadas en `5829fdf` (incluye `test_arm_wait.py`). En Windows: 33 + 1 `xfail` (26/11, etapa 5) | Usan la pose simulada (`POSE_BACKEND=fake`) |
+| Pruebas del backend | 74 aprobadas en `5829fdf` (incluye `test_arm_wait.py`). `test_stream_end_to_end` es **inestable**: falló 1 vez en ~25 ejecuciones. En Windows: 33 + 1 `xfail` (26/11, etapa 5) | Usan la pose simulada (`POSE_BACKEND=fake`) |
 | Pruebas de Flutter | 27 llamadas `test`/`testWidgets` en `mobile/test` (31 casos registrados en la última ejecución) | — |
 | Servidor accesible por Wi-Fi desde el Redmi 13 | HTTP 200 a `/api/v1/health` desde el teléfono | Una red y un teléfono |
 | Cadena cámara → WebSocket → pose → resumen | Sesiones reales del 01/12/2026 (p. ej. `65ec2011…`: 382 fotogramas recibidos y procesados) | APK debug |
@@ -174,13 +175,13 @@ Estado en `5829fdf` (2026-12-02, ~02:20 UTC).
 
 | Elemento | Estado |
 |---|---|
-| Contador de **sentadilla** (rodilla, `high=160`, `low=140`) | Activado el 01/12/2026 a pedido del autor, `status: experimental`. En vivo: 6 de 9 sesiones laterales de 5 exactas (41 contadas de 45). Cambio a `high=150` + espera de 2 s **en instalación** con un criterio fijado antes (sección 8.1) |
+| Contador de **sentadilla** (rodilla, `high=160`, `low=140`) | Activado el 01/12/2026 a pedido del autor, `status: experimental`. Desde `8a58358` (02/12): **`high=150`, `low=140`, espera inicial `arm_s=2.0`**, en **prueba prospectiva** (sección 8.1). Antes, con 160 sin espera: 6 de 9 sesiones laterales de 5 exactas (41 contadas de 45) |
 | Contador de **peso muerto** (cadera, `high=155`, `low=75`) | Activado el 01/12/2026, `status: experimental`; **sin pruebas con el teléfono** |
 | Comprobación de vista lateral (`r ≤ 0,35`) | Definida con pocos datos; usada en el protocolo sin conexión, no en la app |
 | Variables 2D (ángulos, profundidad relativa, inclinación del tronco) | Se calculan y se muestran; sin comparación con una referencia |
 | **9 reglas con umbral activo sin validar** (`threshold_status: borrador`) | Emiten "Corregir"/"Mantener" con la etiqueta "Umbral sin validar". Dos sesiones laterales (02/12, 20:43 hora local): 39 de 40 evaluaciones "Mantener" |
 | 4 reglas solo con referencia muestral | `squat_depth`, `bench_lockout`, `bench_pause`, `bench_symmetry`: línea gris, sin veredicto |
-| Espera inicial del contador (`arm_s`) | Implementada (`5829fdf`), desactivada por defecto en el repositorio; ver `docs/12` |
+| Espera inicial del contador (`arm_s`) | Implementada (`5829fdf`) y activada en sentadilla (2,0 s) en `8a58358`; ver `docs/12` |
 | Propuesta de mejora al final de la sesión | Compara repeticiones dentro de la misma sesión; no usa valores ideales |
 
 ### Pendiente
@@ -326,6 +327,7 @@ powerlifting-ai/
     ├── 10_demostracion_tecnica.md  Guía de demostración con estado verificado/experimental/pendiente
     ├── 11_umbrales_borrador.md   Valores muestrales de las 13 reglas; 9 activados sin validar (86d7eb6)
     ├── 12_espera_inicial_contador.md  Espera inicial arm_s y prueba sin conexión 150/155/160
+    ├── 13_estado_y_guia_operacion.md  Estado, rutas de la laptop, operación y "Si algo falla"
     └── MANUAL.md                 Este documento
 ```
 
@@ -420,7 +422,7 @@ reglas IPF.**
 
 | Ejercicio | Señal | `high` / `low` | Estado | Evidencia (no es validación) |
 |---|---|---|---|---|
-| Sentadilla | Ángulo de rodilla | 160 / 140 en `5829fdf` (`arm_s: 0.0`) | **Experimental** (activado 01/12/2026) | RepCount A, prueba de 18 videos: MAE 3,17, exacto 5/18, F1 0,54. Redmi 13, una persona: desarrollo 10/10, diagonal 4/5 (no superada), protocolo v1 de perfil 5/5; en vivo 6 de 9 sesiones laterales exactas |
+| Sentadilla | Ángulo de rodilla | **150 / 140 + `arm_s: 2.0`** desde `8a58358` (antes 160 / 140 sin espera) | **Experimental** (activado 01/12/2026) | RepCount A, prueba de 18 videos: MAE 3,17, exacto 5/18, F1 0,54. Redmi 13, una persona: desarrollo 10/10, diagonal 4/5 (no superada), protocolo v1 de perfil 5/5; en vivo 6 de 9 sesiones laterales exactas |
 | Peso muerto | Ángulo de cadera | 155 / 75 (`rest_high: false`) | **Experimental** (activado 01/12/2026) | MyDeadlift, prueba: 59/60 exactos, pero cada video tiene 1 sola repetición (un contador que diga siempre 1 obtendría lo mismo). Sin pruebas con el teléfono |
 | Press de banca | Ángulo del codo | `null` / `null` | **Desactivado** | Borrador calculado en Penn Action (135/90), **no aplicado** |
 
@@ -452,8 +454,10 @@ lateral: el teléfono debe estar de perfil.
 4. **Decisión del autor (02/12/2026, 02:10 UTC):** instalar `high=150` + `arm_s=2.0` y
    evaluarlo con un **criterio fijado antes de grabar**: en **5 sesiones nuevas** de 5
    repeticiones, **al menos 4 exactas y error total ≤ 2**. Al grabar, quedarse ~3 s quieto
-   de pie antes de empezar. Cuando se escribió este manual la instalación estaba en curso;
-   compruebe `squat/config.yaml` y `git log` para el estado y el resultado.
+   de pie antes de empezar. **Instalado** en `8a58358` (servidor reiniciado). Cuentan las
+   **primeras 5 sesiones laterales de 5 repeticiones grabadas después de las 21:11:35 hora
+   local (02:11:35 UTC del 02/12)**. El resultado se registrará en `docs/12`/`docs/13`;
+   compruebe `git log` antes de citarlo.
 5. **Regla de inclusión de la muestra:** a partir de esa prueba, **toda grabación lateral de
    5 repeticiones entra en la muestra, salga bien o mal**; no se eligen sesiones después de
    ver los resultados. Las sesiones anteriores ya vistas son de desarrollo.
@@ -579,9 +583,9 @@ enchufada y en modo "Performance" (en batería/"Silent" se triplica). Falta conf
 panel en vivo plegado explica las sesiones más rápidas. Hay retraso visual del esqueleto en movimientos rápidos. Con
 estos FPS, no se puede afirmar que bastan para medir profundidad o tempo.
 
-> **En curso (02/12/2026, 02:10 UTC):** instalación de `high=150` + espera de 2 s y prueba
-> prospectiva con 5 sesiones nuevas (criterio en la sección 8.1). El autor también grabó un
-> video nuevo. Revise `git log 5829fdf..` para ver los resultados.
+> **En curso (02/12/2026):** prueba prospectiva de `high=150` + espera de 2 s con las primeras
+> 5 sesiones laterales de 5 grabadas después de las 21:11:35 hora local (criterio en la
+> sección 8.1). Revise `git log c930f62..` para ver los resultados.
 
 ---
 
@@ -678,8 +682,9 @@ funcionó, con cambios reversibles, y registrar qué se hizo.**
 1. **Comprobar:** `http://<IP Wi-Fi actual>:8000/api/v1/health` → `status: ok`, `model.ready: true`.
    La IP puede cambiar: `python scripts\show_ip.py` o la que muestra `run_backend.bat`.
 2. **Reiniciar:** cerrar la ventana del servidor (Ctrl+C) o terminar su proceso de Python, y
-   volver a lanzar `scripts\run_backend.bat` (o `python -m app.main` desde `backend\` con el
-   `.venv` activo) en el worktree. Configuración usada en las pruebas del 01–02/12:
+   volver a lanzar `python -m app.main` desde `powerlifting-ai-etapa6\backend`, con el Python
+   del entorno `powerlifting-ai\backend\.venv` (el worktree no tiene `.venv` propio; los pasos
+   exactos y los logs están en `docs/13`). Configuración usada en las pruebas del 01–02/12:
    `DATABASE_URL` → base de prueba, `RECORD_LANDMARKS=true`, `API_TOKEN` vacío (sin autenticación).
    No copie valores del `.env` a documentos ni commits.
 3. **Cambiar de versión:** en el worktree, `git fetch origin` y `git checkout --detach <commit>`,
@@ -726,7 +731,7 @@ servidor; la app no necesita reinstalarse.
 
 #### Si se pierde el contexto de una sesión asistida
 
-1. Leer este manual y `git log --oneline 5829fdf..origin/etapa-6/continuacion`.
+1. Leer este manual, `docs/13_estado_y_guia_operacion.md` y `git log --oneline c930f62..origin/etapa-6/continuacion`.
 2. Revisar los PR abiertos (sección 14) y `docs/07`–`docs/12`.
 3. Comprobar en la laptop qué commit ejecuta el servidor (`git -C <worktree> log -1`) y qué
    APK está instalado, antes de cambiar nada.
@@ -801,7 +806,7 @@ en Windows.
 |---|---|---|
 | `main` | Solo el commit inicial del repositorio | No contiene el código; no sobrescribir |
 | `etapa-5/refactor` | Refactorización: núcleo `core`, evaluación en 4 componentes (head `63a97e1`) | Base de la etapa 6 |
-| **`etapa-6/continuacion`** | **Rama de trabajo principal** (head `5829fdf` el 02/12/2026) | Activa |
+| **`etapa-6/continuacion`** | **Rama de trabajo principal** (head `c930f62` el 02/12/2026) | Activa |
 | `claude/project-thread-*` | Ramas de trabajo de sesiones asistidas; se integran en `etapa-6/continuacion` | Temporales |
 
 | PR | Dirección | Estado |
@@ -823,6 +828,7 @@ Commits de referencia en `etapa-6/continuacion` (útiles para volver atrás):
 | `87f5317` | Ícono nuevo de la app (PAI, adaptable) |
 | `86d7eb6` | 9 umbrales activos sin validar (decisión del autor) |
 | `5829fdf` | Espera inicial `arm_s` implementada, desactivada (`arm_s: 0.0`, `high: 160`) |
+| `8a58358` / `c930f62` | Sentadilla con `high: 150` + `arm_s: 2.0` (en prueba prospectiva); guía `docs/13` |
 
 La versión original v0.2.0 (ZIP del autor) es el punto de partida histórico; la auditoría
 (`docs/01_auditoria.md`) registra sus problemas P1–P24.
@@ -847,7 +853,9 @@ modelos, datos de datasets ni grabaciones de personas.
 10. **Sin autenticación ni cifrado** en la configuración de desarrollo (`API_TOKEN` vacío, HTTP/WS).
 11. **APK release** no adoptado; se usa el debug.
 12. **Variables 3D** (`z`) no se graban; la rodilla "más cercana" se aproxima por confianza.
-13. Documentos raíz (`README.md`, partes de `ARCHITECTURE.md` y `DEVELOPMENT_ROADMAP.md`) conservan tablas de estado de la etapa 5; para el estado actual valen `docs/07`–`docs/11` y este manual.
+13. **Bloqueo de sentadilla medido dos veces:** el bloqueo final de una repetición y el inicial de la siguiente usan el mismo momento de reposo, así que `squat_lockout_end` y `squat_lockout_start` de repeticiones consecutivas no son independientes.
+14. **Prueba inestable:** `test_stream_end_to_end` falló 1 vez en ~25 ejecuciones; causa sin identificar.
+15. Documentos raíz (`README.md`, partes de `ARCHITECTURE.md` y `DEVELOPMENT_ROADMAP.md`) conservan tablas de estado de la etapa 5; para el estado actual valen `docs/07`–`docs/13` y este manual.
 
 ---
 
@@ -890,7 +898,7 @@ consentimientos, fecha de presentación.
 Orden de lectura recomendado:
 
 1. Este manual (`docs/MANUAL.md`).
-2. `git log --oneline 5829fdf..origin/etapa-6/continuacion` para ver qué cambió después.
+2. `git log --oneline c930f62..origin/etapa-6/continuacion` para ver qué cambió después, y `docs/13` para operar la laptop.
 3. `backend/core/pipeline.py` → `backend/core/exercises/base.py` → `backend/core/exercises/squat/{metrics,features}.py` y `config.yaml`.
 4. `backend/core/biomechanics/phases.py` (contador y ventanas) y `backend/core/evaluation/rules.py` (motor de reglas).
 5. `backend/app/api/ws_stream.py` y `backend/app/services/stream_session.py` (vivo).
@@ -899,8 +907,8 @@ Orden de lectura recomendado:
 
 Preguntas útiles para la IA:
 
-- "¿Qué reglas tienen `threshold` distinto de `null` en los `config.yaml` actuales?" (respuesta esperada en `5829fdf`: las 9 de la sección 8.2, todas con `threshold_status: borrador`).
-- "¿Qué cambió en los contadores o en las reglas desde `5829fdf`? ¿Se superó el criterio de las 5 sesiones nuevas?"
+- "¿Qué reglas tienen `threshold` distinto de `null` en los `config.yaml` actuales?" (respuesta esperada en `c930f62`: las 9 de la sección 8.2, todas con `threshold_status: borrador`).
+- "¿Qué cambió en los contadores o en las reglas desde `c930f62`? ¿Se superó el criterio de las 5 sesiones nuevas?"
 - "¿Qué afirmaciones de los documentos no están respaldadas por una prueba, un log o un commit?"
 - "¿Qué falta para cumplir el OB.3 (validación frente a un criterio de referencia)?"
 
