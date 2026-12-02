@@ -48,9 +48,10 @@ No se cita ninguna edición del Reglamento IPF: la edición está por definir.
    medido contra una referencia.
 
 ## Registro completo y nombre en la app (2026-12-02)
+Sesiones 76f7c38c y 8eebca8d (perfil, 5 reales): conteo en vivo 5 y 5. Con vista lateral van 4 de 5 sesiones exactas (25 reales, 26 contadas); no es validación.
 A pedido del autor, los 13 valores quedan registrados en los `config.yaml` (`draft_reference`),
 incluidos `squat_depth` (0,0), `bench_lockout` (137), `bench_pause` (0,31 s) y `bench_symmetry`
-(195,6), que antes estaban ocultos. En la app se llaman **"umbral de muestreo"**: valores obtenidos
+(195,6), que antes estaban ocultos. En la app se llaman **"referencia muestral"**: valores obtenidos
 de una muestra de repeticiones de referencia, **sin validación externa y sin veredicto**. Las
 limitaciones de la columna "Problema" se mantienen en `draft_reference_note` y se muestran junto
 a cada valor. En el código interno el estado sigue llamándose `borrador`.

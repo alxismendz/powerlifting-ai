@@ -39,8 +39,8 @@ rules:
     feature: elbow_angle_end
     comparator: ">="
     threshold: null
-    draft_reference: 137.0   # registrado (docs/11); ver la limitación en la nota
-    draft_reference_note: "p5 de 85 repeticiones de Penn Action; depende del contador experimental (high 135)"
+    draft_reference: 137   # referencia muestral, NO decide (docs/11)
+    draft_reference_note: "p5 de 85 repeticiones de Penn Action; circular con el contador borrador (high 135)"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
     feedback_fail: "Extiende completamente los codos al final"
@@ -57,7 +57,7 @@ rules:
     feature: max_elbow_below_shoulder
     comparator: ">="
     threshold: null
-    draft_reference: 0.0   # borrador, NO decide (docs/11)
+    draft_reference: 0.0   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "Geométrico (codo bajo hombro); criterio IPF sin confirmar"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
@@ -68,7 +68,7 @@ rules:
     feature: pause_duration_s
     comparator: ">="
     threshold: null
-    draft_reference: 0.31   # registrado (docs/11); ver la limitación en la nota
+    draft_reference: 0.31   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "Mínimo detectable (2 intervalos a 6,46 FPS); no es la definición de pausa"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
@@ -79,7 +79,7 @@ rules:
     feature: max_symmetry_index
     comparator: "<="
     threshold: null
-    draft_reference: 195.6   # registrado (docs/11); ver la limitación en la nota
+    draft_reference: 195.6   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p95 de 41 repeticiones de Penn Action; no discrimina (medida poco fiable)"
     kind: biomecanico
     source: "Literatura biomecánica (Cap. II, 2.3.2)"
