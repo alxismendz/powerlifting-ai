@@ -120,6 +120,23 @@ de grabar): instalada **02:11:35 UTC** (`8a58358`). Cuentan las **5 primeras ses
 de 5 repeticiones laterales grabadas después de esa hora. Éxito: **≥ 4 exactas y error
 total ≤ 2**. Registrar el resultado sea cual sea; no cambiar parámetros durante la prueba.
 
+### Resultado de la prueba prospectiva (2026-12-02, registrado al terminar)
+Primeras 5 sesiones laterales tras la instalación (5 repeticiones reales cada una, según el
+autor; sin video):
+
+| # | Sesión (UTC) | Vista r | En vivo | Error | FPS |
+|---|---|---|---|---|---|
+| 1 | `a83b64d3` 02:18 | 0,082 | 5 | 0 | 8,77 |
+| 2 | `f090d4d0` 02:21 | 0,180 | 5 | 0 | 6,55 |
+| 3 | `c3d28088` 02:22 | 0,078 | 5 | 0 | 7,17 |
+| 4 | `c57a1d42` 02:23 | 0,097 | 5 | 0 | 6,30 |
+| 5 | `f429f10f` 02:23 | 0,137 | 5 | 0 | 7,25 |
+
+**Superada: 5/5 exactas, error total 0** (criterio: ≥ 4 exactas y error ≤ 2). Sesión extra
+fuera de la prueba: `b11e12f2` 02:25 → 5. Limitaciones: una persona, misma sala y cámara,
+sin video ni juez; el total real lo informa el autor. No valida el contador en general
+(otras personas, vistas, velocidades, cargas).
+
 ## 6. Problemas conocidos y pendientes
 
 1. **Seguridad:** sin autenticación, HTTP sin cifrar, CORS `*`. En Windows hay reglas

@@ -45,3 +45,6 @@ vivo de las 8 sesiones que lo tenían activo.
 * Ninguna variante corrige `4c34342f` (repeticiones poco profundas, detección baja).
 
 Script: reproducción con las clases del servidor sobre `landmarks.jsonl` (solo lectura).
+
+## Prueba prospectiva con 150 + 2 s
+Instalada el 2026-12-02 02:11:35 UTC (`8a58358`). Criterio fijado por el autor antes de grabar: 5 sesiones nuevas de 5, al menos 4 exactas y error total <= 2. Resultado: **5/5 exactas, error total 0** (detalle en `docs/13`).
