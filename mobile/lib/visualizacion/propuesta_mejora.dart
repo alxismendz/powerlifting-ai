@@ -128,7 +128,7 @@ List<Observacion> generarPropuesta({
       g.mensaje.isNotEmpty ? g.mensaje : g.descripcion,
       '${g.descripcion}: no se cumplió en ${_lista(reps)} de ${repeticiones.length} repeticiones'
       '${g.tipo == 'reglamentario' ? ' (criterio reglamentario).' : ' (criterio biomecánico, no es falta reglamentaria).'}'
-      '${g.esBorrador ? ' El umbral es un borrador sin validar: tómalo como orientación.' : ''}',
+      '${g.esBorrador ? ' El umbral es de muestreo (sin validación externa): tómalo como orientación.' : ''}',
       caracteristica: car,
       resaltar: reps,
       borrador: g.esBorrador,
@@ -199,7 +199,7 @@ List<Observacion> generarPropuesta({
         TipoObservacion.mantener,
         'Mantén: ${g.descripcion.toLowerCase()}',
         'Se cumplió en todas las repeticiones evaluadas (${reps.length}).'
-            '${g.esBorrador ? ' El umbral es un borrador sin validar.' : ''}',
+            '${g.esBorrador ? ' El umbral es de muestreo (sin validación externa).' : ''}',
         borrador: g.esBorrador));
   }
 
@@ -227,7 +227,7 @@ List<Observacion> generarPropuesta({
       'Criterios aún no evaluados',
       '${pendientes.values.join('; ')}. Tienen la medida, pero su umbral está pendiente de calibrar y '
           'validar, por eso el sistema no indica si se cumplen.'
-          '${conReferencia ? ' Algunos tienen una referencia borrador (línea gris en las gráficas) solo como orientación; '
+          '${conReferencia ? ' Algunos muestran un umbral de muestreo (línea gris en las gráficas) como orientación; '
               'no se usa para evaluar.' : ''}',
     ));
   }

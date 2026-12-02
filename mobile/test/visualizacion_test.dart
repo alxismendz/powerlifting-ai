@@ -254,7 +254,7 @@ void main() {
     });
   });
 
-  testWidgets('umbral borrador: el veredicto se marca como borrador', (t) async {
+  testWidgets('umbral de muestreo: el veredicto se marca como tal', (t) async {
     const regla = ReglaEvaluada('squat_lockout_end', 'Rodillas bloqueadas al final', 'reglamentario', 'no_cumple',
         150, 165, 'Termina con las rodillas completamente extendidas',
         caracteristica: 'knee_angle_end', comparador: '>=', estadoUmbral: 'borrador');
@@ -264,10 +264,10 @@ void main() {
     expect(obs.first.tipo, TipoObservacion.corregir);
     expect(obs.first.borrador, isTrue);
     await t.pumpWidget(_app(const Scaffold(body: EscalaRegla(regla: regla))));
-    expect(find.text('Borrador, no validado'), findsOneWidget);
+    expect(find.text('Umbral de muestreo, sin validar'), findsOneWidget);
   });
 
-  testWidgets('referencia borrador: se dibuja y no da veredicto', (t) async {
+  testWidgets('umbral de muestreo: se dibuja y no da veredicto', (t) async {
     final regla = ReglaEvaluada.desdeJson({
       'rule_id': 'squat_lockout_end', 'description': 'Rodillas bloqueadas al final', 'kind': 'reglamentario',
       'status': 'no_configurado', 'value': 168.0, 'threshold': null, 'message': '', 'feature': 'knee_angle_end',
@@ -276,7 +276,7 @@ void main() {
     });
     expect(regla.referenciaBorrador, 165.0);
     await t.pumpWidget(_app(Scaffold(body: EscalaRegla(regla: regla))));
-    expect(find.textContaining('borrador, no evaluado'), findsOneWidget);
+    expect(find.textContaining('referencia de muestra, sin veredicto'), findsOneWidget);
     expect(find.text('Calibrado con videos públicos; sin validar.'), findsOneWidget);
     expect(find.text('Cumple'), findsNothing);
     expect(find.text('No cumple'), findsNothing);

@@ -47,7 +47,10 @@ No se cita ninguna edición del Reglamento IPF: la edición está por definir.
 4. Para profundidad: un margen entre el centro articular estimado y el pliegue de la cadera,
    medido contra una referencia.
 
-## Referencias ocultas en la app
-`squat_depth`, `bench_lockout`, `bench_pause` y `bench_symmetry` tienen `draft_reference: null`
-en los `config.yaml`: como línea de referencia inducirían a error (ver la columna "Problema").
-Sus valores calculados quedan solo en esta tabla.
+## Registro completo y nombre en la app (2026-12-02)
+A pedido del autor, los 13 valores quedan registrados en los `config.yaml` (`draft_reference`),
+incluidos `squat_depth` (0,0), `bench_lockout` (137), `bench_pause` (0,31 s) y `bench_symmetry`
+(195,6), que antes estaban ocultos. En la app se llaman **"umbral de muestreo"**: valores obtenidos
+de una muestra de repeticiones de referencia, **sin validación externa y sin veredicto**. Las
+limitaciones de la columna "Problema" se mantienen en `draft_reference_note` y se muestran junto
+a cada valor. En el código interno el estado sigue llamándose `borrador`.
