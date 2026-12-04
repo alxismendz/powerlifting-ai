@@ -35,6 +35,7 @@ class SegmentationConfig:
     pre_window_s: float = 0.0
     post_window_s: float = 0.0
     arm_s: float = 0.0  # espera inicial (ver RepetitionCounter)
+    start_in_rest: bool = False  # armar solo tras ver el reposo (ver RepetitionCounter)
 
 
 @dataclass
@@ -50,6 +51,7 @@ class PhaseSegmenter:
         self.counter = RepetitionCounter(
             config.high, config.low, config.rest_high, config.min_duration_s,
             config.pre_window_s, config.post_window_s, config.arm_s,
+            config.start_in_rest,
         )
         self.direction = MotionDirection(config.deadband_per_s, config.descending_is_eccentric)
         self._velocity = Differentiator()

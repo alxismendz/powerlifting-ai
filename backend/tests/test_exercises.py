@@ -15,8 +15,9 @@ def test_all_configs_load_and_thresholds_pending():
         # Ningún umbral activo se presenta como validado: los muestrales
         # activados por decisión del autor (docs/11) van como "borrador".
         assert all(r.threshold is None or r.threshold_status == "borrador" for r in cfg.rules)
-    # Las 4 referencias engañosas (docs/11) nunca deciden.
-    hidden = {"squat_depth", "bench_lockout", "bench_pause", "bench_symmetry"}
+    # squat_depth sigue solo como referencia (docs/11, docs/14): con el centro
+    # articular casi todas las repeticiones fallarían.
+    hidden = {"squat_depth"}
     for ex in EXERCISES:
         assert all(r.threshold is None for r in load_config(ex).rules if r.id in hidden)
     assert {d["id"] for d in describe_all()} == set(EXERCISES)
@@ -76,7 +77,7 @@ def test_counter_status_is_explicit_and_consistent(tmp_path):
     root = Path(__file__).resolve().parents[1] / "core" / "exercises"
     assert ExerciseConfig.load(root / "squat" / "config.yaml").counter_status == "experimental"
     assert ExerciseConfig.load(root / "deadlift" / "config.yaml").counter_status == "experimental"
-    assert ExerciseConfig.load(root / "bench_press" / "config.yaml").counter_status == "desactivado"
+    assert ExerciseConfig.load(root / "bench_press" / "config.yaml").counter_status == "experimental"
 
     base = (root / "squat" / "config.yaml").read_text(encoding="utf-8")
     bad = tmp_path / "bad.yaml"

@@ -98,6 +98,15 @@ class RepetitionCounter:
     posición inicial). Antes de armarse no empieza ninguna repetición, para no
     contar los movimientos al colocarse. Un fotograma sin señal reinicia la
     espera. ``arm_s = 0`` desactiva la espera (comportamiento anterior).
+
+    Inicio en reposo (``start_in_rest``): con ``True`` el contador no se arma
+    hasta ver al menos una muestra en la zona de reposo, aunque ``arm_s`` sea
+    0. Sirve para el peso muerto: si la persona entra de pie (señal fuera del
+    reposo) y se agacha hasta la barra, ese acercamiento no se cuenta como
+    repetición. Si el video ya empieza en la barra, se arma en la primera
+    muestra y el conteo no cambia.
+
+    Mientras no está armado, ``state`` devuelve ``"esperando"``.
     """
 
     def __init__(
@@ -109,6 +118,7 @@ class RepetitionCounter:
         pre_window_s: float = 0.0,
         post_window_s: float = 0.0,
         arm_s: float = 0.0,
+        start_in_rest: bool = False,
     ) -> None:
         self.high = high
         self.low = low
@@ -117,7 +127,8 @@ class RepetitionCounter:
         self.pre_window_s = pre_window_s
         self.post_window_s = post_window_s
         self.arm_s = arm_s
-        self._armed = arm_s <= 0
+        self.start_in_rest = start_in_rest
+        self._armed = arm_s <= 0 and not start_in_rest
         self._arm_since: float | None = None
         self.count = 0
         self.reps: list[Repetition] = []
@@ -135,6 +146,8 @@ class RepetitionCounter:
 
     @property
     def state(self) -> str:
+        if self.enabled and not self._armed:
+            return "esperando"
         return self._state.value
 
     @property

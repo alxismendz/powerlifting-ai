@@ -14,8 +14,14 @@ recommended_view: por definir (lateral o frontal superior)
 
 counter:
   signal: elbow_angle
-  high: null          # bloqueo de codos – calibrar
-  low: null           # barra en el pecho – calibrar
+  # EXPERIMENTAL (activado el 2026-12-04 a pedido del autor para probar los
+  # tres levantamientos). Valores del borrador de docs/11: Penn Action, 131
+  # clips (medianas del mínimo y del máximo del codo 56,6° y 167,2°). Sin
+  # comparación con totales reales ni pruebas con el Redmi 13. Solo segmenta
+  # repeticiones; 90° NO es un criterio de profundidad.
+  high: 135           # bloqueo de codos (reposo)
+  low: 90             # zona del pecho (punto crítico)
+  status: experimental
   rest_high: true
   min_duration_s: 0.5
   # Ventanas para observar la posición inicial y final reales (P1/E5). No son
@@ -23,6 +29,13 @@ counter:
   # ángulo). Valor inicial de 1 s, a revisar con las grabaciones reales.
   pre_window_s: 1.0
   post_window_s: 1.0
+  # Espera inicial (2026-12-04, experimental, sin calibrar en press de banca):
+  # el contador se arma tras 2 s seguidos con los codos extendidos (>= high).
+  # Evita contar el desenganche de la barra (brazos flexionados en el soporte
+  # -> extendidos) como repetición. Mismo valor que en sentadilla (docs/12),
+  # donde superó una prueba prospectiva con un sujeto; aquí no se ha probado.
+  arm_s: 2.0
+  start_in_rest: true
 
 direction:
   deadband_per_s: 15.0
@@ -31,14 +44,18 @@ direction:
 params:
   # Velocidad vertical máxima de la muñeca (antebrazos/s) para considerar la
   # barra "inmóvil" durante la pausa. null = no se calcula la pausa.
-  pause_max_wrist_speed: null
+  # 2026-12-04: borrador de docs/11 (1,41 antebrazos/s) ACTIVADO, sin validar.
+  # Limitación: en repeticiones sin pausa la mitad de las muestras cerca del
+  # punto crítico ya cuenta como "inmóvil" (docs/11).
+  pause_max_wrist_speed: 1.41
 
 rules:
   - id: bench_lockout
     description: Codos bloqueados al final
     feature: elbow_angle_end
     comparator: ">="
-    threshold: null
+    threshold: 137   # umbral muestral ACTIVO, sin validar (pedido del autor 2026-12-04; docs/14)
+    threshold_status: borrador
     draft_reference: 137   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p5 de 85 repeticiones de Penn Action; circular con el contador borrador (high 135)"
     kind: reglamentario
@@ -68,7 +85,8 @@ rules:
     description: Pausa inmóvil de la barra en el pecho
     feature: pause_duration_s
     comparator: ">="
-    threshold: null
+    threshold: 0.31   # umbral muestral ACTIVO, sin validar (pedido del autor 2026-12-04; docs/14)
+    threshold_status: borrador
     draft_reference: 0.31   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "Mínimo detectable (2 intervalos a 6,46 FPS); no es la definición de pausa"
     kind: reglamentario
@@ -79,7 +97,8 @@ rules:
     description: Simetría entre ambos brazos (criterio biomecánico)
     feature: max_symmetry_index
     comparator: "<="
-    threshold: null
+    threshold: 195.6   # umbral muestral ACTIVO, sin validar (pedido del autor 2026-12-04; docs/14)
+    threshold_status: borrador
     draft_reference: 195.6   # referencia muestral, NO decide (docs/11)
     draft_reference_note: "p95 de 41 repeticiones de Penn Action; no discrimina (medida poco fiable)"
     kind: biomecanico
