@@ -38,6 +38,9 @@ Documentación interactiva: `http://IP:8000/docs`. Con `API_TOKEN` definido, env
  "skeleton": ["nose", "left_eye", …], "connections": [["left_shoulder","right_shoulder"], …],
  "counter_enabled": false}
 ```
+Campos añadidos después (compatibles con la versión 1; un cliente antiguo los ignora):
+`counter_status` (`desactivado` | `experimental` | `validado`), `counter_arm_s` (espera inicial
+del contador en segundos) y `recommended_view` (texto de la configuración del ejercicio).
 
 **3. Fotograma (binario, teléfono → servidor):**
 ```
@@ -58,6 +61,9 @@ Campos opcionales de diagnóstico (desde la etapa 6, compatibles con la versión
  "completed_rep": {...}}
 ```
 Cada punto: `[x, y, confianza, interpolado]` con x, y normalizados (0–1) sobre la imagen ya girada. `completed_rep` aparece solo en el fotograma en que termina una repetición.
+`rep_state` (etapa 6): `reposo`, `en_movimiento`, `zona_critica`, `bloqueo_final`; desde el
+2026-12-04 también `esperando`, mientras el contador no se ha armado (espera inicial o inicio en
+reposo, ver `docs/14`).
 
 **5. Control:** `{"type":"ping","ts":…}` → `{"type":"pong"}`; `{"type":"stop"}` → `{"type":"summary", …}`.
 

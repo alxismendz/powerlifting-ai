@@ -35,6 +35,11 @@ counter:
   # ángulo). Valor inicial de 1 s, a revisar con las grabaciones reales.
   pre_window_s: 1.0
   post_window_s: 1.0
+  # Inicio en reposo (2026-12-04): el contador solo se arma después de ver la
+  # cadera flexionada en la barra (<= low). Si la persona entra de pie y se
+  # agacha, ese acercamiento ya no cuenta como repetición. Sin espera (arm_s
+  # 0): si el video empieza en la barra, el conteo de MyDeadlift no cambia.
+  start_in_rest: true
 
 direction:
   deadband_per_s: 15.0

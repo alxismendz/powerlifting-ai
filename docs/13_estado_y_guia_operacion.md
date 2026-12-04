@@ -14,8 +14,8 @@ UTC−5 (Ecuador). Las rutas son las de la laptop del autor.
 | Logs | `powerlifting-ai-etapa6\logs\pruebas_etapa6.log` (stdout) y `logs\backend.log`. |
 | App en el Redmi 13 | APK **debug** de `cf7bfad` (icono nuevo, textos "Referencia muestral"). SHA-256 `d9260d95…`. La carpeta `mobile` no cambió desde entonces. |
 | Contador sentadilla | **`high=150`, `low=140`, espera inicial `arm_s=2,0 s`**, experimental, en prueba prospectiva (§5). |
-| Contador peso muerto | `155/75`, experimental, sin espera. Sin pruebas con el teléfono. |
-| Contador press de banca | Desactivado (`null`). |
+| Contador peso muerto | `155/75`, experimental, sin espera; desde 2026-12-04 solo se arma en la barra (`start_in_rest`, `docs/14`). Sin pruebas con el teléfono. |
+| Contador press de banca | **2026-12-04:** `135/90`, experimental, espera 2 s (`docs/14`). Antes desactivado. |
 | Reglas | 9 umbrales **activos sin validar** (`threshold_status: borrador`) y 4 solo como referencia (§4). |
 
 ## 2. Rutas
@@ -89,6 +89,11 @@ worktree con el servidor en marcha si cambia el código o el formato de `config.
 Origen: `docs/11` (percentiles de repeticiones propias del Redmi 13, Penn Action y
 MyDeadlift). **No validados.** La edición del Reglamento IPF está por definir: las fuentes se
 muestran como "edición por definir (referencia NO verificada)".
+
+**Actualización 2026-12-04 (`docs/14`):** a pedido del autor se activaron también, sin validar,
+`bench_lockout` ≥ 137, `bench_pause` ≥ 0,31 s (con `pause_max_wrist_speed` 1,41) y
+`bench_symmetry` ≤ 195,6. Quedan 12 umbrales activos sin validar; solo `squat_depth` sigue como
+referencia muestral.
 
 ## 5. Contador de sentadilla: resultados y prueba en curso
 

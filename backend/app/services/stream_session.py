@@ -70,6 +70,10 @@ class StreamSession:
             "connections": [list(c) for c in CONNECTIONS],
             "counter_enabled": self.analyzer.counter.enabled,
             "counter_status": self.analyzer.config.counter_status,
+            # Espera inicial del contador: el cliente pide a la persona quedarse
+            # quieta en la posición inicial mientras rep_state == "esperando".
+            "counter_arm_s": self.analyzer.config.arm_s,
+            "recommended_view": self.analyzer.config.recommended_view,
         }
 
     def process_frame(self, header: FrameHeader, jpeg: bytes) -> dict[str, Any]:

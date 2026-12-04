@@ -39,6 +39,8 @@ class ClienteStream extends ChangeNotifier {
   String motorPose = '';
   /// Estado del contador en el servidor: desactivado | experimental | validado.
   String estadoConteo = '';
+  /// Espera inicial del contador en segundos (0 = sin espera).
+  double esperaConteoS = 0;
   List<List<String>> conexiones = const [];
 
   ResultadoPose? ultimoResultado;
@@ -154,6 +156,7 @@ class ClienteStream extends ChangeNotifier {
         idSesion = msg['session_id'] as String?;
         motorPose = msg['pose_backend'] as String? ?? '';
         estadoConteo = msg['counter_status'] as String? ?? '';
+        esperaConteoS = (msg['counter_arm_s'] as num?)?.toDouble() ?? 0;
         conexiones = (msg['connections'] as List<dynamic>? ?? [])
             .map((c) => (c as List<dynamic>).cast<String>())
             .toList();

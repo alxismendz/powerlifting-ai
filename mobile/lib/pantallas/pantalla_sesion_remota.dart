@@ -18,6 +18,7 @@ import '../visualizacion/catalogo_metricas.dart';
 import '../visualizacion/graficos.dart';
 import '../visualizacion/pintor_angulos.dart';
 import '../visualizacion/registro_sesion.dart';
+import '../visualizacion/vista_camara.dart';
 import 'pantalla_guia_metricas.dart';
 import 'pantalla_resultados.dart';
 
@@ -41,6 +42,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
   double _conversionMs = 0;
   String? _error;
   final RegistroSesion _registro = RegistroSesion();
+  final MonitorVista _vista = MonitorVista();
   ResultadoPose? _ultimoRegistrado;
   bool _finalizando = false;
 
@@ -95,6 +97,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
     if (r == null || identical(r, _ultimoRegistrado)) return;
     _ultimoRegistrado = r;
     _registro.agregar(tsMs: r.ts, detectado: r.detectado, metricas: r.metricas, fase: r.fase);
+    if (r.detectado) _vista.agregar(r.ts / 1000.0, relacionVista(r.puntos, r.anchoImagen, r.altoImagen));
   }
 
   Future<void> _abrirCamara() async {
@@ -253,7 +256,9 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
               ejercicio: widget.ejercicio,
               resultado: r,
               registro: _registro,
-              estadoConteo: cliente?.estadoConteo ?? ''),
+              estadoConteo: cliente?.estadoConteo ?? '',
+              esperaConteoS: cliente?.esperaConteoS ?? 0,
+              vista: _vista),
       ]),
     );
   }
@@ -325,8 +330,20 @@ class PanelEnVivo extends StatelessWidget {
   /// desactivado | experimental | validado, según el servidor.
   final String estadoConteo;
 
+  /// Espera inicial del contador (s), según el servidor.
+  final double esperaConteoS;
+
+  /// Comprobación provisional de vista lateral (solo aviso).
+  final MonitorVista? vista;
+
   const PanelEnVivo(
-      {super.key, required this.ejercicio, required this.resultado, required this.registro, this.estadoConteo = ''});
+      {super.key,
+      required this.ejercicio,
+      required this.resultado,
+      required this.registro,
+      this.estadoConteo = '',
+      this.esperaConteoS = 0,
+      this.vista});
 
   @override
   Widget build(BuildContext context) {
@@ -359,10 +376,19 @@ class PanelEnVivo extends StatelessWidget {
             child: Text('Conteo experimental (umbrales no validados)',
                 style: TextStyle(fontSize: 11.5, color: colorAdvertencia)),
           ),
-        if (r.conteoActivo) ...[
+        if (r.conteoActivo && r.estadoRepeticion == 'esperando')
+          _aviso(Icons.hourglass_top, textoEspera(ejercicio, esperaConteoS), turquesa)
+        else if (r.conteoActivo) ...[
           const SizedBox(height: 6),
           _estadosRepeticion(r.estadoRepeticion),
         ],
+        if (ejerciciosVistaLateral.contains(ejercicio) && vista != null && vista!.estado == EstadoVista.noLateral)
+          _aviso(
+              Icons.screen_rotation_alt,
+              'La cámara no parece estar de perfil (r = ${vista!.mediana!.toStringAsFixed(2)} > '
+              '${limiteVistaLateral.toStringAsFixed(2)}, límite provisional). Colócala a un lado de la persona '
+              'para verla de perfil.',
+              colorAdvertencia),
         const SizedBox(height: 6),
         if (!r.detectado)
           const Padding(
@@ -395,6 +421,15 @@ class PanelEnVivo extends StatelessWidget {
       ]),
     );
   }
+
+  Widget _aviso(IconData icono, String texto, Color color) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(icono, size: 16, color: color),
+          const SizedBox(width: 6),
+          Expanded(child: Text(texto, style: TextStyle(fontSize: 12.5, color: color))),
+        ]),
+      );
 
   Widget _chip(String texto, Color color) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

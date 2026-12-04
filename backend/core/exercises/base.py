@@ -58,6 +58,7 @@ class ExerciseConfig:
     pre_window_s: float = 0.0
     post_window_s: float = 0.0
     arm_s: float = 0.0
+    start_in_rest: bool = False
     params: dict[str, Any] = field(default_factory=dict)
     # Estado del contador: "desactivado" (umbrales null), "experimental"
     # (umbrales calibrados con datasets públicos, sin validación propia) o
@@ -83,6 +84,7 @@ class ExerciseConfig:
             pre_window_s=float(c.get("pre_window_s", 0.0)),
             post_window_s=float(c.get("post_window_s", 0.0)),
             arm_s=float(c.get("arm_s", 0.0)),
+            start_in_rest=bool(c.get("start_in_rest", False)),
             counter_status=_counter_status(c, path),
         )
 
@@ -90,7 +92,7 @@ class ExerciseConfig:
         return SegmentationConfig(
             self.signal, self.high, self.low, self.rest_high, self.min_duration_s,
             self.deadband_per_s, self.descending_is_eccentric,
-            self.pre_window_s, self.post_window_s, self.arm_s,
+            self.pre_window_s, self.post_window_s, self.arm_s, self.start_in_rest,
         )
 
 
