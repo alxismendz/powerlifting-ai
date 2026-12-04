@@ -63,14 +63,17 @@ class ResultadoPose {
   final Map<String, PuntoRemoto> puntos;
   final Map<String, double?> metricas;
   final String fase;
-  /// Estado de la repetición en el servidor: reposo, en_movimiento,
-  /// zona_critica o bloqueo_final.
+  /// Estado de la repetición en el servidor: esperando (espera inicial del
+  /// contador), reposo, en_movimiento, zona_critica o bloqueo_final.
   final String estadoRepeticion;
   final int repeticiones;
   final bool conteoActivo;
   final List<String> retroalimentacion;
   final double tiempoInferenciaMs;
   final Map<String, dynamic>? repeticionCompletada;
+  /// Tamaño de la imagen procesada (px), para medir distancias sin deformarlas.
+  final double anchoImagen;
+  final double altoImagen;
 
   const ResultadoPose({
     required this.seq,
@@ -85,6 +88,8 @@ class ResultadoPose {
     required this.retroalimentacion,
     required this.tiempoInferenciaMs,
     this.repeticionCompletada,
+    this.anchoImagen = 0,
+    this.altoImagen = 0,
   });
 
   factory ResultadoPose.desdeJson(Map<String, dynamic> j) {
@@ -103,6 +108,7 @@ class ResultadoPose {
       metricas[k] = v == null ? null : (v as num).toDouble();
     });
     final tiempos = j['timing_ms'] as Map<String, dynamic>? ?? {};
+    final imagen = j['image'] as Map<String, dynamic>? ?? {};
     return ResultadoPose(
       seq: j['seq'] as int,
       ts: (j['ts'] as num?)?.toInt() ?? 0,
@@ -116,6 +122,8 @@ class ResultadoPose {
       retroalimentacion: (j['feedback'] as List<dynamic>? ?? []).cast<String>(),
       tiempoInferenciaMs: (tiempos['inference'] as num?)?.toDouble() ?? 0,
       repeticionCompletada: j['completed_rep'] as Map<String, dynamic>?,
+      anchoImagen: (imagen['w'] as num?)?.toDouble() ?? 0,
+      altoImagen: (imagen['h'] as num?)?.toDouble() ?? 0,
     );
   }
 }
