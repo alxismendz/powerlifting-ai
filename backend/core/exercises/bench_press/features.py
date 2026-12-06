@@ -5,8 +5,37 @@
 """
 from __future__ import annotations
 
+from statistics import median
+
 from core.biomechanics.phases import Repetition
 from core.evaluation.extractors import FeatureExtractor
+
+
+def _reference(rep: Repetition, key: str) -> float | None:
+    """Posición de partida: mediana del reposo previo (brazos extendidos) o,
+    si no lo hay, de las primeras muestras de la repetición."""
+    vals = [s[key] for s in rep.pre_samples if s.get(key) is not None]
+    if not vals:
+        vals = [s[key] for s in rep.samples[:3] if s.get(key) is not None]
+    return median(vals) if vals else None
+
+
+def _max_rise(rep: Repetition, key: str) -> float | None:
+    """Máxima subida respecto a la posición de partida (y crece hacia abajo)."""
+    ref = _reference(rep, key)
+    vals = [s[key] for s in rep.samples if s.get(key) is not None]
+    if ref is None or not vals:
+        return None
+    return max(0.0, max(ref - v for v in vals))
+
+
+def _max_shift(rep: Repetition, kx: str, ky: str) -> float | None:
+    """Máximo desplazamiento 2D respecto a la posición de partida."""
+    rx, ry = _reference(rep, kx), _reference(rep, ky)
+    pts = [(s[kx], s[ky]) for s in rep.samples if s.get(kx) is not None and s.get(ky) is not None]
+    if rx is None or ry is None or not pts:
+        return None
+    return max(((x - rx) ** 2 + (y - ry) ** 2) ** 0.5 for x, y in pts)
 
 
 class BenchPressFeatures(FeatureExtractor):
@@ -29,4 +58,11 @@ class BenchPressFeatures(FeatureExtractor):
             "max_elbow_below_shoulder": self.extreme(rep, "elbow_below_shoulder", max),
             "max_symmetry_index": self.extreme(rep, "elbow_symmetry_index", max),
             "pause_duration_s": pause,
+            # Medidas de referencia, sin veredicto (umbral null en config.yaml):
+            # pies apoyados (subida del talón) y quietos (desplazamiento), en
+            # longitudes de pierna; cadera sobre el banco (subida de la cadera),
+            # en longitudes de tronco. Aproximaciones 2D: no ven el contacto real.
+            "max_foot_rise": _max_rise(rep, "foot_y_norm"),
+            "max_foot_shift": _max_shift(rep, "foot_x_norm", "foot_y_norm"),
+            "max_hip_rise": _max_rise(rep, "hip_y_norm"),
         }

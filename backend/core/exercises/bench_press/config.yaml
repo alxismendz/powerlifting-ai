@@ -104,3 +104,38 @@ rules:
     kind: biomecanico
     source: "Literatura biomecánica (Cap. II, 2.3.2)"
     feedback_fail: "Empuje asimétrico entre los brazos"
+
+  # Medidas de referencia SIN VEREDICTO (2026-12-06, pedido del autor): se
+  # calculan y se muestran, pero el umbral es null y no se juzga nada. Son
+  # aproximaciones 2D desde la posición de partida de cada repetición (reposo
+  # con los brazos extendidos): no ven el contacto real con el suelo o el banco.
+  # Sin referencia muestral: en Penn Action (85 repeticiones) los pies suelen
+  # quedar fuera de cuadro y el p95 (4 longitudes de pierna) es ruido, no un
+  # límite; en la única sesión propia del Redmi los valores fueron <= 0,27
+  # (pies) y <= 0,03 (cadera). Calibrar con grabaciones propias.
+  - id: bench_feet_flat
+    description: Pies apoyados en el suelo (subida del pie)
+    feature: max_foot_rise
+    comparator: "<="
+    threshold: null   # referencia sin veredicto
+    kind: reglamentario
+    source: "IPF, edición por definir (referencia NO verificada: pies en contacto con el suelo durante el intento)"
+    feedback_fail: "Mantén los pies apoyados en el suelo"
+
+  - id: bench_feet_still
+    description: Pies quietos durante la repetición (desplazamiento)
+    feature: max_foot_shift
+    comparator: "<="
+    threshold: null   # referencia sin veredicto
+    kind: reglamentario
+    source: "IPF, edición por definir (referencia NO verificada: sin mover los pies durante el intento)"
+    feedback_fail: "No muevas los pies durante la repetición"
+
+  - id: bench_hip_on_bench
+    description: Cadera apoyada en el banco (subida de la cadera)
+    feature: max_hip_rise
+    comparator: "<="
+    threshold: null   # referencia sin veredicto
+    kind: reglamentario
+    source: "IPF, edición por definir (referencia NO verificada: glúteos en contacto con el banco)"
+    feedback_fail: "Mantén la cadera apoyada en el banco"
