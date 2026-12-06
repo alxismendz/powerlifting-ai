@@ -111,7 +111,7 @@ class AthleteProfile(Base):
     reglamento IPF que se adopte y se calcularán a partir de estos datos.
     """
 
-    __tablename__ = "athlete_profiles"
+    __tablename__ = "competition_profiles"
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
     birth_date: Mapped[date] = mapped_column(Date)
     sex: Mapped[str] = mapped_column(String(1))  # F | M (división de competencia)
@@ -134,7 +134,7 @@ class BodyweightRecord(Base):
 class AuthToken(Base):
     """Tokens opacos de acceso y renovación. Solo se guarda su SHA-256."""
 
-    __tablename__ = "auth_tokens"
+    __tablename__ = "account_tokens"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     kind: Mapped[str] = mapped_column(String(8))  # access | refresh

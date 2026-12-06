@@ -137,18 +137,22 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
     except WebSocketDisconnect:
         pass
     finally:
-        if session is not None:
-            for rep in session.flush_pending():  # desconexión sin "stop"
-                await asyncio.to_thread(_db_call, repo.add_repetition, session_id, rep)
-            summary = session.summary()
-            await asyncio.to_thread(
-                _db_call, repo.close_session, session_id, session.stats.frames,
-                session.stats.mean_inference_ms, summary,
-            )
-            session.close()
-            log.info("Sesión %s finalizada: %d fotogramas, %d repeticiones",
-                     session_id, session.stats.frames, summary["repetitions"])
-        async with _lock:
+        try:
+            if session is not None:
+                for rep in session.flush_pending():  # desconexión sin "stop"
+                    await asyncio.to_thread(_db_call, repo.add_repetition, session_id, rep)
+                summary = session.summary()
+                await asyncio.to_thread(
+                    _db_call, repo.close_session, session_id, session.stats.frames,
+                    session.stats.mean_inference_ms, summary,
+                )
+                session.close()
+                log.info("Sesión %s finalizada: %d fotogramas, %d repeticiones",
+                         session_id, session.stats.frames, summary["repetitions"])
+        finally:
+            # Siempre se libera el cupo, aunque la tarea se cancele mientras
+            # guarda (antes quedaba ocupado y el servidor respondía "busy").
+            # Sin await: en el bucle de eventos no hay carrera con el lock.
             _active -= 1
         try:
             await ws.close()

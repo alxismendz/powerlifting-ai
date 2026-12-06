@@ -69,3 +69,15 @@ def test_config_de_peso_muerto_cuenta_en_el_bloqueo():
     assert cfg.count_on_turn and cfg.segmentation().count_on_turn
     assert not load_config("squat").count_on_turn
     assert not load_config("bench_press").count_on_turn
+
+
+def test_final_de_pie_se_recorta_al_primer_bloqueo():
+    # Tras el bloqueo se queda 2 s de pie y se mueve (la cadera llega a 179
+    # al final): la repetición solo incluye 1 s (post_window_s) tras el bloqueo.
+    c = _counter(count_on_turn=True)
+    valores = [65] * 5 + [90, 120, 160, 170] + [172] * 10 + [165] * 5 + [179] * 5
+    reps, _ = _feed(c, valores)
+    rep = reps[-1]
+    assert rep.extreme_value == 172 and rep.turn_t <= 0.7 + 1.0
+    assert rep.end_t <= 0.7 + 1.0 + 1e-9 and all(s["t"] <= rep.end_t for s in rep.samples)
+    assert rep.post_samples and all(s["t"] > 0.7 for s in rep.post_samples)
