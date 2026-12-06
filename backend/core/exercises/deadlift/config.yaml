@@ -86,10 +86,35 @@ rules:
     description: Sin movimiento descendente de la barra antes de la posición final
     feature: ascent_reversal
     comparator: "<="
-    threshold: 0.042   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold: 0.016   # umbral muestral ACTIVO, sin validar: p95 de MyDeadlift a ~7,5 FPS (frecuencia de la app; docs/16)
     threshold_status: borrador
-    draft_reference: 0.042   # referencia muestral, NO decide (docs/11)
-    draft_reference_note: "p95 (piso de ruido) de 188 repeticiones de MyDeadlift; puede no servir a 6–8 FPS"
+    draft_reference: 0.016   # referencia muestral, NO decide
+    draft_reference_note: \"p95 de 177 repeticiones de MyDeadlift reducidas a ~7,5 FPS (antes 0,042 a 30 FPS); solo se evalúa entre 3 y 12 FPS\"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3.1, punto 1)"
     feedback_fail: "La barra descendió durante la subida"
+
+  # 2026-12-05 (pedido del autor): errores etiquetados en MyDeadlift. Calibración
+  # con sujetos 01, 02, 03, 05 y 06; prueba con 04 y 07 (docs/16). Sin validar.
+  - id: deadlift_rounded_back
+    description: Espalda sin redondear durante el tirón (aproximación 2D cadera-hombro-oreja)
+    feature: min_back_angle
+    comparator: ">="
+    threshold: 144.7   # umbral muestral ACTIVO, sin validar (MyDeadlift; docs/16)
+    threshold_status: borrador
+    draft_reference: 144.7   # referencia muestral
+    draft_reference_note: "Prueba (sujetos 04 y 07): detecta 28 % de las espaldas redondeadas y no marca ningún correcto; aproximación sin puntos de la columna"
+    kind: biomecanico
+    source: "MyDeadlift (etiqueta rounded_back); criterio biomecánico, no reglamentario"
+    feedback_fail: "Mantén la espalda recta: se detectó la espalda redondeada al tirar"
+
+  - id: deadlift_knees_forward
+    description: Rodillas sin adelantarse a la punta del pie durante el tirón
+    feature: max_knee_forward
+    comparator: "<="
+    threshold: null   # NO se activa: en la prueba no distingue el error (exactitud equilibrada 0,51)
+    draft_reference: -0.10   # referencia muestral, NO decide (docs/16)
+    draft_reference_note: "Calibrado con MyDeadlift, pero en sujetos de prueba acierta como el azar (0,51): la medida 2D no separa este error"
+    kind: biomecanico
+    source: "MyDeadlift (etiqueta knees_beyond_toes); criterio biomecánico, no reglamentario"
+    feedback_fail: "Evita que las rodillas se adelanten a la punta del pie al tirar"

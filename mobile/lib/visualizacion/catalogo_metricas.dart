@@ -143,6 +143,35 @@ const _hombroBarra = InfoMetrica(
       'barra) en longitudes de tronco. Positivo = hombro por delante de la muñeca.',
 );
 
+const _anguloEspalda = InfoMetrica(
+  clave: 'back_angle',
+  nombre: 'Alineación de la espalda',
+  nombreCorto: 'Espalda',
+  unidad: '°',
+  tipo: TipoMetrica.angulo,
+  minimo: 90,
+  maximo: 180,
+  articulaciones: ['hip', 'shoulder', 'ear'],
+  descripcion: 'Ángulo cadera–hombro–oreja. 180° = alineados; un valor menor '
+      'indica la espalda o la cabeza curvadas hacia delante. Aproximación 2D: '
+      'la cámara no ve la columna.',
+);
+
+const _rodillaPunta = InfoMetrica(
+  clave: 'knee_forward',
+  nombre: 'Rodilla respecto a la punta del pie',
+  nombreCorto: 'Rodilla',
+  unidad: '',
+  tipo: TipoMetrica.bipolar,
+  minimo: -1,
+  maximo: 1,
+  decimales: 2,
+  positivo: 'rodilla por delante',
+  negativo: 'rodilla por detrás',
+  descripcion: 'Distancia horizontal entre la rodilla y la punta del pie, en '
+      'longitudes de pierna. Positivo = rodilla por delante de la punta.',
+);
+
 const _anguloCodo = InfoMetrica(
   clave: 'elbow_angle',
   nombre: 'Ángulo de codo (media)',
@@ -291,6 +320,10 @@ final Map<String, InfoMetrica> caracteristicas = {
       'Desde que sale del reposo hasta el valor extremo de la señal.'),
   'time_from_critical_point_s': _tiempo('time_from_critical_point_s', 'Desde el punto crítico',
       'Desde el valor extremo de la señal hasta volver al reposo.'),
+  'min_back_angle':
+      _derivada(_anguloEspalda, 'min_back_angle', 'Alineación mínima de la espalda en el tirón'),
+  'max_knee_forward':
+      _derivada(_rodillaPunta, 'max_knee_forward', 'Máximo adelanto de la rodilla en el tirón'),
   'ascent_reversal': _sinEje(
       'ascent_reversal',
       'Retroceso durante la subida',
@@ -314,6 +347,8 @@ const Map<String, String> caracteristicaDeRegla = {
   'deadlift_hip_lockout': 'hip_angle_at_lockout',
   'deadlift_shoulders_back': 'shoulder_ahead_at_lockout',
   'deadlift_no_downward_movement': 'ascent_reversal',
+  'deadlift_rounded_back': 'min_back_angle',
+  'deadlift_knees_forward': 'max_knee_forward',
   'bench_lockout': 'elbow_angle_end',
   'bench_elbow_depth': 'max_elbow_below_shoulder',
   'bench_pause': 'pause_duration_s',

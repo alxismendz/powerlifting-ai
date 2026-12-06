@@ -236,7 +236,7 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
                 FilledButton.icon(
                   onPressed: _servidorListo && !_ocupado ? _iniciar : null,
                   icon: const Icon(Icons.play_arrow_rounded),
-                  label: const Text('Iniciar sesión con servidor'),
+                  label: const Text('Iniciar análisis'),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(

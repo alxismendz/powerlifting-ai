@@ -58,7 +58,7 @@ def test_thigh_length_noise_does_not_fake_a_double_bounce():
     m = SquatMetrics()
     samples = []
     for i in range(60):
-        t = i / 30
+        t = i / 8  # frecuencia de la app en vivo (la regla solo se evalúa entre 3 y 12 FPS)
         shoulder_y = 400 - i * 2.0  # sube sin retroceso (y decrece)
         thigh = 200 * (1 + rng.uniform(-0.02, 0.02))
         pts = {"right_shoulder": P(300, shoulder_y), "right_hip": P(300, 500),

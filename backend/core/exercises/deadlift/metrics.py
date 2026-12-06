@@ -17,6 +17,7 @@ class DeadliftMetrics(MetricsExtractor):
     def __init__(self) -> None:
         self._side = SideSelector(("shoulder", "hip", "knee", "ankle"))
         self._ref = ReferenceLength()
+        self._shank = ReferenceLength()
 
     def compute(self, points: dict, t: float) -> dict[str, float | None]:
         side = self._side.update(points)
@@ -34,7 +35,30 @@ class DeadliftMetrics(MetricsExtractor):
         if facing is not None and trunk and w in points:
             # > 0: el hombro está por delante de la muñeca (aprox. barra).
             shoulder_ahead = (points[s].x - points[w].x) * facing / trunk
+        # Rodillas adelantadas: > 0 si la rodilla está por delante de la punta
+        # del pie, en longitudes de pierna (rodilla-tobillo).
+        knee_forward = None
+        shank = self._shank.update(f"{side}_shank", segment_length(points, k, a))
+        if facing is not None and shank and toe in points:
+            knee_forward = (points[k].x - points[toe].x) * facing / shank
+        # Espalda redondeada (aproximación 2D sin puntos de la columna):
+        # ángulo cadera-hombro-oreja (180° = alineados) y desviación del hombro
+        # hacia la espalda respecto a la recta cadera-oreja, en longitudes de
+        # tronco (> 0 = hombro desplazado hacia atrás/arriba, espalda curvada).
+        ear = f"{side}_ear" if f"{side}_ear" in points else (
+            f"{'right' if side == 'left' else 'left'}_ear")
+        back_angle = joint_angle(points, h, s, ear) if ear in points else None
+        back_deviation = None
+        if ear in points and facing is not None and trunk:
+            lx, ly = points[ear].x - points[h].x, points[ear].y - points[h].y
+            sx, sy = points[s].x - points[h].x, points[s].y - points[h].y
+            norm = (lx * lx + ly * ly) ** 0.5
+            if norm > 0:
+                back_deviation = (lx * sy - ly * sx) * (-facing) / norm / trunk
         return {
+            "knee_forward": knee_forward,
+            "back_angle": back_angle,
+            "back_deviation": back_deviation,
             "hip_angle": joint_angle(points, s, h, k),
             "knee_angle": joint_angle(points, h, k, a),
             "trunk_inclination": inclination_from_vertical(points, h, s),

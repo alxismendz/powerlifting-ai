@@ -1,6 +1,6 @@
 """Pruebas sin conexión de los 3 ejercicios con la configuración instalada (solo lectura).
 
-Uso: pruebas_3_ejercicios.py <repo del servidor> <salida.json>
+Uso: evaluate_three_lifts.py <repo con el código> <salida.json> [<repo con datasets/ y data/>]
 Fijado antes de ver resultados: sin ajustar umbrales; dos variantes (instalada y sin espera);
 referencia de Penn = valles del ángulo de los puntos anotados a mano con prominencia >= 40°.
 """
@@ -17,6 +17,7 @@ from scipy.signal import find_peaks
 sys.dont_write_bytecode = True
 REPO = Path(sys.argv[1])
 OUT = Path(sys.argv[2])
+DATA = Path(sys.argv[3]) if len(sys.argv) > 3 else REPO
 sys.path.insert(0, str(REPO / "backend"))
 from core.biomechanics.filters import SmoothedPoint  # noqa: E402
 from core.calibration import cache, datasets  # noqa: E402
@@ -24,7 +25,7 @@ from core.calibration.metrics import count_errors  # noqa: E402
 from core.exercises.base import ExerciseConfig  # noqa: E402
 from core.exercises.registry import create_analyzer  # noqa: E402
 
-DS = REPO / "datasets"
+DS = DATA / "datasets"
 PROC = DS / "processed"
 PROM = 40.0  # prominencia de la referencia de Penn (fijada antes)
 CFG = {e: ExerciseConfig.load(REPO / f"backend/core/exercises/{e}/config.yaml") for e in ("squat", "bench_press", "deadlift")}
@@ -167,7 +168,7 @@ import sqlite3  # noqa: E402
 LAT = ["d8a91d77", "9590b2f7", "1b4aea4e", "181451f3", "1b8593b3", "76f7c38c", "8eebca8d", "4c34342f",
        "34445d60", "5550a6b3", "a81b8633", "76dbbf4a", "a83b64d3", "f090d4d0", "c3d28088", "c57a1d42",
        "f429f10f", "b11e12f2"]
-con = sqlite3.connect(f"file:{(REPO / 'data/pruebas_etapa6.db').as_posix()}?mode=ro", uri=True)
+con = sqlite3.connect(f"file:{(DATA / 'data/pruebas_etapa6.db').as_posix()}?mode=ro", uri=True)
 rec = {sid[:8]: r for sid, r in con.execute("select id, recording_path from training_sessions")}
 own_rows, own_reps = [], []
 for s in LAT:
