@@ -92,10 +92,13 @@ rules:
     description: Sin movimiento descendente de la barra antes de la posición final
     feature: ascent_reversal
     comparator: "<="
-    threshold: 0.016   # umbral muestral ACTIVO, sin validar: p95 de MyDeadlift a ~7,5 FPS (frecuencia de la app; docs/16)
+    # Recalibrado 2026-12-06 (decisión del autor): p95 de sus 35 repeticiones
+    # correctas con el Redmi 13 (~10 FPS, 7 series). Antes 0,016 (MyDeadlift a
+    # ~7,5 FPS), que marcaba el 71 % de esas repeticiones correctas. docs/17.
+    threshold: 0.062   # umbral muestral ACTIVO, sin validar (un sujeto)
     threshold_status: borrador
-    draft_reference: 0.016   # referencia muestral, NO decide
-    draft_reference_note: \"p95 de 177 repeticiones de MyDeadlift reducidas a ~7,5 FPS (antes 0,042 a 30 FPS); solo se evalúa entre 3 y 12 FPS\"
+    draft_reference: 0.062   # referencia muestral, NO decide
+    draft_reference_note: "p95 de 35 repeticiones correctas propias (Redmi 13, ~10 FPS; un sujeto); antes 0,016 de MyDeadlift; solo se evalúa entre 3 y 12 FPS"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3.1, punto 1)"
     feedback_fail: "La barra descendió durante la subida"
@@ -106,10 +109,13 @@ rules:
     description: Espalda sin redondear durante el tirón (aproximación 2D cadera-hombro-oreja)
     feature: min_back_angle
     comparator: ">="
-    threshold: 144.7   # umbral muestral ACTIVO, sin validar (MyDeadlift; docs/16)
+    # Recalibrado 2026-12-06 (decisión del autor): p5 de sus 35 repeticiones
+    # correctas con el Redmi 13. Antes 144,7 (MyDeadlift), que marcaba el 43 %
+    # de esas repeticiones correctas. docs/17.
+    threshold: 132.9   # umbral muestral ACTIVO, sin validar (un sujeto)
     threshold_status: borrador
-    draft_reference: 144.7   # referencia muestral
-    draft_reference_note: "Prueba (sujetos 04 y 07): detecta 28 % de las espaldas redondeadas y no marca ningún correcto; aproximación sin puntos de la columna"
+    draft_reference: 132.9   # referencia muestral
+    draft_reference_note: "p5 de 35 repeticiones correctas propias (Redmi 13; un sujeto); antes 144,7 de MyDeadlift. Aproximación 2D sin puntos de la columna"
     kind: biomecanico
     source: "MyDeadlift (etiqueta rounded_back); criterio biomecánico, no reglamentario"
     feedback_fail: "Mantén la espalda recta: se detectó la espalda redondeada al tirar"

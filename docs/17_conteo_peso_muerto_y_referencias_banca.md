@@ -76,3 +76,19 @@ Penn, RepCount y sentadilla propia: idénticos.
 Observación (sin cambio de umbrales): en las 35 repeticiones "sin descenso" (≤ 0,016) no se
 cumple en el 71 %, hombros en el 46 % y espalda redondeada en el 43 %. Sin saber qué
 repeticiones tenían errores reales no se puede decir si son aciertos o falsas alarmas.
+
+## 5. Recalibración con las 35 repeticiones propias (decisión del autor, 2026-12-06)
+
+El autor indicó que las 35 repeticiones fueron correctas (solo en algunas no llevó los hombros
+atrás). Se recalibraron dos reglas con el mismo método de docs/11 (p95 / p5 de repeticiones
+correctas); hombros sin cambios (0,0).
+
+| Regla | Antes | Ahora | "No cumple" en las 35 | MyDeadlift (instalada) |
+|---|---|---|---|---|
+| Sin descenso (≤) | 0,016 (MyDeadlift a 7,5 FPS) | **0,062** (p95 propio, ~10 FPS) | 25 → 2 | no evaluable a 30 FPS (sin cambio) |
+| Espalda redondeada (≥) | 144,7 (MyDeadlift) | **132,9** (p5 propio) | 15 → 3 | redondeadas detectadas 20/48 → 4/48; correctas marcadas 16/80 → 7/80 |
+| Hombros detrás de la barra (≤) | 0,0 | 0,0 | 16 (sin cambio) | sin cambio |
+
+Limitaciones: un solo sujeto, una cámara y un día; los umbrales siguen en estado borrador. La
+espalda redondeada pierde casi toda su capacidad de detección en MyDeadlift: con este ángulo 2D
+(cadera–hombro–oreja) la espalda correcta del autor y las redondeadas del dataset se solapan.
