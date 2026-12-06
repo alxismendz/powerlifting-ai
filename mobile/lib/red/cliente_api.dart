@@ -66,8 +66,9 @@ Future<SesionDetallada> detalleSesion(Uri urlBase, String id, {String token = ''
 
 /// Busca el servidor en la red Wi-Fi mediante un mensaje UDP de difusión.
 /// Devuelve `null` si nadie responde (p. ej., si el router bloquea el
-/// broadcast); en ese caso el usuario escribe la IP manualmente.
-Future<ServidorEncontrado?> buscarServidor({Duration espera = const Duration(seconds: 3)}) async {
+/// broadcast); en ese caso se barre la subred (ver conexion_automatica.dart).
+Future<ServidorEncontrado?> buscarServidor(
+    {Duration espera = const Duration(seconds: 3), List<String> difusionesExtra = const []}) async {
   final socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
   socket.broadcastEnabled = true;
   final completer = Completer<ServidorEncontrado?>();
@@ -88,7 +89,15 @@ Future<ServidorEncontrado?> buscarServidor({Duration espera = const Duration(sec
       // Respuesta ajena al sistema: se ignora.
     }
   });
-  socket.send(utf8.encode(mensajeDescubrimiento), InternetAddress('255.255.255.255'), puertoDescubrimiento);
+  // Algunos teléfonos o routers descartan 255.255.255.255: se envía también a
+  // la dirección de difusión de cada red local (p. ej. 192.168.1.255).
+  for (final destino in {'255.255.255.255', ...difusionesExtra}) {
+    try {
+      socket.send(utf8.encode(mensajeDescubrimiento), InternetAddress(destino), puertoDescubrimiento);
+    } catch (_) {
+      // Dirección no válida o red no disponible: se prueba la siguiente.
+    }
+  }
   final temporizador = Timer(espera, () {
     if (!completer.isCompleted) completer.complete(null);
   });

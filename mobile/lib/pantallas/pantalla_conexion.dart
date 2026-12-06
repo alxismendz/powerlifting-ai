@@ -1,11 +1,13 @@
-/// Pantalla inicial: conexión con el servidor de la laptop, selección del
+/// Pantalla inicial: conexión automática con el servidor, selección del
 /// ejercicio y acceso al modo local (ML Kit, sin servidor).
 library;
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 
 import '../config/ajustes_conexion.dart';
-import '../red/cliente_api.dart';
+import '../red/conexion_automatica.dart';
 import '../red/protocolo.dart';
 import '../tema/paleta.dart';
 import 'pantalla_guia_metricas.dart';
@@ -20,93 +22,86 @@ class PantallaConexion extends StatefulWidget {
   State<PantallaConexion> createState() => _PantallaConexionState();
 }
 
-class _PantallaConexionState extends State<PantallaConexion> {
+class _PantallaConexionState extends State<PantallaConexion> with WidgetsBindingObserver {
   AjustesConexion? _ajustes;
-  final _controladorHost = TextEditingController();
-  final _controladorPuerto = TextEditingController();
+  final _conector = ConectorAutomatico();
   String _ejercicio = 'squat';
-  String _estado = 'Sin comprobar';
+  String _estado = 'Conectando con el sistema...';
   bool _servidorListo = false;
   bool _ocupado = false;
+  bool _sinRespuesta = false;
+  Timer? _reintento;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     AjustesConexion.cargar().then((a) {
-      setState(() {
-        _ajustes = a;
-        _controladorHost.text = a.host;
-        _controladorPuerto.text = '${a.puerto}';
-      });
+      if (!mounted) return;
+      setState(() => _ajustes = a);
+      _conectar();
     });
   }
 
   @override
   void dispose() {
-    _controladorHost.dispose();
-    _controladorPuerto.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _reintento?.cancel();
     super.dispose();
   }
 
-  void _leerCampos() {
-    final a = _ajustes!;
-    a.host = _controladorHost.text.trim();
-    a.puerto = int.tryParse(_controladorPuerto.text.trim()) ?? 8000;
+  /// Al volver a la app (p. ej., tras cambiar de Wi-Fi) se comprueba de nuevo.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState estado) {
+    if (estado == AppLifecycleState.resumed && _ajustes != null) _conectar();
   }
 
-  Future<void> _buscar() async {
+  /// Conexión automática: último servidor, descubrimiento y barrido de la red.
+  /// Si no lo encuentra, vuelve a intentarlo cada pocos segundos.
+  Future<void> _conectar() async {
+    final a = _ajustes;
+    if (a == null || _ocupado) return;
+    _reintento?.cancel();
     setState(() {
       _ocupado = true;
-      _estado = 'Buscando servidor en la red Wi-Fi...';
+      _sinRespuesta = false;
     });
+    ServidorConectado? s;
     try {
-      final s = await buscarServidor();
-      if (s == null) {
-        _estado =
-            'No se encontró automáticamente. Escriba la IP que muestra la laptop.';
-      } else {
-        _controladorHost.text = s.host;
-        _controladorPuerto.text = '${s.puerto}';
-        _estado = 'Encontrado: ${s.nombre} (${s.host})';
-        await _probar();
-      }
-    } catch (e) {
-      _estado = 'Error al buscar: $e';
+      s = await _conector.conectar(
+        ultimoHost: a.host,
+        ultimoPuerto: a.puerto,
+        alAvanzar: (t) {
+          if (mounted) setState(() => _estado = t);
+        },
+      );
+    } catch (_) {
+      s = null;
     }
-    if (mounted) setState(() => _ocupado = false);
-  }
-
-  Future<void> _probar() async {
-    _leerCampos();
-    final a = _ajustes!;
-    if (a.host.isEmpty) {
-      setState(() => _estado = 'Escriba la IP de la laptop');
-      return;
-    }
-    setState(() {
-      _ocupado = true;
-      _estado = 'Conectando con ${a.host}:${a.puerto}...';
-    });
-    try {
-      final salud = await consultarEstado(a.urlBase, token: a.token);
-      final modelo = salud['model'] as Map<String, dynamic>? ?? {};
-      _servidorListo = modelo['ready'] == true;
-      _estado = _servidorListo
-          ? 'Conectado. Motor: ${salud['pose_backend']} (${modelo['detail']})'
-          : 'Servidor conectado, pero el modelo no está listo: ${modelo['detail']}';
+    if (!mounted) return;
+    if (s != null) {
+      a.host = s.host;
+      a.puerto = s.puerto;
       await a.guardar();
-    } catch (e) {
+      _servidorListo = s.modeloListo;
+      _estado = _servidorListo
+          ? 'Conectado al sistema'
+          : 'Conectado, pero el sistema todavía se está preparando...';
+      if (!_servidorListo) {
+        _reintento = Timer(const Duration(seconds: 5), _conectar);
+      }
+    } else {
       _servidorListo = false;
-      _estado =
-          'Sin respuesta de ${a.host}:${a.puerto}. Revise que la laptop y el teléfono '
-          'estén en la misma Wi-Fi y que el firewall permita el puerto. ($e)';
+      _sinRespuesta = true;
+      _estado = 'No se encuentra el sistema. Comprueba que el teléfono esté en la '
+          'misma red Wi-Fi que el equipo del sistema y que este esté encendido. '
+          'Se volverá a intentar automáticamente.';
+      _reintento = Timer(const Duration(seconds: 8), _conectar);
     }
-    if (mounted) setState(() => _ocupado = false);
+    setState(() => _ocupado = false);
   }
 
   Future<void> _iniciar() async {
-    _leerCampos();
-    await _ajustes!.guardar();
     if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) =>
@@ -129,7 +124,7 @@ class _PantallaConexionState extends State<PantallaConexion> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Ajustes de captura',
+            tooltip: 'Ajustes',
             icon: const Icon(Icons.tune),
             onPressed: a == null ? null : () => _mostrarAjustes(context, a),
           ),
@@ -144,126 +139,7 @@ class _PantallaConexionState extends State<PantallaConexion> {
               padding: EdgeInsets.fromLTRB(
                   16, 8, 16, 28 + MediaQuery.paddingOf(context).bottom),
               children: [
-                _encabezadoSeccion(
-                  'Conexión',
-                  'Configura el servidor que procesa las sesiones.',
-                ),
-                const SizedBox(height: 14),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Row(
-                          children: [
-                            Icon(Icons.laptop_mac, color: acentoInterfaz),
-                            SizedBox(width: 9),
-                            Text(
-                              'Servidor de procesamiento',
-                              style: TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.w700),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _controladorHost,
-                                keyboardType: TextInputType.url,
-                                decoration: const InputDecoration(
-                                  labelText: 'IP de la laptop',
-                                  hintText: '192.168.1.20',
-                                  prefixIcon: Icon(Icons.computer),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            // Ancho fijo: con Expanded el campo quedaba
-                            // demasiado estrecho y el puerto se cortaba.
-                            SizedBox(
-                              width: 104,
-                              child: TextField(
-                                controller: _controladorPuerto,
-                                keyboardType: TextInputType.number,
-                                maxLength: 5,
-                                decoration: const InputDecoration(
-                                  labelText: 'Puerto',
-                                  counterText: '',
-                                  contentPadding: EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 16),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 8,
-                          children: [
-                            OutlinedButton.icon(
-                              onPressed: _ocupado ? null : _buscar,
-                              icon: const Icon(Icons.wifi_find, size: 19),
-                              label: const Text('Buscar servidor'),
-                            ),
-                            OutlinedButton.icon(
-                              onPressed: _ocupado ? null : _probar,
-                              icon: const Icon(Icons.network_check, size: 19),
-                              label: const Text('Probar conexión'),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: fondoOscuro,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(
-                                _servidorListo
-                                    ? Icons.check_circle
-                                    : Icons.info_outline,
-                                color: _servidorListo
-                                    ? acentoInterfaz
-                                    : textoSecundario,
-                                size: 19,
-                              ),
-                              const SizedBox(width: 9),
-                              Expanded(
-                                child: Text(
-                                  _estado,
-                                  style: const TextStyle(
-                                    color: textoSecundario,
-                                    height: 1.35,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                              if (_ocupado) ...[
-                                const SizedBox(width: 8),
-                                const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                _tarjetaEstado(),
                 const SizedBox(height: 26),
                 _encabezadoSeccion(
                   'Ejercicio',
@@ -340,6 +216,42 @@ class _PantallaConexionState extends State<PantallaConexion> {
     );
   }
 
+  Widget _tarjetaEstado() {
+    final color = _servidorListo ? acentoInterfaz : (_sinRespuesta ? colorAdvertencia : textoSecundario);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            if (_ocupado)
+              const SizedBox(
+                  width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))
+            else
+              Icon(
+                _servidorListo ? Icons.check_circle : (_sinRespuesta ? Icons.wifi_off : Icons.sync),
+                color: color,
+                size: 24,
+              ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                _estado,
+                style: TextStyle(
+                  color: _servidorListo ? null : textoSecundario,
+                  fontWeight: _servidorListo ? FontWeight.w700 : FontWeight.w400,
+                  fontSize: _servidorListo ? 15 : 13,
+                  height: 1.35,
+                ),
+              ),
+            ),
+            if (_sinRespuesta && !_ocupado)
+              TextButton(onPressed: _conectar, child: const Text('Reintentar')),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _encabezadoSeccion(String titulo, String subtitulo) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,6 +267,8 @@ class _PantallaConexionState extends State<PantallaConexion> {
 
   Future<void> _mostrarAjustes(BuildContext context, AjustesConexion a) async {
     final token = TextEditingController(text: a.token);
+    final host = TextEditingController(text: a.host);
+    final puerto = TextEditingController(text: '${a.puerto}');
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -420,6 +334,25 @@ class _PantallaConexionState extends State<PantallaConexion> {
                   value: a.grabarLandmarks,
                   onChanged: (v) => setLocal(() => a.grabarLandmarks = v),
                 ),
+                const SizedBox(height: 4),
+                const Text('Soporte técnico (normalmente no hace falta)',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: textoSecundario)),
+                Row(children: [
+                  Expanded(
+                    child: TextField(
+                        controller: host,
+                        keyboardType: TextInputType.url,
+                        decoration: const InputDecoration(labelText: 'Dirección del servidor')),
+                  ),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 96,
+                    child: TextField(
+                        controller: puerto,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: 'Puerto')),
+                  ),
+                ]),
                 TextField(
                     controller: token,
                     decoration: const InputDecoration(
@@ -428,8 +361,12 @@ class _PantallaConexionState extends State<PantallaConexion> {
                 FilledButton(
                   onPressed: () async {
                     a.token = token.text.trim();
+                    a.host = host.text.trim();
+                    a.puerto = int.tryParse(puerto.text.trim()) ?? 8000;
                     await a.guardar();
                     if (ctx.mounted) Navigator.of(ctx).pop();
+                    _servidorListo = false;
+                    _conectar();
                   },
                   child: const Text('Guardar'),
                 ),
@@ -438,5 +375,7 @@ class _PantallaConexionState extends State<PantallaConexion> {
       ),
     );
     token.dispose();
+    host.dispose();
+    puerto.dispose();
   }
 }

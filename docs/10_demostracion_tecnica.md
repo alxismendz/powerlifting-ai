@@ -34,8 +34,9 @@ logs; resolverlo antes de usarlo.
 1. Comprobar la red, el perfil Privado y la IP Wi-Fi actual.
 2. Abrir `http://<IP>:8000/api/v1/health` en el teléfono. Debe mostrar `status: ok` y
    `model.ready: true`. La ruta `/health` no existe (404).
-3. En la app, escribir la IP y el puerto, dejar vacío el token y tocar **Probar conexión**.
-   "Conectado" solo confirma HTTP, no el envío de video.
+3. Abrir la app: se conecta sola (último servidor, descubrimiento UDP o barrido de la Wi-Fi) y
+   muestra "Conectado al sistema". Solo si falla, en Ajustes > Soporte técnico se puede escribir
+   la dirección a mano. "Conectado" solo confirma HTTP, no el envío de video.
 4. Hacer una sesión corta de prueba y finalizarla desde la app.
 5. Comprobar los resultados: fotogramas mayores que 0 y pose detectada. Si se grabó,
    comprobar que exista `datasets\raw\<sesión>\landmarks.jsonl`.
