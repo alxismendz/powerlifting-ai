@@ -115,3 +115,42 @@ def test_recursos_en_windows():
     s = m.leer(None)
     assert s.ram_sistema is not None and 0 <= s.ram_sistema <= 100
     assert s.cpu_sistema is None or 0 <= s.cpu_sistema <= 100
+
+
+def test_deportistas_con_cuenta(base, tmp_path):
+    con = sqlite3.connect(base.ruta if hasattr(base, "ruta") else tmp_path / "prueba.db")
+    ahora = str(datetime.now(timezone.utc).replace(tzinfo=None))
+    con.execute("insert into users (id, display_name, email, created_at) values ('u2', 'Ana Pérez', 'ana@x.com', ?)",
+                (ahora,))
+    con.execute("insert into accounts (user_id, first_name, last_name, email, phone, password_hash, role,"
+                " email_verified_at, consent_version, consent_at, research_consent, failed_logins, created_at)"
+                " values ('u2','Ana','Pérez','ana@x.com','+593991234567','$argon2id$secreto','athlete',?,"
+                " 'v1',?,0,0,?)", (ahora, ahora, ahora))
+    con.execute("insert into competition_profiles (user_id, birth_date, sex, height_cm, modality, updated_at)"
+                " values ('u2','2000-05-10','F',162,'raw',?)", (ahora,))
+    con.execute("insert into bodyweights (user_id, weight_kg, measured_at) values ('u2', 63.5, '2026-12-01 10:00:00')")
+    con.execute("insert into bodyweights (user_id, weight_kg, measured_at) values ('u2', 64.0, '2026-12-05 10:00:00')")
+    con.execute("insert into training_sessions (id, user_id, exercise, pose_backend, model_name, model_version,"
+                " started_at, frames) values ('s3','u2','bench_press','mediapipe','full','1',?,5)", (ahora,))
+    con.commit()
+    con.close()
+    dep = {d["nombre"]: d for d in base.deportistas()}
+    ana, local = dep["Ana Pérez"], dep["Usuario local"]
+    assert (ana["correo"], ana["sexo"], ana["peso"], ana["estatura"], ana["sesiones"]) == (
+        "ana@x.com", "Femenino", 64.0, 162, 1)
+    assert ana["edad"] >= 26 and ana["verificado"] and ana["modalidad"] == "Raw"
+    assert ana["cuenta"] and not local["cuenta"] and local["correo"] is None
+    assert "argon2" not in str(ana) and "secreto" not in str(ana)
+
+
+def test_deportistas_en_base_antigua_sin_perfiles(tmp_path):
+    ruta = tmp_path / "antigua.db"
+    con = sqlite3.connect(ruta)
+    con.execute("create table users (id text primary key, display_name text, email text, created_at text)")
+    con.execute("create table training_sessions (id text primary key, user_id text, exercise text, started_at text,"
+                " summary text)")
+    con.execute("insert into users values ('u1', 'Usuario local', null, '2026-12-01 10:00:00')")
+    con.commit()
+    con.close()
+    dep = BaseDatos(ruta).deportistas()
+    assert dep[0]["nombre"] == "Usuario local" and dep[0]["correo"] is None and dep[0]["sesiones"] == 0

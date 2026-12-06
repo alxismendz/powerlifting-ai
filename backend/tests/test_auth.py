@@ -19,10 +19,6 @@ def client(monkeypatch):
     s = get_settings()
     monkeypatch.setattr(s, "auth_mode", "users")
     monkeypatch.setattr(s, "admin_emails", [ADMIN])
-    # Otras pruebas cierran conexiones a la fuerza y pueden dejar el contador
-    # de transmisiones activas sin descontar dentro del mismo proceso.
-    from app.api import ws_stream
-    monkeypatch.setattr(ws_stream, "_active", 0)
     with TestClient(app) as c:
         yield c
 

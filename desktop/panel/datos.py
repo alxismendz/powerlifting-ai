@@ -25,6 +25,16 @@ def _json(v: Any) -> Any:
     return v
 
 
+def _edad(nacimiento: Any, hoy: datetime | None = None) -> int | None:
+    """Edad en años a partir de 'AAAA-MM-DD' (como la guarda el servidor)."""
+    try:
+        a, m, d = (int(x) for x in str(nacimiento)[:10].split("-"))
+    except (TypeError, ValueError):
+        return None
+    h = hoy or datetime.now()
+    return h.year - a - ((h.month, h.day) < (m, d))
+
+
 def parse_fecha(v: Any) -> datetime | None:
     """Fechas de SQLite (texto, UTC sin zona) a ``datetime`` con zona UTC."""
     if not v:
@@ -132,10 +142,26 @@ class BaseDatos:
                  "caracteristicas": _json(r["features"]) or {}, "reglas": _json(r["rules"]) or []} for r in rows]
 
     def deportistas(self) -> list[dict]:
-        q = ("select u.id, u.display_name, u.email, u.created_at, count(s.id) as sesiones, "
-             "max(s.started_at) as ultima from users u left join training_sessions s on s.user_id = u.id "
-             "group by u.id order by ultima desc")
+        """Deportistas con cuenta (``accounts`` + ``competition_profiles`` +
+        último peso de ``bodyweights``, desde 2026-12-06) y el usuario local de
+        las sesiones sin cuenta. Bases antiguas sin esas tablas: solo usuarios.
+        Nunca lee hashes de contraseñas ni tokens."""
         with self._con() as con:
+            tablas = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
+            hay_cuentas = {"accounts", "competition_profiles", "bodyweights"} <= tablas
+            if hay_cuentas:
+                perfil = ("a.email, a.phone, a.email_verified_at, a.role, p.sex, p.birth_date, p.height_cm, "
+                          "p.modality, (select b.weight_kg from bodyweights b where b.user_id = u.id "
+                          "order by b.measured_at desc limit 1) as peso")
+                union = ("left join accounts a on a.user_id = u.id "
+                         "left join competition_profiles p on p.user_id = u.id ")
+            else:
+                perfil = ("null as email, null as phone, null as email_verified_at, null as role, null as sex, "
+                          "null as birth_date, null as height_cm, null as modality, null as peso")
+                union = ""
+            q = (f"select u.id, u.display_name, u.created_at, {perfil}, count(s.id) as sesiones, "
+                 "max(s.started_at) as ultima from users u " + union +
+                 "left join training_sessions s on s.user_id = u.id group by u.id order by ultima desc")
             out = []
             for r in con.execute(q):
                 por = {e: n for e, n in con.execute(
@@ -143,7 +169,12 @@ class BaseDatos:
                 reps = 0
                 for (summ,) in con.execute("select summary from training_sessions where user_id = ?", (r["id"],)):
                     reps += (_json(summ) or {}).get("repetitions") or 0
-                out.append({"nombre": r["display_name"], "correo": r["email"] or "—",
+                out.append({"nombre": r["display_name"], "correo": r["email"], "telefono": r["phone"],
+                            "cuenta": r["email"] is not None, "verificado": r["email_verified_at"] is not None,
+                            "rol": r["role"],
+                            "sexo": {"M": "Masculino", "F": "Femenino"}.get(r["sex"], "—"),
+                            "edad": _edad(r["birth_date"]), "estatura": r["height_cm"], "peso": r["peso"],
+                            "modalidad": {"raw": "Raw", "equipado": "Equipado"}.get(r["modality"], "—"),
                             "alta": parse_fecha(r["created_at"]), "sesiones": r["sesiones"],
                             "ultima": parse_fecha(r["ultima"]), "por_ejercicio": por, "repeticiones": reps})
             return out

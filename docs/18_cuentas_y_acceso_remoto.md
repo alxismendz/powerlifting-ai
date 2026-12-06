@@ -18,10 +18,10 @@ mientras `AUTH_MODE` no sea `users`.
   Argon2id de la contraseña, rol (`athlete` / `admin`), versión y fecha del
   consentimiento, consentimiento opcional para uso anónimo en la investigación,
   control de intentos fallidos.
-- `athlete_profiles`: fecha de nacimiento (la edad se calcula), sexo de
+- `competition_profiles`: fecha de nacimiento (la edad se calcula), sexo de
   competencia, estatura, modalidad (raw/equipado), club.
 - `bodyweights`: historial de peso corporal con fecha.
-- `auth_tokens`: SHA-256 de los tokens (acceso 60 min, renovación 30 días,
+- `account_tokens`: SHA-256 de los tokens (acceso 60 min, renovación 30 días,
   de un solo uso).
 - `verification_codes`: SHA-256 de códigos de 6 dígitos, 15 min, 5 intentos.
 
@@ -30,6 +30,11 @@ de la edición del reglamento IPF, que no está confirmada.
 
 Los rangos de validación (edad 10-100, estatura 100-230 cm, peso 30-250 kg)
 solo descartan errores de escritura; no son criterios técnicos.
+
+Los nombres `competition_profiles` y `account_tokens` evitan chocar con las
+tablas `athlete_profiles` y `auth_tokens` que pudo crear en la base de prueba
+una implementación anterior de cuentas, descartada el 6-dic-2026. Esas tablas,
+si existen, quedan sin uso y no se borran.
 
 ## Endpoints (`/api/v1/auth`)
 
