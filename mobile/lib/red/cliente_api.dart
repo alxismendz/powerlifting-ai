@@ -64,9 +64,28 @@ Future<SesionDetallada> detalleSesion(Uri urlBase, String id, {String token = ''
   return SesionDetallada.desdeJson(datos as Map<String, dynamic>);
 }
 
-/// Busca el servidor en la red Wi-Fi mediante un mensaje UDP de difusión.
-/// Devuelve `null` si nadie responde (p. ej., si el router bloquea el
-/// broadcast); en ese caso el usuario escribe la IP manualmente.
+/// Direcciones de difusión: la general y la de cada red IPv4 del teléfono
+/// (supone máscara /24, la habitual en redes domésticas). Algunos routers o
+/// teléfonos descartan 255.255.255.255 pero dejan pasar la de la subred.
+Future<List<InternetAddress>> _destinosDifusion() async {
+  final destinos = <String>{'255.255.255.255'};
+  try {
+    for (final i in await NetworkInterface.list(type: InternetAddressType.IPv4)) {
+      for (final a in i.addresses) {
+        final p = a.address.split('.');
+        if (!a.isLoopback && p.length == 4) destinos.add('${p[0]}.${p[1]}.${p[2]}.255');
+      }
+    }
+  } catch (_) {
+    // Sin acceso a las interfaces: se usa solo la difusión general.
+  }
+  return destinos.map(InternetAddress.new).toList();
+}
+
+/// Busca el servidor en la red Wi-Fi mediante un mensaje UDP de difusión,
+/// repetido varias veces durante [espera]. Devuelve `null` si nadie responde
+/// (p. ej., si la red bloquea la difusión); en ese caso se puede indicar la
+/// dirección en Ajustes.
 Future<ServidorEncontrado?> buscarServidor({Duration espera = const Duration(seconds: 3)}) async {
   final socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
   socket.broadcastEnabled = true;
@@ -88,11 +107,25 @@ Future<ServidorEncontrado?> buscarServidor({Duration espera = const Duration(sec
       // Respuesta ajena al sistema: se ignora.
     }
   });
-  socket.send(utf8.encode(mensajeDescubrimiento), InternetAddress('255.255.255.255'), puertoDescubrimiento);
+  final destinos = await _destinosDifusion();
+  void enviar() {
+    if (completer.isCompleted) return;
+    for (final d in destinos) {
+      try {
+        socket.send(utf8.encode(mensajeDescubrimiento), d, puertoDescubrimiento);
+      } catch (_) {
+        // Un destino no válido en esta red no impide probar los demás.
+      }
+    }
+  }
+
+  enviar();
+  final reenvio = Timer.periodic(const Duration(milliseconds: 800), (_) => enviar());
   final temporizador = Timer(espera, () {
     if (!completer.isCompleted) completer.complete(null);
   });
   final resultado = await completer.future;
+  reenvio.cancel();
   temporizador.cancel();
   await suscripcion.cancel();
   socket.close();

@@ -1,11 +1,18 @@
-/// Pantalla inicial: conexión con el servidor de la laptop, selección del
-/// ejercicio y acceso al modo local (ML Kit, sin servidor).
+/// Pantalla inicial: conexión automática con el servidor de la laptop,
+/// selección del ejercicio y acceso al modo local (ML Kit, sin servidor).
+///
+/// La persona no escribe ninguna dirección: la app se conecta sola y vuelve a
+/// buscar el servidor si deja de responder (p. ej., si la laptop cambió de IP).
+/// La dirección manual queda en Ajustes solo para redes que bloquean la búsqueda.
 library;
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 
 import '../config/ajustes_conexion.dart';
 import '../red/cliente_api.dart';
+import '../red/conexion_automatica.dart';
 import '../red/protocolo.dart';
 import '../tema/paleta.dart';
 import 'pantalla_guia_metricas.dart';
@@ -20,92 +27,75 @@ class PantallaConexion extends StatefulWidget {
   State<PantallaConexion> createState() => _PantallaConexionState();
 }
 
-class _PantallaConexionState extends State<PantallaConexion> {
+class _PantallaConexionState extends State<PantallaConexion> with WidgetsBindingObserver {
   AjustesConexion? _ajustes;
-  final _controladorHost = TextEditingController();
-  final _controladorPuerto = TextEditingController();
   String _ejercicio = 'squat';
-  String _estado = 'Sin comprobar';
-  bool _servidorListo = false;
+  ResultadoConexion? _conexion;
   bool _ocupado = false;
+  Timer? _vigilante;
+
+  bool get _servidorListo => _conexion?.listo == true;
+
+  late final ConectorAutomatico _conector = ConectorAutomatico(
+    probar: (host, puerto) =>
+        consultarEstado(Uri(scheme: 'http', host: host, port: puerto), token: _ajustes?.token ?? ''),
+    buscar: buscarServidor,
+  );
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     AjustesConexion.cargar().then((a) {
-      setState(() {
-        _ajustes = a;
-        _controladorHost.text = a.host;
-        _controladorPuerto.text = '${a.puerto}';
-      });
+      if (!mounted) return;
+      setState(() => _ajustes = a);
+      _conectar();
+      // Revisión periódica: si el servidor deja de responder (o la laptop
+      // cambia de IP) se vuelve a buscar sin que la persona haga nada.
+      _vigilante = Timer.periodic(const Duration(seconds: 8), (_) => _revisar());
     });
   }
 
   @override
   void dispose() {
-    _controladorHost.dispose();
-    _controladorPuerto.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _vigilante?.cancel();
     super.dispose();
   }
 
-  void _leerCampos() {
-    final a = _ajustes!;
-    a.host = _controladorHost.text.trim();
-    a.puerto = int.tryParse(_controladorPuerto.text.trim()) ?? 8000;
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _revisar();
   }
 
-  Future<void> _buscar() async {
-    setState(() {
-      _ocupado = true;
-      _estado = 'Buscando servidor en la red Wi-Fi...';
-    });
-    try {
-      final s = await buscarServidor();
-      if (s == null) {
-        _estado =
-            'No se encontró automáticamente. Escriba la IP que muestra la laptop.';
-      } else {
-        _controladorHost.text = s.host;
-        _controladorPuerto.text = '${s.puerto}';
-        _estado = 'Encontrado: ${s.nombre} (${s.host})';
-        await _probar();
-      }
-    } catch (e) {
-      _estado = 'Error al buscar: $e';
-    }
-    if (mounted) setState(() => _ocupado = false);
-  }
-
-  Future<void> _probar() async {
-    _leerCampos();
-    final a = _ajustes!;
-    if (a.host.isEmpty) {
-      setState(() => _estado = 'Escriba la IP de la laptop');
-      return;
-    }
-    setState(() {
-      _ocupado = true;
-      _estado = 'Conectando con ${a.host}:${a.puerto}...';
-    });
-    try {
-      final salud = await consultarEstado(a.urlBase, token: a.token);
-      final modelo = salud['model'] as Map<String, dynamic>? ?? {};
-      _servidorListo = modelo['ready'] == true;
-      _estado = _servidorListo
-          ? 'Conectado. Motor: ${salud['pose_backend']} (${modelo['detail']})'
-          : 'Servidor conectado, pero el modelo no está listo: ${modelo['detail']}';
+  /// Conecta con la última dirección que funcionó o busca el servidor.
+  Future<void> _conectar() async {
+    final a = _ajustes;
+    if (a == null || _ocupado) return;
+    setState(() => _ocupado = true);
+    final r = await _conector.conectar(hostGuardado: a.host, puertoGuardado: a.puerto);
+    if (r.host.isNotEmpty && (r.host != a.host || r.puerto != a.puerto)) {
+      a.host = r.host;
+      a.puerto = r.puerto;
       await a.guardar();
-    } catch (e) {
-      _servidorListo = false;
-      _estado =
-          'Sin respuesta de ${a.host}:${a.puerto}. Revise que la laptop y el teléfono '
-          'estén en la misma Wi-Fi y que el firewall permita el puerto. ($e)';
     }
-    if (mounted) setState(() => _ocupado = false);
+    if (mounted) {
+      setState(() {
+        _conexion = r;
+        _ocupado = false;
+      });
+    }
+  }
+
+  /// Comprueba la conexión solo si esta pantalla está visible.
+  Future<void> _revisar() async {
+    final a = _ajustes;
+    if (a == null || _ocupado || !mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (_servidorListo && await _conector.sigueConectado(a.host, a.puerto)) return;
+    if (mounted) await _conectar();
   }
 
   Future<void> _iniciar() async {
-    _leerCampos();
     await _ajustes!.guardar();
     if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute(
@@ -146,7 +136,7 @@ class _PantallaConexionState extends State<PantallaConexion> {
               children: [
                 _encabezadoSeccion(
                   'Conexión',
-                  'Configura el servidor que procesa las sesiones.',
+                  'La app se conecta sola al equipo que analiza tus sesiones.',
                 ),
                 const SizedBox(height: 14),
                 Card(
@@ -160,64 +150,13 @@ class _PantallaConexionState extends State<PantallaConexion> {
                             Icon(Icons.laptop_mac, color: acentoInterfaz),
                             SizedBox(width: 9),
                             Text(
-                              'Servidor de procesamiento',
+                              'Equipo de análisis',
                               style: TextStyle(
                                   fontSize: 16, fontWeight: FontWeight.w700),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 18),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _controladorHost,
-                                keyboardType: TextInputType.url,
-                                decoration: const InputDecoration(
-                                  labelText: 'IP de la laptop',
-                                  hintText: '192.168.1.20',
-                                  prefixIcon: Icon(Icons.computer),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            // Ancho fijo: con Expanded el campo quedaba
-                            // demasiado estrecho y el puerto se cortaba.
-                            SizedBox(
-                              width: 104,
-                              child: TextField(
-                                controller: _controladorPuerto,
-                                keyboardType: TextInputType.number,
-                                maxLength: 5,
-                                decoration: const InputDecoration(
-                                  labelText: 'Puerto',
-                                  counterText: '',
-                                  contentPadding: EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 16),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
                         const SizedBox(height: 14),
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 8,
-                          children: [
-                            OutlinedButton.icon(
-                              onPressed: _ocupado ? null : _buscar,
-                              icon: const Icon(Icons.wifi_find, size: 19),
-                              label: const Text('Buscar servidor'),
-                            ),
-                            OutlinedButton.icon(
-                              onPressed: _ocupado ? null : _probar,
-                              icon: const Icon(Icons.network_check, size: 19),
-                              label: const Text('Probar conexión'),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(12),
@@ -240,7 +179,7 @@ class _PantallaConexionState extends State<PantallaConexion> {
                               const SizedBox(width: 9),
                               Expanded(
                                 child: Text(
-                                  _estado,
+                                  textoEstadoServidor(_ocupado && _conexion == null ? null : _conexion),
                                   style: const TextStyle(
                                     color: textoSecundario,
                                     height: 1.35,
@@ -355,6 +294,8 @@ class _PantallaConexionState extends State<PantallaConexion> {
 
   Future<void> _mostrarAjustes(BuildContext context, AjustesConexion a) async {
     final token = TextEditingController(text: a.token);
+    final host = TextEditingController(text: a.host);
+    final puerto = TextEditingController(text: '${a.puerto}');
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -424,10 +365,39 @@ class _PantallaConexionState extends State<PantallaConexion> {
                     controller: token,
                     decoration: const InputDecoration(
                         labelText: 'Token del servidor (opcional)')),
+                ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  title: const Text('Avanzado: dirección manual del servidor'),
+                  subtitle: const Text(
+                      'Solo si la app no se conecta sola (redes que bloquean la búsqueda).'),
+                  children: [
+                    Row(children: [
+                      Expanded(
+                        child: TextField(
+                          controller: host,
+                          keyboardType: TextInputType.url,
+                          decoration: const InputDecoration(labelText: 'IP de la laptop'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      SizedBox(
+                        width: 104,
+                        child: TextField(
+                          controller: puerto,
+                          keyboardType: TextInputType.number,
+                          maxLength: 5,
+                          decoration: const InputDecoration(labelText: 'Puerto', counterText: ''),
+                        ),
+                      ),
+                    ]),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: () async {
                     a.token = token.text.trim();
+                    a.host = host.text.trim();
+                    a.puerto = int.tryParse(puerto.text.trim()) ?? 8000;
                     await a.guardar();
                     if (ctx.mounted) Navigator.of(ctx).pop();
                   },
@@ -438,5 +408,9 @@ class _PantallaConexionState extends State<PantallaConexion> {
       ),
     );
     token.dispose();
+    host.dispose();
+    puerto.dispose();
+    _conexion = null;
+    await _conectar();
   }
 }
