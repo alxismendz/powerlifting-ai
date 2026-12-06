@@ -64,11 +64,12 @@ void main() {
     expect(publicas, 0);
   });
 
-  test('las URL de la conexión por internet usan https y wss con el token de la cuenta', () {
+  test('las URL de la conexión por internet usan https y wss; el token de la cuenta va en la cabecera', () {
     final a = AjustesConexion(host: 'laptop.red.ts.net', puerto: 443, seguro: true, urlPublica: 'http://inseguro')
       ..tokenCuenta = 'abc';
     expect(a.urlBase.toString(), 'https://laptop.red.ts.net');
-    expect(a.urlStream.toString(), 'wss://laptop.red.ts.net:443/ws/v1/stream?token=abc');
+    expect(a.urlStream.toString(), 'wss://laptop.red.ts.net:443/ws/v1/stream');
+    expect(a.cabecerasStream, {'Authorization': 'Bearer abc'});
     expect(a.uriPublica, isNull, reason: 'solo se acepta https');
   });
 

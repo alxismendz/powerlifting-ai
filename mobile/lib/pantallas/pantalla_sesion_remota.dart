@@ -3,6 +3,8 @@
 /// devuelve el backend.
 library;
 
+import 'dart:io';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
@@ -108,7 +110,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
         elegida,
         widget.ajustes.presetResolucion,
         enableAudio: false,
-        imageFormatGroup: ImageFormatGroup.nv21,
+        imageFormatGroup: Platform.isIOS ? ImageFormatGroup.bgra8888 : ImageFormatGroup.nv21,
       );
       await controlador.initialize();
       _camara = controlador;

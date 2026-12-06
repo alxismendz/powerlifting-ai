@@ -45,6 +45,13 @@ def _db_call(fn, *args, **kwargs):
 
 @router.websocket("/ws/v1/stream")
 async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None:
+    """El token puede llegar en la cabecera ``Authorization: Bearer`` (app
+    actual: no queda escrito en los registros de acceso ni de proxies) o en
+    ``?token=`` (clientes anteriores)."""
+    headers = getattr(ws, "headers", None)
+    auth = (headers.get("authorization") if headers is not None else None) or ""
+    if auth.lower().startswith("bearer "):
+        token = auth[7:].strip()
     global _active
     settings = get_settings()
     account_user_id: str | None = None

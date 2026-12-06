@@ -2,6 +2,7 @@
 /// teléfono para no tener que escribir la IP cada vez.
 library;
 
+import 'dart:io';
 import 'dart:math';
 
 import 'package:camera/camera.dart';
@@ -71,13 +72,18 @@ class AjustesConexion {
   /// El token de la cuenta tiene prioridad sobre el token compartido.
   String get tokenStream => tokenCuenta.isNotEmpty ? tokenCuenta : token;
 
+  /// Con cuenta, el token viaja en la cabecera (ver [cabecerasStream]) para
+  /// que no quede escrito en los registros del servidor ni del túnel.
   Uri get urlStream => Uri(
         scheme: seguro ? 'wss' : 'ws',
         host: host,
         port: puerto,
         path: '/ws/v1/stream',
-        queryParameters: tokenStream.isEmpty ? null : {'token': tokenStream},
+        queryParameters: tokenCuenta.isEmpty && token.isNotEmpty ? {'token': token} : null,
       );
+
+  Map<String, dynamic>? get cabecerasStream =>
+      tokenCuenta.isEmpty ? null : {'Authorization': 'Bearer $tokenCuenta'};
 
   /// Dirección de internet válida (solo https), o `null`.
   Uri? get uriPublica {
@@ -90,7 +96,7 @@ class AjustesConexion {
     var id = p.getString('idDispositivo') ?? '';
     if (id.isEmpty) {
       final r = Random.secure();
-      id = 'android-${List.generate(8, (_) => r.nextInt(16).toRadixString(16)).join()}';
+      id = '${Platform.isIOS ? 'ios' : 'android'}-${List.generate(8, (_) => r.nextInt(16).toRadixString(16)).join()}';
       await p.setString('idDispositivo', id);
     }
     return AjustesConexion(

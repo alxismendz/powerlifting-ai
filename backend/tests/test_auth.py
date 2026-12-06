@@ -127,9 +127,13 @@ def test_password_reset_revokes_sessions(client):
     assert ok.status_code == 200
 
 
-def _stream_one(client, tokens: dict | None, jpeg: bytes) -> str:
-    url = "/ws/v1/stream" + (f"?token={tokens['access_token']}" if tokens else "")
-    with client.websocket_connect(url) as ws:
+def _stream_one(client, tokens: dict | None, jpeg: bytes, in_header: bool = True) -> str:
+    url, headers = "/ws/v1/stream", {}
+    if tokens and in_header:
+        headers["Authorization"] = f"Bearer {tokens['access_token']}"
+    elif tokens:
+        url += f"?token={tokens['access_token']}"
+    with client.websocket_connect(url, headers=headers) as ws:
         ws.send_json({"type": "start", "exercise": "squat", "client": {"device_id": "tel-auth"}})
         ready = ws.receive_json()
         assert ready["type"] == "ready", ready
@@ -163,7 +167,7 @@ def test_sessions_are_private_and_admin_sees_all(client, jpeg_bytes):
 def test_delete_account_removes_data(client, jpeg_bytes):
     email = "gabriel@example.com"
     tokens = _register_and_verify(client, email)
-    sid = _stream_one(client, tokens, jpeg_bytes)
+    sid = _stream_one(client, tokens, jpeg_bytes, in_header=False)  # clientes anteriores
     assert client.request("DELETE", "/api/v1/auth/me", json={"password": "mala"},
                           headers=_auth(tokens)).status_code == 401
     r = client.request("DELETE", "/api/v1/auth/me", json={"password": "clave segura 2026"}, headers=_auth(tokens))

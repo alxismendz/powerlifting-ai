@@ -73,7 +73,7 @@ class ClienteStream extends ChangeNotifier {
     _detenidoPorUsuario = false;
     _cambiarEstado(_reintentos == 0 ? EstadoConexion.conectando : EstadoConexion.reconectando);
     try {
-      final ws = await WebSocket.connect(ajustes.urlStream.toString())
+      final ws = await WebSocket.connect(ajustes.urlStream.toString(), headers: ajustes.cabecerasStream)
           .timeout(const Duration(seconds: 5));
       ws.pingInterval = const Duration(seconds: 5);
       _ws = ws;
@@ -86,7 +86,7 @@ class ClienteStream extends ChangeNotifier {
         'record': ajustes.grabarLandmarks,
         'client': {
           'device_id': ajustes.idDispositivo,
-          'platform': 'android',
+          'platform': Platform.isIOS ? 'ios' : 'android',
           'app_version': '0.2.0',
         },
       }));
