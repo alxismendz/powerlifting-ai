@@ -61,3 +61,18 @@ grabaciones propias, incluidas repeticiones con el error, para fijar umbrales.
 
 Limitaciones: aproximaciones 2D; no detectan el contacto real con el suelo o el banco, y la
 cámara debe ver la pierna y la cadera (vista lateral).
+
+## 4. Prueba en vivo (2026-12-06, 05:52–05:58) y recorte de la última repetición
+
+7 sesiones nuevas de peso muerto con 5 repeticiones reales: **las 7 contaron 5 (35/35)**.
+
+La última repetición de cada serie (cerrada al terminar de pie) incluía todo el tiempo de pie
+(4,4–5,3 s): el punto crítico y el tirón se calculaban sobre cambios de postura posteriores al
+bloqueo. Corrección: al cerrarla en `flush` se recorta a `post_window_s` (1 s) después del primer
+bloqueo (duración 1,3–1,7 s, como las demás). Repeticiones 1–4: sin cambios. "No cumple" en la
+5.ª (7 repeticiones): espalda redondeada 5 → 4, sin descenso 6 → 5, hombros 4 → 4. MyDeadlift,
+Penn, RepCount y sentadilla propia: idénticos.
+
+Observación (sin cambio de umbrales): en las 35 repeticiones "sin descenso" (≤ 0,016) no se
+cumple en el 71 %, hombros en el 46 % y espalda redondeada en el 43 %. Sin saber qué
+repeticiones tenían errores reales no se puede decir si son aciertos o falsas alarmas.

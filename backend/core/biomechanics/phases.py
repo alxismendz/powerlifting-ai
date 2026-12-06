@@ -139,6 +139,12 @@ class RepetitionCounter:
         self.start_in_rest = start_in_rest
         self.count_on_turn = count_on_turn
         self._counted_index: int | None = None  # contada en el bloqueo, aún sin entregar
+        # Primer bloqueo de la repetición: instante en que entra en la zona
+        # crítica y valor extremo durante la ventana posterior (para cerrar en
+        # ``flush`` una serie que termina de pie sin incluir el tiempo de pie).
+        self._deep_t: float | None = None
+        self._early_extreme = 0.0
+        self._early_turn_t = 0.0
         self._last_t = 0.0
         self._armed = arm_s <= 0 and not start_in_rest
         self._arm_since: float | None = None
@@ -183,6 +189,9 @@ class RepetitionCounter:
     def _more_extreme(self, v: float) -> bool:
         return v < self._extreme if self.rest_high else v > self._extreme
 
+    def _more_early(self, v: float) -> bool:
+        return v < self._early_extreme if self.rest_high else v > self._early_extreme
+
     def _finalize(self) -> Repetition | None:
         rep, self._pending = self._pending, None
         if rep is not None:
@@ -211,11 +220,20 @@ class RepetitionCounter:
         if self._state == CounterState.FINISHING:
             self._state = CounterState.REST
         elif self._state == CounterState.TURNED and self._counted_index is not None:
+            # Fin de la serie de pie: la repetición se recorta al primer
+            # bloqueo (hasta ``post_window_s`` después de alcanzarlo). Si no,
+            # el punto crítico y el tirón incluirían todo el tiempo de pie
+            # (cambios de postura, dejar la barra) y las reglas de bloqueo y
+            # del tirón se calcularían sobre movimientos que no son la
+            # repetición.
             self._state = CounterState.REST
-            last = self._samples[-1] if self._samples else None
-            self._pending = self._close(self._last_t, None)
-            if last is not None:
-                self._pending.post_samples = [last]
+            cut = (self._deep_t or self._last_t) + self.post_window_s
+            lockout = [s for s in self._samples if s["t"] > (self._deep_t or cut)]
+            self._samples = [s for s in self._samples if s["t"] <= cut]
+            self._extreme, self._turn_t = self._early_extreme, self._early_turn_t
+            end_t = self._samples[-1]["t"] if self._samples else self._last_t
+            self._pending = self._close(end_t, None)
+            self._pending.post_samples = [s for s in lockout if s["t"] <= cut] or self._samples[-1:]
         return self._finalize()
 
     def update(self, value: float | None, t: float, sample: dict | None = None) -> Repetition | None:
@@ -255,6 +273,7 @@ class RepetitionCounter:
             if self._away(value):
                 self._state, self._start_t, self._extreme = CounterState.MOVING, t, value
                 self._turn_t = t
+                self._deep_t = None
                 self._samples = []
             elif sample is not None:
                 self._rest_buffer.append(sample)
@@ -265,8 +284,11 @@ class RepetitionCounter:
             self._samples.append(sample)
         if self._more_extreme(value):
             self._extreme, self._turn_t = value, t
+        if self._state == CounterState.TURNED and self._deep_t is not None                 and t - self._deep_t <= self.post_window_s and self._more_early(value):
+            self._early_extreme, self._early_turn_t = value, t
         if self._state == CounterState.MOVING and self._deep(value):
             self._state = CounterState.TURNED
+            self._deep_t, self._early_extreme, self._early_turn_t = t, self._extreme, self._turn_t
         elif self._state == CounterState.MOVING and self._back(value):
             self._state = CounterState.REST  # movimiento parcial: no cuenta
         elif (self.count_on_turn and self._state == CounterState.TURNED
