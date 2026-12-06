@@ -101,10 +101,10 @@ rules:
     description: Sin movimiento descendente durante la subida
     feature: ascent_reversal
     comparator: "<="
-    threshold: 0.195   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold: 0.25   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-06: tolerar un rebote leve; docs/17 §6)
     threshold_status: borrador
-    draft_reference: 0.195   # referencia muestral, NO decide (docs/11)
-    draft_reference_note: "p95 (piso de ruido) de 30 repeticiones propias"
+    draft_reference: 0.25   # referencia muestral, NO decide (docs/17 §6)
+    draft_reference_note: "Antes 0,195 (p95 de 30 repeticiones propias); 0,25 tolera el rebote leve de 2 repeticiones correctas del 2026-12-06"
     kind: reglamentario
     source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.1.1)"
     feedback_fail: "Se detectó un descenso durante la subida (doble rebote)"

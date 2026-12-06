@@ -92,3 +92,20 @@ correctas); hombros sin cambios (0,0).
 Limitaciones: un solo sujeto, una cámara y un día; los umbrales siguen en estado borrador. La
 espalda redondeada pierde casi toda su capacidad de detección en MyDeadlift: con este ángulo 2D
 (cadera–hombro–oreja) la espalda correcta del autor y las redondeadas del dataset se solapan.
+
+## 6. Sentadilla: tolerancia al rebote leve (decisión del autor, 2026-12-06)
+
+En la prueba con cuenta (2 series de 5 sentadillas, 06:35) el autor consideró correctas todas las
+repeticiones y señaló que un rebote leve al subir es normal. "Sin movimiento descendente durante la
+subida" (`ascent_reversal`, mayor retroceso hacia abajo del hombro tras el punto más bajo) marcó 2
+repeticiones con 0,212 y 0,239 frente al umbral 0,195.
+
+| | Antes | Ahora |
+|---|---|---|
+| Umbral (≤) | 0,195 (p95 de 30 repeticiones propias) | **0,25** |
+| "No cumple" en las 114 sentadillas propias de la base de prueba | 5 | 3 (0,296, 0,326 y 1,648) |
+| Datasets públicos | no evaluable (> 12 FPS) | sin cambio |
+
+Advertencia: en el reglamento IPF (edición por definir, no verificada) un rebote simple es
+válido, pero el doble rebote o cualquier descenso durante la subida invalidan el intento. Un
+umbral más alto tolera también descensos reales pequeños; sigue en estado borrador.
