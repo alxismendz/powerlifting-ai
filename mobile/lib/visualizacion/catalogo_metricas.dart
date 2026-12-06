@@ -330,6 +330,32 @@ final Map<String, InfoMetrica> caracteristicas = {
       '',
       'Mayor descenso de la barra (aprox. hombro o muñeca) mientras debía subir, '
           'en longitudes de segmento corporal. 0 = sin retroceso.'),
+  ..._caracteristicasBanca,
+};
+
+// Press de banca: medidas de referencia sin veredicto (pies y cadera).
+InfoMetrica _desplazamiento(String clave, String nombre, String corto, String descripcion) => InfoMetrica(
+      clave: clave,
+      nombre: nombre,
+      nombreCorto: corto,
+      unidad: '',
+      tipo: TipoMetrica.bipolar,
+      minimo: 0,
+      maximo: 1,
+      decimales: 2,
+      descripcion: descripcion,
+    );
+
+final Map<String, InfoMetrica> _caracteristicasBanca = {
+  'max_foot_rise': _desplazamiento('max_foot_rise', 'Subida máxima del pie', 'Pie (subida)',
+      'Cuánto se eleva el talón (o el tobillo) respecto a su posición al inicio de la '
+          'repetición, en longitudes de pierna. 0 = pie apoyado. Aproximación 2D.'),
+  'max_foot_shift': _desplazamiento('max_foot_shift', 'Desplazamiento máximo del pie', 'Pie (movimiento)',
+      'Cuánto se mueve el pie respecto a su posición al inicio de la repetición, en '
+          'longitudes de pierna. 0 = pie quieto. Aproximación 2D.'),
+  'max_hip_rise': _desplazamiento('max_hip_rise', 'Subida máxima de la cadera', 'Cadera (subida)',
+      'Cuánto se eleva la cadera respecto a su posición al inicio de la repetición, en '
+          'longitudes de tronco. 0 = cadera apoyada en el banco. Aproximación 2D.'),
 };
 
 InfoMetrica? infoCaracteristica(String clave) => caracteristicas[clave];
@@ -353,6 +379,9 @@ const Map<String, String> caracteristicaDeRegla = {
   'bench_elbow_depth': 'max_elbow_below_shoulder',
   'bench_pause': 'pause_duration_s',
   'bench_symmetry': 'max_symmetry_index',
+  'bench_feet_flat': 'max_foot_rise',
+  'bench_feet_still': 'max_foot_shift',
+  'bench_hip_on_bench': 'max_hip_rise',
 };
 
 /// Estados de la máquina del contador, en orden, con su nombre visible.

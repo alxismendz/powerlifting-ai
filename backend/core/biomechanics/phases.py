@@ -106,6 +106,14 @@ class RepetitionCounter:
     repetición. Si el video ya empieza en la barra, se arma en la primera
     muestra y el conteo no cambia.
 
+    Conteo en el bloqueo (``count_on_turn``): con ``True`` la repetición se
+    cuenta en cuanto alcanza la zona crítica (para el peso muerto, el bloqueo
+    de pie), sin esperar a que la señal vuelva al reposo. La repetición se
+    sigue entregando completa al volver al reposo, con las mismas muestras de
+    antes; si la sesión termina sin volver al reposo (la persona acaba la
+    serie de pie con la barra), ``flush`` la entrega igualmente. Corrige la
+    última repetición del peso muerto, que antes se perdía (2026-12-06).
+
     Mientras no está armado, ``state`` devuelve ``"esperando"``.
     """
 
@@ -119,6 +127,7 @@ class RepetitionCounter:
         post_window_s: float = 0.0,
         arm_s: float = 0.0,
         start_in_rest: bool = False,
+        count_on_turn: bool = False,
     ) -> None:
         self.high = high
         self.low = low
@@ -128,6 +137,9 @@ class RepetitionCounter:
         self.post_window_s = post_window_s
         self.arm_s = arm_s
         self.start_in_rest = start_in_rest
+        self.count_on_turn = count_on_turn
+        self._counted_index: int | None = None  # contada en el bloqueo, aún sin entregar
+        self._last_t = 0.0
         self._armed = arm_s <= 0 and not start_in_rest
         self._arm_since: float | None = None
         self.count = 0
@@ -177,10 +189,33 @@ class RepetitionCounter:
             self.reps.append(rep)
         return rep
 
+    def _close(self, t: float, sample: dict | None) -> Repetition:
+        """Crea la repetición que acaba en ``t`` (ya contada o contándola ahora)."""
+        if self._counted_index is None:
+            self.count += 1
+            index = self.count
+        else:
+            index, self._counted_index = self._counted_index, None
+        pre = [s for s in self._rest_buffer if self._start_t - s["t"] <= self.pre_window_s]
+        rep = Repetition(index, self._start_t, self._turn_t, t, self._extreme,
+                         self._samples, pre, [sample] if sample is not None else [])
+        self._rest_buffer = []
+        return rep
+
     def flush(self) -> Repetition | None:
-        """Entrega la repetición pendiente (fin de la sesión o del video)."""
+        """Entrega la repetición pendiente (fin de la sesión o del video).
+
+        Con ``count_on_turn``, una repetición que ya alcanzó el bloqueo pero no
+        volvió al reposo (fin de la serie de pie) también se entrega.
+        """
         if self._state == CounterState.FINISHING:
             self._state = CounterState.REST
+        elif self._state == CounterState.TURNED and self._counted_index is not None:
+            self._state = CounterState.REST
+            last = self._samples[-1] if self._samples else None
+            self._pending = self._close(self._last_t, None)
+            if last is not None:
+                self._pending.post_samples = [last]
         return self._finalize()
 
     def update(self, value: float | None, t: float, sample: dict | None = None) -> Repetition | None:
@@ -215,6 +250,7 @@ class RepetitionCounter:
                 return done
         if value is None:
             return done
+        self._last_t = t
         if self._state == CounterState.REST:
             if self._away(value):
                 self._state, self._start_t, self._extreme = CounterState.MOVING, t, value
@@ -233,14 +269,17 @@ class RepetitionCounter:
             self._state = CounterState.TURNED
         elif self._state == CounterState.MOVING and self._back(value):
             self._state = CounterState.REST  # movimiento parcial: no cuenta
+        elif (self.count_on_turn and self._state == CounterState.TURNED
+              and self._counted_index is None and not self._back(value)
+              and t - self._start_t >= self.min_duration_s):
+            # En el bloqueo (o en cuanto se cumple la duración mínima, si el
+            # tirón fue rápido): se cuenta ya; se entrega al volver al reposo.
+            self.count += 1
+            self._counted_index = self.count
         elif self._state == CounterState.TURNED and self._back(value):
             self._state = CounterState.REST
-            if t - self._start_t >= self.min_duration_s:
-                self.count += 1
-                pre = [s for s in self._rest_buffer if self._start_t - s["t"] <= self.pre_window_s]
-                rep = Repetition(self.count, self._start_t, self._turn_t, t, self._extreme,
-                                 self._samples, pre, [sample] if sample is not None else [])
-                self._rest_buffer = []
+            if self._counted_index is not None or t - self._start_t >= self.min_duration_s:
+                rep = self._close(t, sample)
                 if self.post_window_s > 0:
                     self._pending, self._state = rep, CounterState.FINISHING
                 else:

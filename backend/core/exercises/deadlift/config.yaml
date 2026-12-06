@@ -40,6 +40,12 @@ counter:
   # agacha, ese acercamiento ya no cuenta como repetición. Sin espera (arm_s
   # 0): si el video empieza en la barra, el conteo de MyDeadlift no cambia.
   start_in_rest: true
+  # Conteo en el bloqueo (2026-12-06): la repetición se cuenta al llegar de
+  # pie (cadera >= high), no al volver a la barra. En las 6 sesiones del
+  # 2026-12-06 (5 repeticiones reales cada una) la serie terminaba de pie y
+  # la quinta repetición nunca volvía a <= low, por eso se contaban 4. El
+  # inicio (start_in_rest) era correcto: excluye el acercamiento a la barra.
+  count_on_turn: true
 
 direction:
   deadband_per_s: 15.0
