@@ -41,7 +41,8 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
   }
 
   void _cargar() {
-    _sesiones = listarSesiones(widget.ajustes.urlBase, token: widget.ajustes.token);
+    _sesiones = listarSesiones(widget.ajustes.urlBase,
+        token: widget.ajustes.token, bearer: widget.ajustes.tokenCuenta);
   }
 
   @override
@@ -104,7 +105,7 @@ class PantallaDetalleSesion extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Detalle de la sesión')),
       body: FutureBuilder<SesionDetallada>(
-        future: detalleSesion(ajustes.urlBase, id, token: ajustes.token),
+        future: detalleSesion(ajustes.urlBase, id, token: ajustes.token, bearer: ajustes.tokenCuenta),
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());

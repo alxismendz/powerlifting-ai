@@ -11,6 +11,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../config/ajustes_conexion.dart';
+import '../cuenta/cliente_cuenta.dart';
+import '../cuenta/sesion_cuenta.dart';
 import '../red/cliente_api.dart';
 import '../red/conexion_automatica.dart';
 import '../red/protocolo.dart';
@@ -19,6 +21,7 @@ import 'pantalla_guia_metricas.dart';
 import 'pantalla_historial.dart';
 import 'pantalla_modo_local.dart';
 import 'pantalla_sesion_remota.dart';
+import 'pantallas_cuenta.dart';
 
 class PantallaConexion extends StatefulWidget {
   const PantallaConexion({super.key});
@@ -33,19 +36,31 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
   ResultadoConexion? _conexion;
   bool _ocupado = false;
   Timer? _vigilante;
+  final SesionCuenta _cuenta = SesionCuenta();
+
+  /// El servidor exige cuenta de deportista (AUTH_MODE=users).
+  bool _requiereCuenta = false;
 
   bool get _servidorListo => _conexion?.listo == true;
 
-  late final ConectorAutomatico _conector = ConectorAutomatico(
-    probar: (host, puerto) =>
-        consultarEstado(Uri(scheme: 'http', host: host, port: puerto), token: _ajustes?.token ?? ''),
-    buscar: buscarServidor,
-  );
+  /// Se arma en cada uso porque la dirección de internet puede cambiar en Ajustes.
+  ConectorAutomatico get _conector => ConectorAutomatico(
+        probar: (host, puerto) =>
+            consultarEstado(Uri(scheme: 'http', host: host, port: puerto), token: _ajustes?.token ?? ''),
+        buscar: buscarServidor,
+        urlPublica: _ajustes?.uriPublica,
+        probarUrl: (u) => consultarEstado(u, token: _ajustes?.token ?? ''),
+      );
+
+  ClienteCuenta get _clienteCuenta => ClienteCuenta(_ajustes!.urlBase);
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _cuenta.cargar().catchError((_) {}).whenComplete(() {
+      if (mounted) setState(() {});
+    });
     AjustesConexion.cargar().then((a) {
       if (!mounted) return;
       setState(() => _ajustes = a);
@@ -73,31 +88,69 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
     final a = _ajustes;
     if (a == null || _ocupado) return;
     setState(() => _ocupado = true);
-    final r = await _conector.conectar(hostGuardado: a.host, puertoGuardado: a.puerto);
-    if (r.host.isNotEmpty && (r.host != a.host || r.puerto != a.puerto)) {
+    final r = await _conector.conectar(hostGuardado: a.host, puertoGuardado: a.puerto, seguroGuardado: a.seguro);
+    if (r.host.isNotEmpty && (r.host != a.host || r.puerto != a.puerto || r.seguro != a.seguro)) {
       a.host = r.host;
       a.puerto = r.puerto;
+      a.seguro = r.seguro;
       await a.guardar();
+    }
+    var requiere = _requiereCuenta;
+    if (r.host.isNotEmpty) {
+      try {
+        requiere = (await consultarInfo(a.urlBase))['auth_mode'] == 'users';
+      } catch (_) {
+        // Servidor anterior sin /info completo: se mantiene lo último conocido.
+      }
     }
     if (mounted) {
       setState(() {
         _conexion = r;
+        _requiereCuenta = requiere;
         _ocupado = false;
       });
     }
+  }
+
+  /// Deja listo el token del deportista; pide iniciar sesión si hace falta.
+  Future<bool> _prepararCuenta() async {
+    final a = _ajustes!;
+    if (!_requiereCuenta) {
+      a.tokenCuenta = '';
+      return true;
+    }
+    var t = await _cuenta.tokenVigente(_clienteCuenta);
+    if (t == null) {
+      if (!mounted) return false;
+      final ok = await _abrirAcceso();
+      if (ok) t = await _cuenta.tokenVigente(_clienteCuenta);
+    }
+    a.tokenCuenta = t ?? '';
+    if (mounted) setState(() {});
+    return t != null;
+  }
+
+  Future<bool> _abrirAcceso({bool registro = false}) async {
+    final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
+      builder: (_) => registro
+          ? PantallaRegistro(cliente: _clienteCuenta, sesion: _cuenta)
+          : PantallaAcceso(cliente: _clienteCuenta, sesion: _cuenta),
+    ));
+    if (mounted) setState(() {});
+    return ok == true;
   }
 
   /// Comprueba la conexión solo si esta pantalla está visible.
   Future<void> _revisar() async {
     final a = _ajustes;
     if (a == null || _ocupado || !mounted || ModalRoute.of(context)?.isCurrent != true) return;
-    if (_servidorListo && await _conector.sigueConectado(a.host, a.puerto)) return;
+    if (_servidorListo && await _conector.sigueConectado(a.host, a.puerto, seguro: a.seguro)) return;
     if (mounted) await _conectar();
   }
 
   Future<void> _iniciar() async {
     await _ajustes!.guardar();
-    if (!mounted) return;
+    if (!await _prepararCuenta() || !mounted) return;
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) =>
           PantallaSesionRemota(ajustes: _ajustes!, ejercicio: _ejercicio),
@@ -203,6 +256,10 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
                     ),
                   ),
                 ),
+                if (_requiereCuenta && _servidorListo) ...[
+                  const SizedBox(height: 14),
+                  _tarjetaCuenta(),
+                ],
                 const SizedBox(height: 26),
                 _encabezadoSeccion(
                   'Ejercicio',
@@ -241,8 +298,11 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: _servidorListo && !_ocupado
-                      ? () => Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => PantallaHistorial(ajustes: _ajustes!)))
+                      ? () async {
+                          if (!await _prepararCuenta() || !context.mounted) return;
+                          Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) => PantallaHistorial(ajustes: _ajustes!)));
+                        }
                       : null,
                   icon: const Icon(Icons.history),
                   label: const Text('Historial de sesiones'),
@@ -279,6 +339,61 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
     );
   }
 
+  Widget _tarjetaCuenta() {
+    final iniciada = _cuenta.iniciada;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const Icon(Icons.person_outline, color: acentoInterfaz),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  iniciada
+                      ? 'Hola${_cuenta.nombre.isEmpty ? '' : ', ${_cuenta.nombre}'}'
+                      : 'Tu cuenta',
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 8),
+            Text(
+              iniciada
+                  ? 'Tus análisis se guardan en tu historial personal.'
+                  : 'Para analizar tus levantamientos necesitas una cuenta. Tus datos se guardan protegidos.',
+              style: const TextStyle(color: textoSecundario, fontSize: 13, height: 1.35),
+            ),
+            const SizedBox(height: 12),
+            if (iniciada)
+              OutlinedButton.icon(
+                onPressed: () async {
+                  await Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => PantallaMiCuenta(cliente: _clienteCuenta, sesion: _cuenta)));
+                  if (mounted) setState(() {});
+                },
+                icon: const Icon(Icons.manage_accounts_outlined),
+                label: const Text('Mi cuenta'),
+              )
+            else
+              Row(children: [
+                Expanded(
+                  child: FilledButton(onPressed: () => _abrirAcceso(), child: const Text('Iniciar sesión')),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton(
+                      onPressed: () => _abrirAcceso(registro: true), child: const Text('Crear cuenta')),
+                ),
+              ]),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _encabezadoSeccion(String titulo, String subtitulo) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,6 +411,7 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
     final token = TextEditingController(text: a.token);
     final host = TextEditingController(text: a.host);
     final puerto = TextEditingController(text: '${a.puerto}');
+    final publica = TextEditingController(text: a.urlPublica);
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -390,6 +506,14 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
                         ),
                       ),
                     ]),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: publica,
+                      keyboardType: TextInputType.url,
+                      decoration: const InputDecoration(
+                          labelText: 'Dirección de internet del servidor',
+                          hintText: 'https://…ts.net'),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -398,6 +522,8 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
                     a.token = token.text.trim();
                     a.host = host.text.trim();
                     a.puerto = int.tryParse(puerto.text.trim()) ?? 8000;
+                    a.seguro = false;
+                    a.urlPublica = publica.text.trim();
                     await a.guardar();
                     if (ctx.mounted) Navigator.of(ctx).pop();
                   },
@@ -410,6 +536,7 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
     token.dispose();
     host.dispose();
     puerto.dispose();
+    publica.dispose();
     _conexion = null;
     await _conectar();
   }
