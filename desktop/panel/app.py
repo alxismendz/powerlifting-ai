@@ -198,14 +198,16 @@ class Panel(tk.Tk):
 
     def _tab_deportistas(self) -> None:
         ttk.Label(self.tab_dep, text="Deportistas", style="Seccion.TLabel").pack(anchor="w")
-        self.tree_dep = self._arbol(self.tab_dep, (("nom", "Nombre", 180), ("correo", "Correo", 170),
-                                                   ("alta", "Alta", 100), ("ses", "Sesiones", 75),
-                                                   ("reps", "Repeticiones", 95), ("ej", "Por ejercicio", 330),
-                                                   ("ult", "Última sesión", 110)), alto=6)
+        self.tree_dep = self._arbol(self.tab_dep, (("nom", "Nombre", 170), ("usr", "Usuario", 110),
+                                                   ("sexo", "Sexo", 85), ("peso", "Peso (kg)", 75),
+                                                   ("cat", "Categoría", 75), ("nac", "Nacimiento", 80),
+                                                   ("alta", "Alta", 90), ("ses", "Sesiones", 70),
+                                                   ("reps", "Repeticiones", 90), ("ej", "Por ejercicio", 260),
+                                                   ("ult", "Última sesión", 105)), alto=8)
         ttk.Label(self.tab_dep, style="SecFondo.TLabel", padding=(0, 4), wraplength=1200, text=(
-            "Nota: la app aún no permite elegir o registrar al deportista; todas las sesiones se guardan con el "
-            "usuario local. Para ver datos por deportista (nombre, categoría, peso corporal…) hace falta añadir "
-            "perfiles en la app y en el servidor.")).pack(anchor="w")
+            "Los deportistas crean su cuenta e inician sesión en la app; cada análisis queda a su nombre. "
+            "\"Usuario local\" agrupa las sesiones grabadas sin cuenta (anteriores al inicio de sesión). "
+            "Las contraseñas se guardan cifradas (scrypt) y no se muestran.")).pack(anchor="w")
         ttk.Label(self.tab_dep, text="Dispositivos", style="Seccion.TLabel").pack(anchor="w", pady=(10, 0))
         self.tree_disp = self._arbol(self.tab_dep, (("id", "Identificador", 170), ("modelo", "Modelo", 150),
                                                     ("plat", "Plataforma", 90), ("ver", "Versión app", 95),
@@ -462,8 +464,10 @@ class Panel(tk.Tk):
         self.tree_dep.delete(*self.tree_dep.get_children())
         for d in dep:
             por = ", ".join(f"{EJERCICIOS.get(k, k)}: {v}" for k, v in d["por_ejercicio"].items()) or "—"
-            self.tree_dep.insert("", "end", values=(d["nombre"], d["correo"], hora_local(d["alta"], "%d/%m/%Y"),
-                                                    d["sesiones"], d["repeticiones"], por, hora_local(d["ultima"])))
+            self.tree_dep.insert("", "end", values=(
+                d["nombre"], d["usuario"] or "(sin cuenta)", d["sexo"], _fmt(d["peso"]), d["categoria"],
+                d["nacimiento"] or "—", hora_local(d["alta"], "%d/%m/%Y"), d["sesiones"], d["repeticiones"],
+                por, hora_local(d["ultima"])))
         self.tree_disp.delete(*self.tree_disp.get_children())
         for d in disp:
             self.tree_disp.insert("", "end", values=(d["id"], d["modelo"], d["plataforma"], d["version_app"],

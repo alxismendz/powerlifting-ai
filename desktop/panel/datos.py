@@ -132,10 +132,19 @@ class BaseDatos:
                  "caracteristicas": _json(r["features"]) or {}, "reglas": _json(r["rules"]) or []} for r in rows]
 
     def deportistas(self) -> list[dict]:
-        q = ("select u.id, u.display_name, u.email, u.created_at, count(s.id) as sesiones, "
-             "max(s.started_at) as ultima from users u left join training_sessions s on s.user_id = u.id "
-             "group by u.id order by ultima desc")
+        """Deportistas con cuenta (``athlete_profiles``, desde 2026-12-06) y el
+        usuario local de las sesiones sin cuenta. Bases antiguas sin la tabla de
+        perfiles: solo usuarios."""
         with self._con() as con:
+            hay_perfiles = con.execute("select 1 from sqlite_master where type='table' "
+                                       "and name='athlete_profiles'").fetchone() is not None
+            perfil = ("p.username, p.sex, p.body_weight_kg, p.weight_class, p.birth_year"
+                      if hay_perfiles else "null as username, null as sex, null as body_weight_kg, "
+                      "null as weight_class, null as birth_year")
+            union = "left join athlete_profiles p on p.user_id = u.id " if hay_perfiles else ""
+            q = (f"select u.id, u.display_name, u.created_at, {perfil}, count(s.id) as sesiones, "
+                 "max(s.started_at) as ultima from users u " + union +
+                 "left join training_sessions s on s.user_id = u.id group by u.id order by ultima desc")
             out = []
             for r in con.execute(q):
                 por = {e: n for e, n in con.execute(
@@ -143,7 +152,11 @@ class BaseDatos:
                 reps = 0
                 for (summ,) in con.execute("select summary from training_sessions where user_id = ?", (r["id"],)):
                     reps += (_json(summ) or {}).get("repetitions") or 0
-                out.append({"nombre": r["display_name"], "correo": r["email"] or "—",
+                out.append({"nombre": r["display_name"], "usuario": r["username"],
+                            "cuenta": r["username"] is not None,
+                            "sexo": {"M": "Masculino", "F": "Femenino"}.get(r["sex"], "—"),
+                            "peso": r["body_weight_kg"], "categoria": r["weight_class"] or "—",
+                            "nacimiento": r["birth_year"],
                             "alta": parse_fecha(r["created_at"]), "sesiones": r["sesiones"],
                             "ultima": parse_fecha(r["ultima"]), "por_ejercicio": por, "repeticiones": reps})
             return out

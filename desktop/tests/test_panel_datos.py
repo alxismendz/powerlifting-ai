@@ -115,3 +115,34 @@ def test_recursos_en_windows():
     s = m.leer(None)
     assert s.ram_sistema is not None and 0 <= s.ram_sistema <= 100
     assert s.cpu_sistema is None or 0 <= s.cpu_sistema <= 100
+
+
+def test_deportistas_con_cuenta(base, tmp_path):
+    con = sqlite3.connect(base.ruta if hasattr(base, "ruta") else tmp_path / "prueba.db")
+    ahora = str(datetime.now(timezone.utc).replace(tzinfo=None))
+    con.execute("insert into users (id, display_name, created_at) values ('u2', 'Ana Pérez', ?)", (ahora,))
+    con.execute("insert into athlete_profiles (user_id, username, password_hash, sex, body_weight_kg, weight_class,"
+                " birth_year, consent_at, updated_at) values ('u2','ana','scrypt$x','F',63.5,'63',2000,?,?)",
+                (ahora, ahora))
+    con.execute("insert into training_sessions (id, user_id, exercise, pose_backend, model_name, model_version,"
+                " started_at, frames) values ('s3','u2','bench_press','mediapipe','full','1',?,5)", (ahora,))
+    con.commit()
+    con.close()
+    dep = {d["nombre"]: d for d in base.deportistas()}
+    ana, local = dep["Ana Pérez"], dep["Usuario local"]
+    assert (ana["usuario"], ana["sexo"], ana["peso"], ana["categoria"], ana["sesiones"]) == ("ana", "Femenino", 63.5, "63", 1)
+    assert ana["cuenta"] and not local["cuenta"] and local["usuario"] is None
+    assert "password_hash" not in ana and "scrypt" not in str(ana)
+
+
+def test_deportistas_en_base_antigua_sin_perfiles(tmp_path):
+    ruta = tmp_path / "antigua.db"
+    con = sqlite3.connect(ruta)
+    con.execute("create table users (id text primary key, display_name text, email text, created_at text)")
+    con.execute("create table training_sessions (id text primary key, user_id text, exercise text, started_at text,"
+                " summary text)")
+    con.execute("insert into users values ('u1', 'Usuario local', null, '2026-12-01 10:00:00')")
+    con.commit()
+    con.close()
+    dep = BaseDatos(ruta).deportistas()
+    assert dep[0]["nombre"] == "Usuario local" and dep[0]["usuario"] is None and dep[0]["sesiones"] == 0

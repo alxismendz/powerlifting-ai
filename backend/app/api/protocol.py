@@ -57,6 +57,9 @@ class StartMessage(BaseModel):
     camera: Literal["front", "back"] = "back"
     record: bool = False
     client: ClientInfo = Field(default_factory=ClientInfo)
+    # Token del deportista (POST /api/v1/auth/login). Opcional: sin él la
+    # sesión queda a nombre del usuario local, como antes (compatible).
+    auth_token: str | None = Field(default=None, max_length=256)
 
 
 def pack_frame(header: dict, jpeg: bytes) -> bytes:

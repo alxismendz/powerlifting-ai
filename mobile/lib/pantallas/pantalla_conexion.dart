@@ -15,9 +15,11 @@ import '../red/cliente_api.dart';
 import '../red/conexion_automatica.dart';
 import '../red/protocolo.dart';
 import '../tema/paleta.dart';
+import 'pantalla_acceso.dart';
 import 'pantalla_guia_metricas.dart';
 import 'pantalla_historial.dart';
 import 'pantalla_modo_local.dart';
+import 'pantalla_perfil.dart';
 import 'pantalla_sesion_remota.dart';
 
 class PantallaConexion extends StatefulWidget {
@@ -85,6 +87,54 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
         _ocupado = false;
       });
     }
+    if (r.listo) await _verificarDeportista();
+  }
+
+  /// Comprueba que la sesión guardada del deportista sigue siendo válida.
+  Future<void> _verificarDeportista() async {
+    final a = _ajustes;
+    if (a == null || !a.sesionIniciada) return;
+    try {
+      final p = await miPerfil(a.urlBase, a.tokenDeportista);
+      if (p.nombre != a.nombreDeportista) await a.guardarDeportista(a.tokenDeportista, p.usuario, p.nombre);
+    } on ErrorCuenta catch (e) {
+      if (e.sesionVencida) await a.guardarDeportista('', a.usuarioDeportista, '');
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _abrirAcceso() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => PantallaAcceso(ajustes: _ajustes!)));
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _abrirPerfil() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => PantallaPerfil(ajustes: _ajustes!)));
+    if (mounted) setState(() {});
+  }
+
+  Widget _tarjetaDeportista(AjustesConexion a) {
+    final dentro = a.sesionIniciada;
+    return Card(
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        leading: CircleAvatar(
+          backgroundColor: superficieElevada,
+          child: Icon(dentro ? Icons.person : Icons.person_outline,
+              color: dentro ? acentoInterfaz : textoSecundario),
+        ),
+        title: Text(dentro ? a.nombreDeportista : 'Sin sesión iniciada',
+            style: const TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: Text(
+          dentro
+              ? '@${a.usuarioDeportista} · tus sesiones se guardan a tu nombre'
+              : 'Inicia sesión o crea tu cuenta para analizar y guardar tus sesiones',
+          style: const TextStyle(color: textoSecundario, fontSize: 12.5),
+        ),
+        trailing: Icon(dentro ? Icons.chevron_right : Icons.login, color: textoSecundario),
+        onTap: !_servidorListo ? null : (dentro ? _abrirPerfil : _abrirAcceso),
+      ),
+    );
   }
 
   /// Comprueba la conexión solo si esta pantalla está visible.
@@ -205,6 +255,13 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
                 ),
                 const SizedBox(height: 26),
                 _encabezadoSeccion(
+                  'Deportista',
+                  'Cada análisis queda registrado en tu cuenta.',
+                ),
+                const SizedBox(height: 12),
+                _tarjetaDeportista(a),
+                const SizedBox(height: 26),
+                _encabezadoSeccion(
                   'Ejercicio',
                   'Selecciona el movimiento que deseas analizar.',
                 ),
@@ -234,9 +291,11 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
                 ),
                 const SizedBox(height: 24),
                 FilledButton.icon(
-                  onPressed: _servidorListo && !_ocupado ? _iniciar : null,
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  label: const Text('Iniciar análisis'),
+                  onPressed: _servidorListo && !_ocupado
+                      ? (a.sesionIniciada ? _iniciar : _abrirAcceso)
+                      : null,
+                  icon: Icon(a.sesionIniciada ? Icons.play_arrow_rounded : Icons.login),
+                  label: Text(a.sesionIniciada ? 'Iniciar análisis' : 'Inicia sesión para analizar'),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
@@ -245,7 +304,7 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
                           builder: (_) => PantallaHistorial(ajustes: _ajustes!)))
                       : null,
                   icon: const Icon(Icons.history),
-                  label: const Text('Historial de sesiones'),
+                  label: Text(a.sesionIniciada ? 'Mis sesiones' : 'Historial de sesiones'),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(

@@ -69,6 +69,15 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
             await _send_error(ws, "bad_start", f"Se esperaba un mensaje 'start' válido: {exc}")
             return
 
+        if start.auth_token:
+            athlete = await asyncio.to_thread(_db_call, repo.profile_for_token, start.auth_token)
+            if athlete is None:
+                await _send_error(ws, "unauthorized", "Sesión de deportista no válida o vencida: inicia sesión de nuevo")
+                return
+            user_id = athlete.user_id
+        else:
+            user_id = (await asyncio.to_thread(_db_call, repo.get_or_create_local_user)).id
+
         try:
             estimator = await asyncio.to_thread(create_estimator, settings.pose_config())
         except ModelNotFoundError as exc:
@@ -84,12 +93,11 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
             recorder = SessionRecorder(LocalFileStorage(settings.storage_root), session_id, settings.record_frames)
         session = StreamSession(settings, estimator, create_analyzer(start.exercise), recorder)
 
-        user = await asyncio.to_thread(_db_call, repo.get_or_create_local_user)
         c = start.client
         await asyncio.to_thread(_db_call, repo.upsert_device, c.device_id, c.platform, c.model, c.app_version)
         info = estimator.info
         await asyncio.to_thread(
-            _db_call, repo.create_session, id=session_id, user_id=user.id, device_id=c.device_id,
+            _db_call, repo.create_session, id=session_id, user_id=user_id, device_id=c.device_id,
             exercise=start.exercise, pose_backend=info.backend, model_name=info.name,
             model_version=info.version, recording_path=recorder.landmarks_key if recorder else None,
         )
@@ -129,18 +137,22 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
     except WebSocketDisconnect:
         pass
     finally:
-        if session is not None:
-            for rep in session.flush_pending():  # desconexión sin "stop"
-                await asyncio.to_thread(_db_call, repo.add_repetition, session_id, rep)
-            summary = session.summary()
-            await asyncio.to_thread(
-                _db_call, repo.close_session, session_id, session.stats.frames,
-                session.stats.mean_inference_ms, summary,
-            )
-            session.close()
-            log.info("Sesión %s finalizada: %d fotogramas, %d repeticiones",
-                     session_id, session.stats.frames, summary["repetitions"])
-        async with _lock:
+        try:
+            if session is not None:
+                for rep in session.flush_pending():  # desconexión sin "stop"
+                    await asyncio.to_thread(_db_call, repo.add_repetition, session_id, rep)
+                summary = session.summary()
+                await asyncio.to_thread(
+                    _db_call, repo.close_session, session_id, session.stats.frames,
+                    session.stats.mean_inference_ms, summary,
+                )
+                session.close()
+                log.info("Sesión %s finalizada: %d fotogramas, %d repeticiones",
+                         session_id, session.stats.frames, summary["repetitions"])
+        finally:
+            # Siempre se libera el cupo, aunque la tarea se cancele mientras
+            # guarda (antes quedaba ocupado y el servidor respondía "busy").
+            # Sin await: en el bucle de eventos no hay carrera con el lock.
             _active -= 1
         try:
             await ws.close()
