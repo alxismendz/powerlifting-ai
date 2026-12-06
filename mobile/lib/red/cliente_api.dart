@@ -34,11 +34,12 @@ Future<Map<String, dynamic>> consultarEstado(Uri urlBase, {String token = ''}) a
   }
 }
 
-Future<dynamic> _obtenerJson(Uri url, {String token = ''}) async {
+Future<dynamic> _obtenerJson(Uri url, {String token = '', String bearer = ''}) async {
   final cliente = HttpClient()..connectionTimeout = const Duration(seconds: 3);
   try {
     final peticion = await cliente.getUrl(url);
     if (token.isNotEmpty) peticion.headers.set('X-API-Key', token);
+    if (bearer.isNotEmpty) peticion.headers.set('Authorization', 'Bearer $bearer');
     final respuesta = await peticion.close().timeout(const Duration(seconds: 6));
     final cuerpo = await respuesta.transform(utf8.decoder).join();
     if (respuesta.statusCode != 200) {
@@ -50,17 +51,22 @@ Future<dynamic> _obtenerJson(Uri url, {String token = ''}) async {
   }
 }
 
+/// GET /api/v1/info: indica si el servidor exige cuenta (`auth_mode`).
+Future<Map<String, dynamic>> consultarInfo(Uri urlBase) async =>
+    await _obtenerJson(urlBase.replace(path: '/api/v1/info')) as Map<String, dynamic>;
+
 /// GET /api/v1/sessions: últimas sesiones registradas en el servidor.
-Future<List<SesionResumida>> listarSesiones(Uri urlBase, {String token = '', int limite = 50}) async {
+Future<List<SesionResumida>> listarSesiones(Uri urlBase,
+    {String token = '', String bearer = '', int limite = 50}) async {
   final datos = await _obtenerJson(
       urlBase.replace(path: '/api/v1/sessions', queryParameters: {'limit': '$limite'}),
-      token: token) as List<dynamic>;
+      token: token, bearer: bearer) as List<dynamic>;
   return datos.map((s) => SesionResumida.desdeJson(s as Map<String, dynamic>)).toList();
 }
 
 /// GET /api/v1/sessions/{id}: resumen, diagnóstico y reglas por repetición.
-Future<SesionDetallada> detalleSesion(Uri urlBase, String id, {String token = ''}) async {
-  final datos = await _obtenerJson(urlBase.replace(path: '/api/v1/sessions/$id'), token: token);
+Future<SesionDetallada> detalleSesion(Uri urlBase, String id, {String token = '', String bearer = ''}) async {
+  final datos = await _obtenerJson(urlBase.replace(path: '/api/v1/sessions/$id'), token: token, bearer: bearer);
   return SesionDetallada.desdeJson(datos as Map<String, dynamic>);
 }
 

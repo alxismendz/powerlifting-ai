@@ -48,6 +48,26 @@ class Settings(BaseSettings):
     # Vacío = sin autenticación (solo para la red local de desarrollo).
     # En producción se debe definir un token y usar TLS (wss://, https://).
     api_token: str = ""
+    # "off": comportamiento anterior (solo API_TOKEN opcional, un usuario local).
+    # "users": cada deportista inicia sesión; obligatorio antes de exponer el
+    # servidor a internet (Tailscale Funnel).
+    auth_mode: Literal["off", "users"] = "off"
+    # Correos que reciben el rol de administrador (acceso a todos los deportistas).
+    admin_emails: list[str] = Field(default_factory=list)
+    access_token_minutes: int = 60
+    refresh_token_days: int = 30
+    verification_code_minutes: int = 15
+    verification_max_attempts: int = 5
+    max_failed_logins: int = 5
+    lockout_minutes: int = 15
+    consent_version: str = "v1-2026-12"
+    # Envío de códigos por correo (SMTP). Vacío: en desarrollo el código se
+    # escribe en el registro del servidor; en producción se rechaza el registro.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
 
     # --- Motor de estimación de pose -------------------------------------------
     pose_backend: Literal["mediapipe", "yolo", "fake"] = "mediapipe"

@@ -7,10 +7,25 @@ import 'dart:math';
 import 'package:camera/camera.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Dirección de internet del servidor (Tailscale Funnel), fijada al compilar:
+/// `flutter build apk --dart-define=URL_PUBLICA=https://<laptop>.<red>.ts.net`.
+/// Vacía: la app solo busca el servidor en la red Wi-Fi.
+const String urlPublicaCompilada = String.fromEnvironment('URL_PUBLICA');
+
 class AjustesConexion {
   String host;
   int puerto;
   String token;
+
+  /// `true` cuando la conexión actual es por internet (HTTPS/WSS).
+  bool seguro;
+
+  /// Dirección de internet del servidor; por defecto, la fijada al compilar.
+  String urlPublica;
+
+  /// Token de acceso del deportista (no se guarda aquí: lo aporta la sesión
+  /// de la cuenta, que vive en el almacenamiento cifrado).
+  String tokenCuenta = '';
 
   /// Resolución de captura: "low" (~320x240) o "medium" (~720x480).
   String resolucion;
@@ -38,6 +53,8 @@ class AjustesConexion {
     this.host = '',
     this.puerto = 8000,
     this.token = '',
+    this.seguro = false,
+    this.urlPublica = urlPublicaCompilada,
     this.resolucion = 'medium',
     this.calidadJpeg = 70,
     this.fpsMaximo = 15,
@@ -49,15 +66,24 @@ class AjustesConexion {
   ResolutionPreset get presetResolucion =>
       resolucion == 'low' ? ResolutionPreset.low : ResolutionPreset.medium;
 
-  Uri get urlBase => Uri(scheme: 'http', host: host, port: puerto);
+  Uri get urlBase => Uri(scheme: seguro ? 'https' : 'http', host: host, port: puerto);
+
+  /// El token de la cuenta tiene prioridad sobre el token compartido.
+  String get tokenStream => tokenCuenta.isNotEmpty ? tokenCuenta : token;
 
   Uri get urlStream => Uri(
-        scheme: 'ws',
+        scheme: seguro ? 'wss' : 'ws',
         host: host,
         port: puerto,
         path: '/ws/v1/stream',
-        queryParameters: token.isEmpty ? null : {'token': token},
+        queryParameters: tokenStream.isEmpty ? null : {'token': tokenStream},
       );
+
+  /// Dirección de internet válida (solo https), o `null`.
+  Uri? get uriPublica {
+    final u = Uri.tryParse(urlPublica.trim());
+    return (u != null && u.scheme == 'https' && u.host.isNotEmpty) ? u : null;
+  }
 
   static Future<AjustesConexion> cargar() async {
     final p = await SharedPreferences.getInstance();
@@ -71,6 +97,8 @@ class AjustesConexion {
       host: p.getString('host') ?? '',
       puerto: p.getInt('puerto') ?? 8000,
       token: p.getString('token') ?? '',
+      seguro: p.getBool('seguro') ?? false,
+      urlPublica: p.getString('urlPublica') ?? urlPublicaCompilada,
       resolucion: p.getString('resolucion') ?? 'medium',
       calidadJpeg: p.getInt('calidadJpeg') ?? 70,
       fpsMaximo: p.getInt('fpsMaximo') ?? 15,
@@ -85,6 +113,8 @@ class AjustesConexion {
     await p.setString('host', host);
     await p.setInt('puerto', puerto);
     await p.setString('token', token);
+    await p.setBool('seguro', seguro);
+    await p.setString('urlPublica', urlPublica);
     await p.setString('resolucion', resolucion);
     await p.setInt('calidadJpeg', calidadJpeg);
     await p.setInt('fpsMaximo', fpsMaximo);

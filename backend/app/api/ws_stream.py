@@ -17,7 +17,7 @@ from pydantic import ValidationError
 
 from app.api.protocol import ProtocolError, StartMessage, unpack_frame
 from app.core.config import get_settings
-from app.core.security import token_is_valid
+from app.core.security import account_for_access_token, token_is_valid
 from app.database import repositories as repo
 from app.database.session import SessionLocal
 from app.services.stream_session import StreamSession
@@ -47,7 +47,14 @@ def _db_call(fn, *args, **kwargs):
 async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None:
     global _active
     settings = get_settings()
-    if not token_is_valid(token):
+    account_user_id: str | None = None
+    if settings.auth_mode == "users":
+        acc = await asyncio.to_thread(_db_call, account_for_access_token, token)
+        if acc is None:
+            await ws.close(code=4401)
+            return
+        account_user_id = acc.user_id
+    elif not token_is_valid(token):
         await ws.close(code=4401)
         return
     await ws.accept()
@@ -84,12 +91,13 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
             recorder = SessionRecorder(LocalFileStorage(settings.storage_root), session_id, settings.record_frames)
         session = StreamSession(settings, estimator, create_analyzer(start.exercise), recorder)
 
-        user = await asyncio.to_thread(_db_call, repo.get_or_create_local_user)
+        if account_user_id is None:
+            account_user_id = (await asyncio.to_thread(_db_call, repo.get_or_create_local_user)).id
         c = start.client
         await asyncio.to_thread(_db_call, repo.upsert_device, c.device_id, c.platform, c.model, c.app_version)
         info = estimator.info
         await asyncio.to_thread(
-            _db_call, repo.create_session, id=session_id, user_id=user.id, device_id=c.device_id,
+            _db_call, repo.create_session, id=session_id, user_id=account_user_id, device_id=c.device_id,
             exercise=start.exercise, pose_backend=info.backend, model_name=info.name,
             model_version=info.version, recording_path=recorder.landmarks_key if recorder else None,
         )
