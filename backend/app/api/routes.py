@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.api.protocol import PROTOCOL_VERSION
 from app.core.config import get_settings
 from app.core.network import local_ipv4_addresses
-from app.core.security import require_api_key
+from app.core.security import Viewer, session_viewer
 from app.database import repositories as repo
 from app.database.session import get_db
 from core.exercises.registry import describe_all
@@ -44,7 +44,8 @@ def info() -> dict[str, Any]:
         "lan_ips": local_ipv4_addresses(),
         "port": s.port,
         "ws_path": "/ws/v1/stream",
-        "auth_required": bool(s.api_token),
+        "auth_required": bool(s.api_token) or s.auth_mode == "users",
+        "auth_mode": s.auth_mode,
     }
 
 
@@ -53,22 +54,22 @@ def exercises() -> list[dict]:
     return describe_all()
 
 
-@router.get("/sessions", tags=["sesiones"], dependencies=[Depends(require_api_key)])
-def sessions(limit: int = 50, db: Session = Depends(get_db)) -> list[dict]:
+@router.get("/sessions", tags=["sesiones"])
+def sessions(limit: int = 50, viewer: Viewer = Depends(session_viewer), db: Session = Depends(get_db)) -> list[dict]:
     return [
         {
             "id": s.id, "exercise": s.exercise, "started_at": s.started_at, "ended_at": s.ended_at,
             "frames": s.frames, "pose_backend": s.pose_backend, "model": s.model_name,
             "repetitions": (s.summary or {}).get("repetitions"),
         }
-        for s in repo.list_sessions(db, limit)
+        for s in repo.list_sessions(db, limit, user_id=viewer.user_id)
     ]
 
 
-@router.get("/sessions/{session_id}", tags=["sesiones"], dependencies=[Depends(require_api_key)])
-def session_detail(session_id: str, db: Session = Depends(get_db)) -> dict:
+@router.get("/sessions/{session_id}", tags=["sesiones"])
+def session_detail(session_id: str, viewer: Viewer = Depends(session_viewer), db: Session = Depends(get_db)) -> dict:
     s = repo.get_session(db, session_id)
-    if s is None:
+    if s is None or (viewer.user_id is not None and s.user_id != viewer.user_id):
         raise HTTPException(404, "Sesión no encontrada")
     return {
         "id": s.id, "exercise": s.exercise, "started_at": s.started_at, "ended_at": s.ended_at,
@@ -85,9 +86,14 @@ class ReferenceLabel(BaseModel):
     label: dict[str, str]
 
 
-@router.put("/repetitions/{rep_id}/reference", tags=["sesiones"], dependencies=[Depends(require_api_key)])
-def label_repetition(rep_id: int, body: ReferenceLabel, db: Session = Depends(get_db)) -> dict:
-    """Registra el juicio del entrenador (criterio de referencia) para una repetición."""
+@router.put("/repetitions/{rep_id}/reference", tags=["sesiones"])
+def label_repetition(rep_id: int, body: ReferenceLabel, viewer: Viewer = Depends(session_viewer),
+                     db: Session = Depends(get_db)) -> dict:
+    """Registra el juicio del entrenador (criterio de referencia) para una repetición.
+
+    Con cuentas activas, solo el administrador puede etiquetar."""
+    if not viewer.is_admin:
+        raise HTTPException(403, "Solo el administrador puede etiquetar repeticiones")
     rep = repo.set_reference_label(db, rep_id, body.label)
     if rep is None:
         raise HTTPException(404, "Repetición no encontrada")

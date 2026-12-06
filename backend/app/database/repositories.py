@@ -56,8 +56,11 @@ def close_session(db: Session, session_id: str, frames: int, mean_inference_ms: 
     db.commit()
 
 
-def list_sessions(db: Session, limit: int = 50) -> list[TrainingSession]:
-    return list(db.scalars(select(TrainingSession).order_by(TrainingSession.started_at.desc()).limit(limit)))
+def list_sessions(db: Session, limit: int = 50, user_id: str | None = None) -> list[TrainingSession]:
+    q = select(TrainingSession)
+    if user_id is not None:
+        q = q.where(TrainingSession.user_id == user_id)
+    return list(db.scalars(q.order_by(TrainingSession.started_at.desc()).limit(limit)))
 
 
 def get_session(db: Session, session_id: str) -> TrainingSession | None:

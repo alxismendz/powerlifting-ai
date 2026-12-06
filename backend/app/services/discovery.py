@@ -33,7 +33,7 @@ class _Responder(asyncio.DatagramProtocol):
             "name": socket.gethostname(),
             "port": self.settings.port,
             "version": self.settings.app_version,
-            "auth_required": bool(self.settings.api_token),
+            "auth_required": bool(self.settings.api_token) or self.settings.auth_mode == "users",
         }
         self.transport.sendto(json.dumps(reply).encode("utf-8"), addr)
         log.info("Respuesta de descubrimiento enviada a %s", addr[0])
