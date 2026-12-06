@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import routes, routes_auth, ws_stream
+from app.api import routes, ws_stream
 from app.core.config import get_settings
 from app.core.logging_config import setup_logging
 from app.core.network import local_ipv4_addresses
@@ -54,7 +54,6 @@ def create_app() -> FastAPI:
         CORSMiddleware, allow_origins=s.cors_origins, allow_methods=["*"], allow_headers=["*"]
     )
     app.include_router(routes.router)
-    app.include_router(routes_auth.router)
     app.include_router(ws_stream.router)
     return app
 

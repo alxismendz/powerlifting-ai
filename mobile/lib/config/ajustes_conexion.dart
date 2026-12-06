@@ -34,13 +34,6 @@ class AjustesConexion {
   /// además debe tener RECORD_LANDMARKS=true en su archivo .env.
   bool grabarLandmarks;
 
-  /// Sesión del deportista (POST /api/v1/auth/login). Vacío = sin sesión.
-  String tokenDeportista;
-  String usuarioDeportista;
-  String nombreDeportista;
-
-  bool get sesionIniciada => tokenDeportista.isNotEmpty;
-
   AjustesConexion({
     this.host = '',
     this.puerto = 8000,
@@ -51,21 +44,7 @@ class AjustesConexion {
     this.correccionRotacion = 0,
     this.idDispositivo = '',
     this.grabarLandmarks = false,
-    this.tokenDeportista = '',
-    this.usuarioDeportista = '',
-    this.nombreDeportista = '',
   });
-
-  /// Guarda o borra (valores vacíos) la sesión del deportista.
-  Future<void> guardarDeportista(String token, String usuario, String nombre) async {
-    tokenDeportista = token;
-    usuarioDeportista = usuario;
-    nombreDeportista = nombre;
-    final p = await SharedPreferences.getInstance();
-    await p.setString('tokenDeportista', token);
-    await p.setString('usuarioDeportista', usuario);
-    await p.setString('nombreDeportista', nombre);
-  }
 
   ResolutionPreset get presetResolucion =>
       resolucion == 'low' ? ResolutionPreset.low : ResolutionPreset.medium;
@@ -98,9 +77,6 @@ class AjustesConexion {
       correccionRotacion: p.getInt('correccionRotacion') ?? 0,
       idDispositivo: id,
       grabarLandmarks: p.getBool('grabarLandmarks') ?? false,
-      tokenDeportista: p.getString('tokenDeportista') ?? '',
-      usuarioDeportista: p.getString('usuarioDeportista') ?? '',
-      nombreDeportista: p.getString('nombreDeportista') ?? '',
     );
   }
 

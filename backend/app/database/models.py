@@ -31,39 +31,6 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
-class AthleteProfile(Base):
-    """Deportista con cuenta (etapa 6, 2026-12-06).
-
-    Cada deportista es un ``User`` (las sesiones ya guardan ``user_id``) más
-    este perfil con sus credenciales y datos. Tabla nueva: las bases
-    existentes no se migran ni pierden datos (``create_all`` solo la añade).
-    Datos mínimos y con consentimiento explícito (``consent_at``).
-    """
-
-    __tablename__ = "athlete_profiles"
-    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
-    username: Mapped[str] = mapped_column(String(32), unique=True, index=True)
-    password_hash: Mapped[str] = mapped_column(String(255))
-    sex: Mapped[str | None] = mapped_column(String(1), nullable=True)  # "M" / "F"
-    birth_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    body_weight_kg: Mapped[float | None] = mapped_column(Float, nullable=True)
-    weight_class: Mapped[str | None] = mapped_column(String(16), nullable=True)
-    consent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-
-    user: Mapped[User] = relationship()
-
-
-class AuthToken(Base):
-    """Token de sesión de un deportista (se guarda solo su hash SHA-256)."""
-
-    __tablename__ = "auth_tokens"
-    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
-    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-
-
 class Device(Base):
     __tablename__ = "devices"
     id: Mapped[str] = mapped_column(String(64), primary_key=True)

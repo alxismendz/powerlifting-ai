@@ -89,8 +89,6 @@ class ClienteStream extends ChangeNotifier {
           'platform': 'android',
           'app_version': '0.2.0',
         },
-        // La sesión queda a nombre del deportista que inició sesión.
-        if (ajustes.tokenDeportista.isNotEmpty) 'auth_token': ajustes.tokenDeportista,
       }));
       _vigilante?.cancel();
       _vigilante = Timer.periodic(const Duration(milliseconds: 500), (_) => _vigilar());
@@ -193,7 +191,7 @@ class ClienteStream extends ChangeNotifier {
         _seqEnVuelo = null;
         _momentoEnvio = null;
         // Errores fatales de inicio: no tiene sentido reintentar.
-        if (['model_missing', 'model_error', 'bad_start', 'busy', 'unauthorized'].contains(msg['code'])) {
+        if (['model_missing', 'model_error', 'bad_start', 'busy'].contains(msg['code'])) {
           _detenidoPorUsuario = true;
           _cambiarEstado(EstadoConexion.error);
         } else {

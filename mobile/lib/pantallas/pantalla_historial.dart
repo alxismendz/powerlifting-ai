@@ -41,20 +41,13 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
   }
 
   void _cargar() {
-    final a = widget.ajustes;
-    // Con sesión iniciada: solo las sesiones del deportista.
-    _sesiones = a.sesionIniciada
-        ? misSesiones(a.urlBase, a.tokenDeportista)
-        : listarSesiones(a.urlBase, token: a.token);
+    _sesiones = listarSesiones(widget.ajustes.urlBase, token: widget.ajustes.token);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-          title: Text(widget.ajustes.sesionIniciada
-              ? 'Mis sesiones · ${widget.ajustes.nombreDeportista}'
-              : 'Historial de sesiones')),
+      appBar: AppBar(title: const Text('Historial de sesiones')),
       body: RefreshIndicator(
         onRefresh: () async {
           setState(_cargar);
@@ -111,9 +104,7 @@ class PantallaDetalleSesion extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Detalle de la sesión')),
       body: FutureBuilder<SesionDetallada>(
-        future: ajustes.sesionIniciada
-            ? miDetalleSesion(ajustes.urlBase, id, ajustes.tokenDeportista)
-            : detalleSesion(ajustes.urlBase, id, token: ajustes.token),
+        future: detalleSesion(ajustes.urlBase, id, token: ajustes.token),
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
