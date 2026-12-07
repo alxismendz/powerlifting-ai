@@ -1,4 +1,4 @@
-# 19. Conexión por internet, correo de códigos e iPhone
+# 19. Conexión por internet y correo de códigos
 
 Estado (6-dic-2026): código y guías listos; **nada de esto está activado
 todavía**. Cada paso marcado con "Autor" requiere una cuenta o una decisión
@@ -60,27 +60,7 @@ Mientras no se configure, el código aparece solo en el registro del servidor
 
 ## 3. iPhone
 
-La carpeta `mobile/ios` ya existe (identificador `ec.edu.utn.powerliftingAiMovil`,
-iOS 15.5 o superior por ML Kit), con permisos de cámara y red local, el
-conversor de fotogramas a JPEG para iOS (`AppDelegate.swift`, BGRA8888) y la
-cámara configurada en BGRA en iOS. **No se ha compilado ni probado en un
-iPhone**: requiere macOS con Xcode, o una Mac en la nube.
-
-En iPhone la búsqueda automática en la Wi-Fi probablemente no funcione (Apple
-exige un permiso especial de multidifusión), así que el iPhone usará la
-dirección de internet de la sección 1.
-
-Opción recomendada (decisión pendiente del autor): **TestFlight**.
-
-1. **Autor:** inscribirse en Apple Developer Program (USD 99/año).
-2. En App Store Connect, crear la app con el identificador anterior y una
-   clave API (rol "App Manager").
-3. Crear una cuenta en Codemagic, conectar el repositorio, cargar la clave API
-   con el nombre `powerlifting_asc` y poner `URL_PUBLICA` en `codemagic.yaml`.
-4. Ejecutar el flujo "iPhone (TestFlight)". La primera versión externa pasa
-   una revisión beta de Apple; luego se invita a los deportistas por enlace.
-5. Probar en un iPhone real: orientación del esqueleto (Ajustes > Corrección
-   de rotación si sale girado), análisis completo y registro.
-
-Alternativa sin pago: versión web para Safari (requiere adaptar la captura de
-cámara; más trabajo y menor rendimiento).
+Decisión del autor (7-dic-2026): **por ahora solo Android**. La base para
+iPhone (carpeta `mobile/ios`, conversor BGRA a JPEG, plantilla de
+`codemagic.yaml` para TestFlight) quedó guardada en la rama `ios/base-iphone`,
+sin compilar ni probar, para retomarla si se decide distribuir en iPhone.
