@@ -144,7 +144,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
     FotogramaListo? listo;
     try {
       final inicio = _reloj.elapsedMicroseconds;
-      final jpeg = await ConversorJpeg.convertir(imagen, calidad: widget.ajustes.calidadJpeg);
+      final jpeg = await ConversorJpeg.convertir(imagen, calidad: widget.ajustes.calidadJpegEfectiva);
       final conversionMs = (_reloj.elapsedMicroseconds - inicio) / 1000;
       _conversionMs = _conversionMs == 0 ? conversionMs : _conversionMs * 0.8 + conversionMs * 0.2;
       listo = FotogramaListo(

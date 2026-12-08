@@ -64,8 +64,17 @@ class AjustesConexion {
     this.grabarLandmarks = false,
   });
 
+  /// Por internet (datos móviles) se envían fotogramas más livianos: la
+  /// subida del celular es mucho más lenta que la Wi-Fi local y, con un solo
+  /// fotograma en vuelo, cada kilobyte de más baja los FPS. Experimental:
+  /// se debe medir con sesiones reales antes de darlo por bueno.
+  static const int calidadJpegInternet = 50;
+
   ResolutionPreset get presetResolucion =>
-      resolucion == 'low' ? ResolutionPreset.low : ResolutionPreset.medium;
+      (seguro || resolucion == 'low') ? ResolutionPreset.low : ResolutionPreset.medium;
+
+  int get calidadJpegEfectiva =>
+      seguro && calidadJpeg > calidadJpegInternet ? calidadJpegInternet : calidadJpeg;
 
   Uri get urlBase => Uri(scheme: seguro ? 'https' : 'http', host: host, port: puerto);
 

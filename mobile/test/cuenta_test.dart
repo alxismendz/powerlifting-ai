@@ -1,3 +1,4 @@
+import 'package:camera/camera.dart' show ResolutionPreset;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:powerlifting_ai_movil/config/ajustes_conexion.dart';
 import 'package:powerlifting_ai_movil/cuenta/cliente_cuenta.dart';
@@ -113,5 +114,14 @@ void main() {
   test('perfil en el formato del servidor', () {
     final p = PerfilDeportista(fechaNacimiento: DateTime(2000, 5, 1), sexo: 'F', estaturaCm: 162, club: ' ');
     expect(p.aJson(), {'birth_date': '2000-05-01', 'sex': 'F', 'height_cm': 162.0, 'modality': 'raw'});
+  });
+
+  test('por internet se envían fotogramas livianos; en la Wi-Fi se respeta lo configurado', () {
+    final wifi = AjustesConexion(host: '192.168.1.5', calidadJpeg: 70);
+    expect(wifi.calidadJpegEfectiva, 70);
+    expect(wifi.presetResolucion, ResolutionPreset.medium);
+    final internet = AjustesConexion(host: 'laptop.red.ts.net', puerto: 443, seguro: true, calidadJpeg: 70);
+    expect(internet.calidadJpegEfectiva, AjustesConexion.calidadJpegInternet);
+    expect(internet.presetResolucion, ResolutionPreset.low);
   });
 }
