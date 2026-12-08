@@ -18,12 +18,15 @@ class ServidorEncontrado {
 }
 
 /// GET /api/v1/health. Lanza una excepción si el servidor no responde.
-Future<Map<String, dynamic>> consultarEstado(Uri urlBase, {String token = ''}) async {
-  final cliente = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+/// Por internet (datos móviles, HTTPS) la primera conexión tarda más que en
+/// la Wi-Fi, por eso [espera] es configurable.
+Future<Map<String, dynamic>> consultarEstado(Uri urlBase,
+    {String token = '', Duration espera = const Duration(seconds: 3)}) async {
+  final cliente = HttpClient()..connectionTimeout = espera;
   try {
     final peticion = await cliente.getUrl(urlBase.replace(path: '/api/v1/health'));
     if (token.isNotEmpty) peticion.headers.set('X-API-Key', token);
-    final respuesta = await peticion.close().timeout(const Duration(seconds: 4));
+    final respuesta = await peticion.close().timeout(espera + const Duration(seconds: 1));
     final cuerpo = await respuesta.transform(utf8.decoder).join();
     if (respuesta.statusCode != 200) {
       throw HttpException('El servidor respondió ${respuesta.statusCode}');

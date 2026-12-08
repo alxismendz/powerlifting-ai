@@ -49,7 +49,8 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
             consultarEstado(Uri(scheme: 'http', host: host, port: puerto), token: _ajustes?.token ?? ''),
         buscar: buscarServidor,
         urlPublica: _ajustes?.uriPublica,
-        probarUrl: (u) => consultarEstado(u, token: _ajustes?.token ?? ''),
+        probarUrl: (u) =>
+            consultarEstado(u, token: _ajustes?.token ?? '', espera: const Duration(seconds: 10)),
       );
 
   ClienteCuenta get _clienteCuenta => ClienteCuenta(_ajustes!.urlBase);

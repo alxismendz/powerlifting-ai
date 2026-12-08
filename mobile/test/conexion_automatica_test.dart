@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:powerlifting_ai_movil/config/ajustes_conexion.dart';
 import 'package:powerlifting_ai_movil/red/cliente_api.dart';
 import 'package:powerlifting_ai_movil/red/conexion_automatica.dart';
 
@@ -74,5 +75,13 @@ void main() {
     arriba = false;
     expect(await c.sigueConectado('192.168.1.5', 8000), isFalse);
     expect(await c.sigueConectado('', 8000), isFalse);
+  });
+
+  test('una dirección de internet guardada vacía no anula la de la app', () {
+    const compilada = 'https://laptop.red.ts.net';
+    expect(AjustesConexion.elegirUrlPublica(null, compilada), compilada);
+    expect(AjustesConexion.elegirUrlPublica('', compilada), compilada);
+    expect(AjustesConexion.elegirUrlPublica('  ', compilada), compilada);
+    expect(AjustesConexion.elegirUrlPublica('https://otra.ts.net', compilada), 'https://otra.ts.net');
   });
 }

@@ -91,6 +91,15 @@ class AjustesConexion {
     return (u != null && u.scheme == 'https' && u.host.isNotEmpty) ? u : null;
   }
 
+  /// Una dirección guardada vacía no anula la compilada en la app: las
+  /// versiones anteriores (compiladas sin URL_PUBLICA) guardaban '' y, al
+  /// actualizar con `adb install -r`, ese valor dejaba a la app sin la
+  /// dirección de internet (fallaba con datos móviles).
+  static String elegirUrlPublica(String? guardada, String compilada) {
+    final g = guardada?.trim() ?? '';
+    return g.isEmpty ? compilada : g;
+  }
+
   static Future<AjustesConexion> cargar() async {
     final p = await SharedPreferences.getInstance();
     var id = p.getString('idDispositivo') ?? '';
@@ -104,7 +113,7 @@ class AjustesConexion {
       puerto: p.getInt('puerto') ?? 8000,
       token: p.getString('token') ?? '',
       seguro: p.getBool('seguro') ?? false,
-      urlPublica: p.getString('urlPublica') ?? urlPublicaCompilada,
+      urlPublica: elegirUrlPublica(p.getString('urlPublica'), urlPublicaCompilada),
       resolucion: p.getString('resolucion') ?? 'medium',
       calidadJpeg: p.getInt('calidadJpeg') ?? 70,
       fpsMaximo: p.getInt('fpsMaximo') ?? 15,
