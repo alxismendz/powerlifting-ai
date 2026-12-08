@@ -1,9 +1,13 @@
 /// Cliente WebSocket para enviar fotogramas y recibir resultados.
 ///
 /// Garantías de estabilidad de la conexión:
-/// * Control de flujo: un solo fotograma "en vuelo"; el siguiente se envía al
-///   llegar la respuesta (ya convertido de antemano, ver `cola_fotograma.dart`). La latencia no se acumula si la red o la laptop se
-///   vuelven lentas (se procesan menos fotogramas por segundo).
+/// * Control de flujo: como máximo [maximoEnVuelo] fotogramas "en vuelo"; el
+///   siguiente se envía al llegar una respuesta (ya convertido de antemano,
+///   ver `cola_fotograma.dart`). En la Wi-Fi es 1. Por internet es 3: cada
+///   ida y vuelta tarda ~0,5 s y, esperando la respuesta de cada fotograma,
+///   solo llegaban ~2 FPS (medido el 8-dic con datos móviles). El servidor
+///   procesa los mensajes en orden, así que las respuestas llegan en orden.
+///   La latencia no se acumula: nunca hay más de [maximoEnVuelo] pendientes.
 /// * Vigilancia: si una respuesta tarda más de [tiempoMaximoRespuesta], el
 ///   fotograma se da por perdido y se continúa.
 /// * Keep-alive: ping del WebSocket cada 5 s para detectar conexiones muertas.
@@ -32,6 +36,9 @@ class ClienteStream extends ChangeNotifier {
 
   ClienteStream({required this.ajustes, required this.ejercicio, required this.camara});
 
+  /// Fotogramas enviados sin respuesta que se permiten a la vez.
+  int get maximoEnVuelo => ajustes.seguro ? 3 : 1;
+
   WebSocket? _ws;
   EstadoConexion estado = EstadoConexion.desconectado;
   String? mensajeError;
@@ -47,9 +54,8 @@ class ClienteStream extends ChangeNotifier {
   final List<Map<String, dynamic>> repeticiones = [];
 
   int _seq = 0;
-  int? _seqEnVuelo;
-  bool _enVuelo = false;
-  DateTime? _momentoEnvio;
+  /// Fotogramas enviados y sin respuesta: seq → momento de envío.
+  final Map<int, DateTime> _pendientes = {};
   bool _detenidoPorUsuario = false;
   int _reintentos = 0;
   Timer? _vigilante;
@@ -62,7 +68,9 @@ class ClienteStream extends ChangeNotifier {
   int fotogramasPerdidos = 0;
   final List<DateTime> _marcasRespuesta = [];
 
-  bool get puedeEnviar => estado == EstadoConexion.listo && !_enVuelo;
+  bool get puedeEnviar => estado == EstadoConexion.listo && _pendientes.length < maximoEnVuelo;
+
+  int get fotogramasEnVuelo => _pendientes.length;
 
   /// Se llama cada vez que el cliente queda libre para enviar otro fotograma
   /// (respuesta recibida, fotograma perdido por tiempo o sesión lista), para
@@ -118,9 +126,7 @@ class ClienteStream extends ChangeNotifier {
       perdidosPorTiempo: fotogramasPerdidos,
       descartadosCola: descartadosCola,
     ));
-    _seqEnVuelo = seq;
-    _enVuelo = true;
-    _momentoEnvio = DateTime.now();
+    _pendientes[seq] = DateTime.now();
     return true;
   }
 
@@ -162,24 +168,26 @@ class ClienteStream extends ChangeNotifier {
             .toList();
         _reintentos = 0;
         mensajeError = null;
-        _enVuelo = false;
-        _seqEnVuelo = null;
-        _momentoEnvio = null;
+        _pendientes.clear();
         _cambiarEstado(EstadoConexion.listo);
         alQuedarLibre?.call();
         break;
       case 'pose':
-        if (!_esRespuestaPendiente(msg)) break;
+        final enviadoPose = _tomarPendiente(msg);
+        // Aunque el fotograma se haya dado por perdido, el servidor ya lo
+        // procesó: una repetición completada en él no se debe perder.
         final r = ResultadoPose.desdeJson(msg);
-        ultimoResultado = r;
         if (r.repeticionCompletada != null) repeticiones.add(r.repeticionCompletada!);
-        _registrarRespuesta();
+        if (enviadoPose == null) break;
+        ultimoResultado = r;
+        _registrarRespuesta(enviadoPose);
         alQuedarLibre?.call(); // enviar antes de redibujar la pantalla
         notifyListeners();
         break;
       case 'skip':
-        if (!_esRespuestaPendiente(msg)) break;
-        _registrarRespuesta();
+        final enviadoSkip = _tomarPendiente(msg);
+        if (enviadoSkip == null) break;
+        _registrarRespuesta(enviadoSkip);
         alQuedarLibre?.call();
         break;
       case 'summary':
@@ -187,9 +195,7 @@ class ClienteStream extends ChangeNotifier {
         break;
       case 'error':
         mensajeError = '${msg['message']}';
-        _enVuelo = false;
-        _seqEnVuelo = null;
-        _momentoEnvio = null;
+        _pendientes.clear();
         // Errores fatales de inicio: no tiene sentido reintentar.
         if (['model_missing', 'model_error', 'bad_start', 'busy'].contains(msg['code'])) {
           _detenidoPorUsuario = true;
@@ -201,46 +207,42 @@ class ClienteStream extends ChangeNotifier {
     }
   }
 
-  bool _esRespuestaPendiente(Map<String, dynamic> msg) {
+  /// Quita de pendientes el fotograma de esta respuesta y devuelve cuándo se
+  /// envió, o `null` si no estaba pendiente (p. ej. ya se dio por perdido).
+  DateTime? _tomarPendiente(Map<String, dynamic> msg) {
     final seqRecibido = msg['seq'];
-    if (seqRecibido is! int || !_enVuelo || _seqEnVuelo != seqRecibido) {
-      return false;
-    }
-    return true;
+    if (seqRecibido is! int) return null;
+    return _pendientes.remove(seqRecibido);
   }
 
-  void _registrarRespuesta() {
+  void _registrarRespuesta(DateTime enviado) {
     final ahora = DateTime.now();
-    if (_momentoEnvio != null) {
-      final ms = ahora.difference(_momentoEnvio!).inMicroseconds / 1000;
-      _ultimaLatenciaMs = ms;
-      latenciaMs = latenciaMs == 0 ? ms : latenciaMs * 0.8 + ms * 0.2;
-    }
+    final ms = ahora.difference(enviado).inMicroseconds / 1000;
+    _ultimaLatenciaMs = ms;
+    latenciaMs = latenciaMs == 0 ? ms : latenciaMs * 0.8 + ms * 0.2;
     _marcasRespuesta.add(ahora);
     _marcasRespuesta.removeWhere((t) => ahora.difference(t) > const Duration(seconds: 2));
     fpsEfectivo = _marcasRespuesta.length / 2.0;
-    _enVuelo = false;
-    _seqEnVuelo = null;
-    _momentoEnvio = null;
   }
 
   void _vigilar() {
-    final envio = _momentoEnvio;
-    if (_enVuelo && envio != null && DateTime.now().difference(envio) > tiempoMaximoRespuesta) {
-      fotogramasPerdidos++;
-      _enVuelo = false;
-      _seqEnVuelo = null;
-      _momentoEnvio = null;
-      alQuedarLibre?.call();
-      notifyListeners();
+    final ahora = DateTime.now();
+    final vencidos = _pendientes.entries
+        .where((e) => ahora.difference(e.value) > tiempoMaximoRespuesta)
+        .map((e) => e.key)
+        .toList();
+    if (vencidos.isEmpty) return;
+    fotogramasPerdidos += vencidos.length;
+    for (final seq in vencidos) {
+      _pendientes.remove(seq);
     }
+    alQuedarLibre?.call();
+    notifyListeners();
   }
 
   void _alCerrarse() {
     _ws = null;
-    _enVuelo = false;
-    _seqEnVuelo = null;
-    _momentoEnvio = null;
+    _pendientes.clear();
     if (_resumenPendiente != null && !_resumenPendiente!.isCompleted) {
       _resumenPendiente!.complete(<String, dynamic>{});
     }
@@ -253,9 +255,7 @@ class ClienteStream extends ChangeNotifier {
   }
 
   void _programarReconexion() {
-    _enVuelo = false;
-    _seqEnVuelo = null;
-    _momentoEnvio = null;
+    _pendientes.clear();
     if (_detenidoPorUsuario || _reintentos >= maximoReintentos) {
       _cambiarEstado(EstadoConexion.error);
       return;

@@ -5,6 +5,7 @@ import 'package:powerlifting_ai_movil/cuenta/cliente_cuenta.dart';
 import 'package:powerlifting_ai_movil/cuenta/sesion_cuenta.dart';
 import 'package:powerlifting_ai_movil/pantallas/pantallas_cuenta.dart';
 import 'package:powerlifting_ai_movil/red/cliente_api.dart';
+import 'package:powerlifting_ai_movil/red/cliente_stream.dart';
 import 'package:powerlifting_ai_movil/red/conexion_automatica.dart';
 
 class _AlmacenMemoria implements AlmacenSeguro {
@@ -123,5 +124,18 @@ void main() {
     final internet = AjustesConexion(host: 'laptop.red.ts.net', puerto: 443, seguro: true, calidadJpeg: 70);
     expect(internet.calidadJpegEfectiva, AjustesConexion.calidadJpegInternet);
     expect(internet.presetResolucion, ResolutionPreset.low);
+  });
+
+  test('por internet se permiten 3 fotogramas en vuelo; en la Wi-Fi, 1', () {
+    final wifi = ClienteStream(ajustes: AjustesConexion(host: '192.168.1.5'), ejercicio: 'squat', camara: 'side');
+    final internet = ClienteStream(
+        ajustes: AjustesConexion(host: 'laptop.red.ts.net', puerto: 443, seguro: true),
+        ejercicio: 'squat',
+        camara: 'side');
+    expect(wifi.maximoEnVuelo, 1);
+    expect(internet.maximoEnVuelo, 3);
+    expect(internet.puedeEnviar, isFalse, reason: 'sin sesión lista no se envía');
+    wifi.dispose();
+    internet.dispose();
   });
 }
