@@ -5,6 +5,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../modelos/sesion_registrada.dart';
+
 const int puertoDescubrimiento = 37020;
 const String mensajeDescubrimiento = 'POWERLIFTING_AI_DISCOVER';
 
@@ -16,12 +18,15 @@ class ServidorEncontrado {
 }
 
 /// GET /api/v1/health. Lanza una excepción si el servidor no responde.
-Future<Map<String, dynamic>> consultarEstado(Uri urlBase, {String token = ''}) async {
-  final cliente = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+/// Por internet (datos móviles, HTTPS) la primera conexión tarda más que en
+/// la Wi-Fi, por eso [espera] es configurable.
+Future<Map<String, dynamic>> consultarEstado(Uri urlBase,
+    {String token = '', Duration espera = const Duration(seconds: 3)}) async {
+  final cliente = HttpClient()..connectionTimeout = espera;
   try {
     final peticion = await cliente.getUrl(urlBase.replace(path: '/api/v1/health'));
     if (token.isNotEmpty) peticion.headers.set('X-API-Key', token);
-    final respuesta = await peticion.close().timeout(const Duration(seconds: 4));
+    final respuesta = await peticion.close().timeout(espera + const Duration(seconds: 1));
     final cuerpo = await respuesta.transform(utf8.decoder).join();
     if (respuesta.statusCode != 200) {
       throw HttpException('El servidor respondió ${respuesta.statusCode}');
@@ -32,9 +37,87 @@ Future<Map<String, dynamic>> consultarEstado(Uri urlBase, {String token = ''}) a
   }
 }
 
-/// Busca el servidor en la red Wi-Fi mediante un mensaje UDP de difusión.
-/// Devuelve `null` si nadie responde (p. ej., si el router bloquea el
-/// broadcast); en ese caso el usuario escribe la IP manualmente.
+Future<dynamic> _obtenerJson(Uri url, {String token = '', String bearer = ''}) async {
+  final cliente = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+  try {
+    final peticion = await cliente.getUrl(url);
+    if (token.isNotEmpty) peticion.headers.set('X-API-Key', token);
+    if (bearer.isNotEmpty) peticion.headers.set('Authorization', 'Bearer $bearer');
+    final respuesta = await peticion.close().timeout(const Duration(seconds: 6));
+    final cuerpo = await respuesta.transform(utf8.decoder).join();
+    if (respuesta.statusCode != 200) {
+      throw HttpException('El servidor respondió ${respuesta.statusCode}');
+    }
+    return jsonDecode(cuerpo);
+  } finally {
+    cliente.close(force: true);
+  }
+}
+
+/// GET /api/v1/info: indica si el servidor exige cuenta (`auth_mode`).
+Future<Map<String, dynamic>> consultarInfo(Uri urlBase) async =>
+    await _obtenerJson(urlBase.replace(path: '/api/v1/info')) as Map<String, dynamic>;
+
+/// GET /api/v1/sessions: últimas sesiones registradas en el servidor.
+Future<List<SesionResumida>> listarSesiones(Uri urlBase,
+    {String token = '', String bearer = '', int limite = 50}) async {
+  final datos = await _obtenerJson(
+      urlBase.replace(path: '/api/v1/sessions', queryParameters: {'limit': '$limite'}),
+      token: token, bearer: bearer) as List<dynamic>;
+  return datos.map((s) => SesionResumida.desdeJson(s as Map<String, dynamic>)).toList();
+}
+
+/// GET /api/v1/sessions/{id}: resumen, diagnóstico y reglas por repetición.
+Future<SesionDetallada> detalleSesion(Uri urlBase, String id, {String token = '', String bearer = ''}) async {
+  final datos = await _obtenerJson(urlBase.replace(path: '/api/v1/sessions/$id'), token: token, bearer: bearer);
+  return SesionDetallada.desdeJson(datos as Map<String, dynamic>);
+}
+
+/// GET /api/v1/progress: informe de progreso (experimental) del deportista.
+/// El administrador puede pedir el de otro con [usuario].
+Future<Map<String, dynamic>> obtenerProgreso(Uri urlBase,
+    {String token = '', String bearer = '', String? usuario}) async {
+  final url = urlBase.replace(
+      path: '/api/v1/progress', queryParameters: usuario == null ? null : {'user_id': usuario});
+  return await _obtenerJson(url, token: token, bearer: bearer) as Map<String, dynamic>;
+}
+
+/// GET /api/v1/progress/athletes: solo responde al administrador. Devuelve
+/// `null` si quien consulta no lo es (403).
+Future<List<Map<String, dynamic>>?> listarDeportistasProgreso(Uri urlBase,
+    {String token = '', String bearer = ''}) async {
+  try {
+    final datos = await _obtenerJson(urlBase.replace(path: '/api/v1/progress/athletes'),
+        token: token, bearer: bearer) as List<dynamic>;
+    return datos.cast<Map<String, dynamic>>();
+  } on HttpException catch (e) {
+    if (e.message.contains('403')) return null;
+    rethrow;
+  }
+}
+
+/// Direcciones de difusión: la general y la de cada red IPv4 del teléfono
+/// (supone máscara /24, la habitual en redes domésticas). Algunos routers o
+/// teléfonos descartan 255.255.255.255 pero dejan pasar la de la subred.
+Future<List<InternetAddress>> _destinosDifusion() async {
+  final destinos = <String>{'255.255.255.255'};
+  try {
+    for (final i in await NetworkInterface.list(type: InternetAddressType.IPv4)) {
+      for (final a in i.addresses) {
+        final p = a.address.split('.');
+        if (!a.isLoopback && p.length == 4) destinos.add('${p[0]}.${p[1]}.${p[2]}.255');
+      }
+    }
+  } catch (_) {
+    // Sin acceso a las interfaces: se usa solo la difusión general.
+  }
+  return destinos.map(InternetAddress.new).toList();
+}
+
+/// Busca el servidor en la red Wi-Fi mediante un mensaje UDP de difusión,
+/// repetido varias veces durante [espera]. Devuelve `null` si nadie responde
+/// (p. ej., si la red bloquea la difusión); en ese caso se puede indicar la
+/// dirección en Ajustes.
 Future<ServidorEncontrado?> buscarServidor({Duration espera = const Duration(seconds: 3)}) async {
   final socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
   socket.broadcastEnabled = true;
@@ -56,11 +139,25 @@ Future<ServidorEncontrado?> buscarServidor({Duration espera = const Duration(sec
       // Respuesta ajena al sistema: se ignora.
     }
   });
-  socket.send(utf8.encode(mensajeDescubrimiento), InternetAddress('255.255.255.255'), puertoDescubrimiento);
+  final destinos = await _destinosDifusion();
+  void enviar() {
+    if (completer.isCompleted) return;
+    for (final d in destinos) {
+      try {
+        socket.send(utf8.encode(mensajeDescubrimiento), d, puertoDescubrimiento);
+      } catch (_) {
+        // Un destino no válido en esta red no impide probar los demás.
+      }
+    }
+  }
+
+  enviar();
+  final reenvio = Timer.periodic(const Duration(milliseconds: 800), (_) => enviar());
   final temporizador = Timer(espera, () {
     if (!completer.isCompleted) completer.complete(null);
   });
   final resultado = await completer.future;
+  reenvio.cancel();
   temporizador.cancel();
   await suscripcion.cancel();
   socket.close();

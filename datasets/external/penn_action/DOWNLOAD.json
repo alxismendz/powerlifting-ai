@@ -1,0 +1,14 @@
+{
+  "dataset": "penn_action",
+  "page": "https://dreamdragon.github.io/PennAction",
+  "license": "No indicada en la página oficial; solo se pide citar el artículo. Uso académico, sin redistribución.",
+  "downloaded_at": "2026-12-01T16:17:54+00:00",
+  "files": [
+    {
+      "url": "https://www.cis.upenn.edu/~kostas/Penn_Action.tar.gz",
+      "file": "penn_action\\original\\Penn_Action.tar.gz",
+      "bytes": 3235203923,
+      "sha256": "e3e41bd99deb7b3beb9785f78b209de272bb0fa60ff4432ffa88118907a797de"
+    }
+  ]
+}

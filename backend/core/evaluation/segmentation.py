@@ -5,12 +5,15 @@ excéntrica/concéntrica (``MotionDirection``) y el contador con histéresis
 (``RepetitionCounter``). No conoce las reglas ni las variables del ejercicio:
 recibe una señal escalar y su tiempo.
 
-Limitación conocida (problema P1/P6 del informe de auditoría): la repetición
-empieza y termina en los fotogramas que cruzan el umbral ``high`` del
-contador. Las características de "posición inicial" y "posición final"
-calculadas sobre esos fotogramas no representan el bloqueo real. La
-segmentación por fases completas (posición inicial, descenso, punto crítico,
-ascenso, posición final) se implementa en la etapa 8.
+Fases de una repetición (etapa 6, corrige P1/E5):
+
+* posición inicial: muestras de reposo de ``pre_window_s`` antes del inicio;
+* fase excéntrica / concéntrica: signo de la velocidad (``MotionDirection``);
+* punto crítico: instante del valor extremo (``turn_t``);
+* posición final: muestras de ``post_window_s`` tras volver al reposo.
+
+Las características de bloqueo se calculan sobre esas ventanas, no sobre el
+fotograma que cruza el umbral.
 """
 from __future__ import annotations
 
@@ -29,18 +32,28 @@ class SegmentationConfig:
     min_duration_s: float = 0.0
     deadband_per_s: float = 5.0
     descending_is_eccentric: bool = True
+    pre_window_s: float = 0.0
+    post_window_s: float = 0.0
+    arm_s: float = 0.0  # espera inicial (ver RepetitionCounter)
+    start_in_rest: bool = False  # armar solo tras ver el reposo (ver RepetitionCounter)
+    count_on_turn: bool = False  # contar al alcanzar el bloqueo (ver RepetitionCounter)
 
 
 @dataclass
 class SegmentationStep:
     phase: Phase
     completed: Repetition | None
+    rep_state: str = "reposo"
 
 
 class PhaseSegmenter:
     def __init__(self, config: SegmentationConfig) -> None:
         self.config = config
-        self.counter = RepetitionCounter(config.high, config.low, config.rest_high, config.min_duration_s)
+        self.counter = RepetitionCounter(
+            config.high, config.low, config.rest_high, config.min_duration_s,
+            config.pre_window_s, config.post_window_s, config.arm_s,
+            config.start_in_rest, config.count_on_turn,
+        )
         self.direction = MotionDirection(config.deadband_per_s, config.descending_is_eccentric)
         self._velocity = Differentiator()
 
@@ -56,4 +69,7 @@ class PhaseSegmenter:
         signal = metrics.get(self.config.signal)
         phase = self.direction.classify(self._velocity(signal, t))
         completed = self.counter.update(signal, t, sample={"t": t, **metrics})
-        return SegmentationStep(phase, completed)
+        return SegmentationStep(phase, completed, self.counter.state)
+
+    def flush(self) -> Repetition | None:
+        return self.counter.flush()

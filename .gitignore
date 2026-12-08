@@ -21,3 +21,8 @@ models/custom/
 # Editores / SO
 .DS_Store
 Thumbs.db
+# Datasets externos (etapa 7): solo se versionan manifiesto, README y registros.
+datasets/external/*/original/
+
+# Informes de progreso exportados por el panel (datos de deportistas)
+informes/

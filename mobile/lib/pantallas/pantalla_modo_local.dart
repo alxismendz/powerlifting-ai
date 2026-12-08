@@ -6,6 +6,8 @@
 /// aplica reglas. La evaluación oficial se hace únicamente en el backend.
 library;
 
+import 'dart:io';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
@@ -126,7 +128,7 @@ class _PantallaModoLocalState extends State<PantallaModoLocal>
         ResolutionPreset.medium,
         enableAudio: false,
         // NV21 es el formato que espera `DetectorPose` en Android.
-        imageFormatGroup: ImageFormatGroup.nv21,
+        imageFormatGroup: Platform.isIOS ? ImageFormatGroup.bgra8888 : ImageFormatGroup.nv21,
       );
       await controlador.initialize();
 

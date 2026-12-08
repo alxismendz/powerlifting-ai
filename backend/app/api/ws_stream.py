@@ -17,7 +17,7 @@ from pydantic import ValidationError
 
 from app.api.protocol import ProtocolError, StartMessage, unpack_frame
 from app.core.config import get_settings
-from app.core.security import token_is_valid
+from app.core.security import account_for_access_token, token_is_valid
 from app.database import repositories as repo
 from app.database.session import SessionLocal
 from app.services.stream_session import StreamSession
@@ -45,9 +45,23 @@ def _db_call(fn, *args, **kwargs):
 
 @router.websocket("/ws/v1/stream")
 async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None:
+    """El token puede llegar en la cabecera ``Authorization: Bearer`` (app
+    actual: no queda escrito en los registros de acceso ni de proxies) o en
+    ``?token=`` (clientes anteriores)."""
+    headers = getattr(ws, "headers", None)
+    auth = (headers.get("authorization") if headers is not None else None) or ""
+    if auth.lower().startswith("bearer "):
+        token = auth[7:].strip()
     global _active
     settings = get_settings()
-    if not token_is_valid(token):
+    account_user_id: str | None = None
+    if settings.auth_mode == "users":
+        acc = await asyncio.to_thread(_db_call, account_for_access_token, token)
+        if acc is None:
+            await ws.close(code=4401)
+            return
+        account_user_id = acc.user_id
+    elif not token_is_valid(token):
         await ws.close(code=4401)
         return
     await ws.accept()
@@ -84,12 +98,13 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
             recorder = SessionRecorder(LocalFileStorage(settings.storage_root), session_id, settings.record_frames)
         session = StreamSession(settings, estimator, create_analyzer(start.exercise), recorder)
 
-        user = await asyncio.to_thread(_db_call, repo.get_or_create_local_user)
+        if account_user_id is None:
+            account_user_id = (await asyncio.to_thread(_db_call, repo.get_or_create_local_user)).id
         c = start.client
         await asyncio.to_thread(_db_call, repo.upsert_device, c.device_id, c.platform, c.model, c.app_version)
         info = estimator.info
         await asyncio.to_thread(
-            _db_call, repo.create_session, id=session_id, user_id=user.id, device_id=c.device_id,
+            _db_call, repo.create_session, id=session_id, user_id=account_user_id, device_id=c.device_id,
             exercise=start.exercise, pose_backend=info.backend, model_name=info.name,
             model_version=info.version, recording_path=recorder.landmarks_key if recorder else None,
         )
@@ -120,6 +135,8 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
                 if kind == "ping":
                     await ws.send_json({"type": "pong", "ts": data.get("ts")})
                 elif kind == "stop":
+                    for rep in session.flush_pending():
+                        await asyncio.to_thread(_db_call, repo.add_repetition, session_id, rep)
                     await ws.send_json(session.summary())
                     break
                 else:
@@ -127,18 +144,26 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
     except WebSocketDisconnect:
         pass
     finally:
-        if session is not None:
-            summary = session.summary()
-            await asyncio.to_thread(
-                _db_call, repo.close_session, session_id, session.stats.frames,
-                session.stats.mean_inference_ms, summary,
-            )
-            session.close()
-            log.info("Sesión %s finalizada: %d fotogramas, %d repeticiones",
-                     session_id, session.stats.frames, summary["repetitions"])
-        async with _lock:
+        try:
+            if session is not None:
+                for rep in session.flush_pending():  # desconexión sin "stop"
+                    await asyncio.to_thread(_db_call, repo.add_repetition, session_id, rep)
+                summary = session.summary()
+                await asyncio.to_thread(
+                    _db_call, repo.close_session, session_id, session.stats.frames,
+                    session.stats.mean_inference_ms, summary,
+                )
+                session.close()
+                log.info("Sesión %s finalizada: %d fotogramas, %d repeticiones",
+                         session_id, session.stats.frames, summary["repetitions"])
+        finally:
+            # Siempre se libera el cupo, aunque la tarea se cancele mientras
+            # guarda (antes quedaba ocupado y el servidor respondía "busy").
+            # Sin await: en el bucle de eventos no hay carrera con el lock.
             _active -= 1
         try:
             await ws.close()
-        except RuntimeError:
+        except (RuntimeError, WebSocketDisconnect):
+            # El cliente ya cerró (p. ej. el teléfono finalizó y se desconectó
+            # antes del cierre del servidor): no hay nada más que cerrar.
             pass

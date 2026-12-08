@@ -22,7 +22,13 @@ from core.pose.base import PoseEstimator, PoseResult
 
 @dataclass(frozen=True)
 class SignalConfig:
-    """Parámetros de procesamiento de puntos clave (no son criterios técnicos)."""
+    """Parámetros de procesamiento de puntos clave (no son criterios técnicos).
+
+    One Euro: 1,0 / 0,05 se mantiene tras la calibración del 2026-12-01 con
+    Penn Action (``datasets/reports/filters_penn_action.json``): la mejor
+    combinación reducía el error < 1 % y aumentaba el temblor, tanto en
+    sentadilla como en press de banca.
+    """
 
     keypoint_min_confidence: float = 0.5
     keypoint_max_hold_frames: int = 3

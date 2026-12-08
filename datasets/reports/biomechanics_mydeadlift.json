@@ -1,0 +1,2098 @@
+{
+  "dataset": "mydeadlift",
+  "videos": 191,
+  "angle_consistency_vs_authors": {
+    "frame_offset": 0,
+    "mae_by_offset": {
+      "-1": 7.01,
+      "0": 6.52,
+      "1": 6.62,
+      "2": 7.17
+    },
+    "knee_angle": {
+      "frames": 21446,
+      "mae_deg": 8.05,
+      "bias_deg": 3.3,
+      "p90_abs_deg": 19.68,
+      "pearson_r": 0.9408
+    },
+    "hip_angle": {
+      "frames": 21446,
+      "mae_deg": 6.47,
+      "bias_deg": -1.54,
+      "p90_abs_deg": 13.25,
+      "pearson_r": 0.9688
+    },
+    "trunk_inclination": {
+      "frames": 21446,
+      "mae_deg": 5.03,
+      "bias_deg": 2.64,
+      "p90_abs_deg": 9.83,
+      "pearson_r": 0.9447
+    }
+  },
+  "discrimination": {
+    "rounded_back:min_hip_angle": {
+      "auc_calibration": 0.4024276377217554,
+      "auc_test": 0.2,
+      "n_calibration": [
+        34,
+        63
+      ],
+      "n_test": [
+        20,
+        20
+      ],
+      "threshold_from_calibration": {
+        "value": 43.997,
+        "error_if": "<",
+        "test_sensitivity": 0.55,
+        "test_specificity": 0.8
+      }
+    },
+    "rounded_back:min_knee_angle": {
+      "auc_calibration": 0.811391223155929,
+      "auc_test": 0.9775,
+      "n_calibration": [
+        34,
+        63
+      ],
+      "n_test": [
+        20,
+        20
+      ],
+      "threshold_from_calibration": {
+        "value": 116.879,
+        "error_if": ">=",
+        "test_sensitivity": 0.95,
+        "test_specificity": 0.9
+      }
+    },
+    "rounded_back:max_trunk_inclination": {
+      "auc_calibration": 0.8085901027077498,
+      "auc_test": 0.9975,
+      "n_calibration": [
+        34,
+        63
+      ],
+      "n_test": [
+        20,
+        20
+      ],
+      "threshold_from_calibration": {
+        "value": 96.077,
+        "error_if": ">=",
+        "test_sensitivity": 0.95,
+        "test_specificity": 1.0
+      }
+    },
+    "rounded_back:max_knee_ahead_of_toe": {
+      "auc_calibration": 0.2605042016806723,
+      "auc_test": 0.1425,
+      "n_calibration": [
+        34,
+        63
+      ],
+      "n_test": [
+        20,
+        20
+      ],
+      "threshold_from_calibration": {
+        "value": -0.041,
+        "error_if": "<",
+        "test_sensitivity": 0.75,
+        "test_specificity": 0.85
+      }
+    },
+    "knees_beyond_toes:min_hip_angle": {
+      "auc_calibration": 0.35154061624649857,
+      "auc_test": 0.48,
+      "n_calibration": [
+        34,
+        63
+      ],
+      "n_test": [
+        20,
+        20
+      ],
+      "threshold_from_calibration": {
+        "value": 44.273,
+        "error_if": "<",
+        "test_sensitivity": 0.5,
+        "test_specificity": 0.8
+      }
+    },
+    "knees_beyond_toes:min_knee_angle": {
+      "auc_calibration": 0.11017740429505135,
+      "auc_test": 0.0,
+      "n_calibration": [
+        34,
+        63
+      ],
+      "n_test": [
+        20,
+        20
+      ],
+      "threshold_from_calibration": {
+        "value": 72.861,
+        "error_if": "<",
+        "test_sensitivity": 1.0,
+        "test_specificity": 0.85
+      }
+    },
+    "knees_beyond_toes:max_trunk_inclination": {
+      "auc_calibration": 0.028478057889822595,
+      "auc_test": 0.38,
+      "n_calibration": [
+        34,
+        63
+      ],
+      "n_test": [
+        20,
+        20
+      ],
+      "threshold_from_calibration": {
+        "value": 68.486,
+        "error_if": "<",
+        "test_sensitivity": 1.0,
+        "test_specificity": 0.55
+      }
+    },
+    "knees_beyond_toes:max_knee_ahead_of_toe": {
+      "auc_calibration": 0.7917833800186741,
+      "auc_test": 0.6,
+      "n_calibration": [
+        34,
+        63
+      ],
+      "n_test": [
+        20,
+        20
+      ],
+      "threshold_from_calibration": {
+        "value": 0.275,
+        "error_if": ">=",
+        "test_sensitivity": 1.0,
+        "test_specificity": 0.6
+      }
+    }
+  },
+  "per_video": [
+    {
+      "video": "GB_S01_R01",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 54.64180542827014,
+      "min_knee_angle": 98.00143961971732,
+      "max_trunk_inclination": 69.15130634738681,
+      "max_knee_ahead_of_toe": 0.13984421730025798
+    },
+    {
+      "video": "GB_S01_R02",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 55.05058446674281,
+      "min_knee_angle": 100.22336119326258,
+      "max_trunk_inclination": 69.73536524784544,
+      "max_knee_ahead_of_toe": 0.08348124392262429
+    },
+    {
+      "video": "GB_S01_R03",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 55.42020873515889,
+      "min_knee_angle": 102.37588133451526,
+      "max_trunk_inclination": 76.38711897151661,
+      "max_knee_ahead_of_toe": 0.04985832758512369
+    },
+    {
+      "video": "GB_S01_R04",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 39.66813074900653,
+      "min_knee_angle": 106.60332145161938,
+      "max_trunk_inclination": 88.14321874466091,
+      "max_knee_ahead_of_toe": -0.019187568483373035
+    },
+    {
+      "video": "GB_S01_R05",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 47.67182817980213,
+      "min_knee_angle": 109.1778597606772,
+      "max_trunk_inclination": 84.82577563600637,
+      "max_knee_ahead_of_toe": -0.06582202552502302
+    },
+    {
+      "video": "GB_S01_R06",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 46.12557060486969,
+      "min_knee_angle": 99.80486914339967,
+      "max_trunk_inclination": 77.111037298088,
+      "max_knee_ahead_of_toe": 0.06053644356998205
+    },
+    {
+      "video": "GB_S01_R07",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 48.36013608799002,
+      "min_knee_angle": 99.21504096474672,
+      "max_trunk_inclination": 73.93306948243759,
+      "max_knee_ahead_of_toe": 0.05967457568016105
+    },
+    {
+      "video": "GB_S01_R08",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 4.710847040404067,
+      "min_knee_angle": 99.97995000802608,
+      "max_trunk_inclination": 179.47687663938532,
+      "max_knee_ahead_of_toe": 0.05597558526859072
+    },
+    {
+      "video": "GB_S01_R09",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 38.6418195585222,
+      "min_knee_angle": 65.83118605096868,
+      "max_trunk_inclination": 66.05076422009648,
+      "max_knee_ahead_of_toe": 0.18664985433363188
+    },
+    {
+      "video": "GB_S01_R10",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 44.27233825594266,
+      "min_knee_angle": 88.29463100310043,
+      "max_trunk_inclination": 73.10411804601078,
+      "max_knee_ahead_of_toe": 0.20516693138682027
+    },
+    {
+      "video": "GB_S01_R11",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 43.093948442084,
+      "min_knee_angle": 94.98558476596195,
+      "max_trunk_inclination": 75.5511594051885,
+      "max_knee_ahead_of_toe": 0.019995336403991114
+    },
+    {
+      "video": "GB_S01_R12",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 46.37470927527993,
+      "min_knee_angle": 93.20710215840894,
+      "max_trunk_inclination": 78.25001725199726,
+      "max_knee_ahead_of_toe": 0.1970125315640092
+    },
+    {
+      "video": "GB_S01_R13",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 50.21560200124508,
+      "min_knee_angle": 106.60253544434687,
+      "max_trunk_inclination": 77.92759700416893,
+      "max_knee_ahead_of_toe": -0.059480151180957654
+    },
+    {
+      "video": "GB_S01_R14",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 52.19261281025293,
+      "min_knee_angle": 103.90289874012286,
+      "max_trunk_inclination": 75.10417990807122,
+      "max_knee_ahead_of_toe": 0.0018338676935478737
+    },
+    {
+      "video": "GB_S01_R15",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 44.866702503174025,
+      "min_knee_angle": 104.30631752773176,
+      "max_trunk_inclination": 89.48859380181824,
+      "max_knee_ahead_of_toe": 0.8491403910644638
+    },
+    {
+      "video": "GB_S01_R16",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 46.79308870580636,
+      "min_knee_angle": 95.22298361356047,
+      "max_trunk_inclination": 85.07699837758885,
+      "max_knee_ahead_of_toe": 0.23348727032520297
+    },
+    {
+      "video": "GB_S01_R17",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 51.65708338727361,
+      "min_knee_angle": 96.52288642917227,
+      "max_trunk_inclination": 76.03274035475678,
+      "max_knee_ahead_of_toe": 0.24070914666007281
+    },
+    {
+      "video": "GB_S01_R18",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 48.48268816581999,
+      "min_knee_angle": 97.23765383358523,
+      "max_trunk_inclination": 84.17069490703908,
+      "max_knee_ahead_of_toe": 0.2959464396042493
+    },
+    {
+      "video": "GB_S01_R19",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 42.591469207394326,
+      "min_knee_angle": 92.90321825119825,
+      "max_trunk_inclination": 82.35233644040858,
+      "max_knee_ahead_of_toe": 0.30639860278018927
+    },
+    {
+      "video": "GB_S01_R20",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 36.50642868044618,
+      "min_knee_angle": 88.0171639386709,
+      "max_trunk_inclination": 77.27688717167909,
+      "max_knee_ahead_of_toe": 0.2028449706611977
+    },
+    {
+      "video": "GB_S01_R21",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 54.1334355742366,
+      "min_knee_angle": 114.50125435183341,
+      "max_trunk_inclination": 85.84368870475281,
+      "max_knee_ahead_of_toe": -0.01314136538220004
+    },
+    {
+      "video": "GB_S01_R22",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 51.24568814994294,
+      "min_knee_angle": 111.97568021416647,
+      "max_trunk_inclination": 82.09361693601794,
+      "max_knee_ahead_of_toe": -0.05106468292501893
+    },
+    {
+      "video": "GB_S01_R23",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 49.837541518121064,
+      "min_knee_angle": 100.80382928320014,
+      "max_trunk_inclination": 75.77983742039275,
+      "max_knee_ahead_of_toe": 0.07443458702990141
+    },
+    {
+      "video": "GB_S01_R24",
+      "label": "correct",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 43.0656835951895,
+      "min_knee_angle": 93.50607551693123,
+      "max_trunk_inclination": 75.82581415655939,
+      "max_knee_ahead_of_toe": 0.17872703458407374
+    },
+    {
+      "video": "GB_S02_R25",
+      "label": "correct",
+      "subject": "02",
+      "split": "train",
+      "min_hip_angle": 50.2550870561923,
+      "min_knee_angle": 103.53780349168429,
+      "max_trunk_inclination": 74.98743539146803,
+      "max_knee_ahead_of_toe": 0.13226595956235582
+    },
+    {
+      "video": "GB_S02_R26",
+      "label": "correct",
+      "subject": "02",
+      "split": "train",
+      "min_hip_angle": 51.03960635671156,
+      "min_knee_angle": 109.56361239388906,
+      "max_trunk_inclination": 77.26471101952438,
+      "max_knee_ahead_of_toe": 0.05045531315960148
+    },
+    {
+      "video": "GB_S02_R27",
+      "label": "correct",
+      "subject": "02",
+      "split": "train",
+      "min_hip_angle": 50.48805090045721,
+      "min_knee_angle": 105.1622540421089,
+      "max_trunk_inclination": 79.80129058042205,
+      "max_knee_ahead_of_toe": 0.10787821090491635
+    },
+    {
+      "video": "GB_S02_R28",
+      "label": "correct",
+      "subject": "02",
+      "split": "train",
+      "min_hip_angle": 50.05583172795249,
+      "min_knee_angle": 115.56464323524843,
+      "max_trunk_inclination": 112.49514441844953,
+      "max_knee_ahead_of_toe": 0.22752719667758775
+    },
+    {
+      "video": "GB_S02_R29",
+      "label": "correct",
+      "subject": "02",
+      "split": "train",
+      "min_hip_angle": 49.89957810484483,
+      "min_knee_angle": 101.39886333009466,
+      "max_trunk_inclination": 77.64720789008376,
+      "max_knee_ahead_of_toe": 0.07496118850811449
+    },
+    {
+      "video": "GB_S02_R30",
+      "label": "correct",
+      "subject": "02",
+      "split": "train",
+      "min_hip_angle": 48.57161060669336,
+      "min_knee_angle": 101.1706955384826,
+      "max_trunk_inclination": 78.57341839904879,
+      "max_knee_ahead_of_toe": 0.0876041371140811
+    },
+    {
+      "video": "GB_S02_R31",
+      "label": "correct",
+      "subject": "02",
+      "split": "train",
+      "min_hip_angle": 51.19460537199127,
+      "min_knee_angle": 90.04365297962838,
+      "max_trunk_inclination": 87.21257154313025,
+      "max_knee_ahead_of_toe": 0.4365290413996021
+    },
+    {
+      "video": "GB_S02_R32",
+      "label": "correct",
+      "subject": "02",
+      "split": "train",
+      "min_hip_angle": 58.4665287330303,
+      "min_knee_angle": 83.80796353133641,
+      "max_trunk_inclination": 79.99971888275627,
+      "max_knee_ahead_of_toe": 0.488993146016993
+    },
+    {
+      "video": "GB_S02_R33",
+      "label": "correct",
+      "subject": "02",
+      "split": "train",
+      "min_hip_angle": 50.315104800270305,
+      "min_knee_angle": 91.28202206017237,
+      "max_trunk_inclination": 109.32761653220129,
+      "max_knee_ahead_of_toe": 0.4008993763878385
+    },
+    {
+      "video": "GB_S02_R34",
+      "label": "correct",
+      "subject": "02",
+      "split": "train",
+      "min_hip_angle": 49.01734516507304,
+      "min_knee_angle": 106.03567254258759,
+      "max_trunk_inclination": 73.20749854594675,
+      "max_knee_ahead_of_toe": 0.04719177723513934
+    },
+    {
+      "video": "GB_S02_R35",
+      "label": "correct",
+      "subject": "02",
+      "split": "train",
+      "min_hip_angle": 47.03081834171358,
+      "min_knee_angle": 93.74992876251049,
+      "max_trunk_inclination": 84.66095949885549,
+      "max_knee_ahead_of_toe": 0.2861995420927376
+    },
+    {
+      "video": "GB_S03_R36",
+      "label": "correct",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 50.360863497222745,
+      "min_knee_angle": 53.21700165288195,
+      "max_trunk_inclination": 68.54655628550782,
+      "max_knee_ahead_of_toe": 0.6831525993796076
+    },
+    {
+      "video": "GB_S03_R37",
+      "label": "correct",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 49.07312344638246,
+      "min_knee_angle": 41.40657772019266,
+      "max_trunk_inclination": 68.59101915149174,
+      "max_knee_ahead_of_toe": 0.7527333038560133
+    },
+    {
+      "video": "GB_S03_R38",
+      "label": "correct",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 52.540172921169635,
+      "min_knee_angle": 45.616108518636715,
+      "max_trunk_inclination": 66.89386968930883,
+      "max_knee_ahead_of_toe": 0.6185803136963359
+    },
+    {
+      "video": "GB_S03_R39",
+      "label": "correct",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 44.34857025495692,
+      "min_knee_angle": 38.78135894132454,
+      "max_trunk_inclination": 71.92415544869628,
+      "max_knee_ahead_of_toe": 0.7606178615452671
+    },
+    {
+      "video": "GB_S03_R40",
+      "label": "correct",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 45.3124430887234,
+      "min_knee_angle": 32.50010904136906,
+      "max_trunk_inclination": 81.84967762368434,
+      "max_knee_ahead_of_toe": 0.6939817644742159
+    },
+    {
+      "video": "GB_S03_R41",
+      "label": "correct",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 46.25694964453856,
+      "min_knee_angle": 45.17272977867221,
+      "max_trunk_inclination": 80.36828658508566,
+      "max_knee_ahead_of_toe": 0.6891796903327273
+    },
+    {
+      "video": "GB_S03_R42",
+      "label": "correct",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 49.39775619102366,
+      "min_knee_angle": 50.07679176628451,
+      "max_trunk_inclination": 74.12032907017056,
+      "max_knee_ahead_of_toe": 0.544436364927745
+    },
+    {
+      "video": "GB_S03_R43",
+      "label": "correct",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 47.55168862290306,
+      "min_knee_angle": 45.26358081423299,
+      "max_trunk_inclination": 76.9687701349112,
+      "max_knee_ahead_of_toe": 0.4793475205509577
+    },
+    {
+      "video": "GB_S04_R01",
+      "label": "correct",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 50.30868254623227,
+      "min_knee_angle": 107.32457198397796,
+      "max_trunk_inclination": 80.45405779034257,
+      "max_knee_ahead_of_toe": 0.2452036357115891
+    },
+    {
+      "video": "GB_S04_R02",
+      "label": "correct",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 41.035657596995534,
+      "min_knee_angle": 111.00634081361902,
+      "max_trunk_inclination": 84.18912911893757,
+      "max_knee_ahead_of_toe": -0.020853110958825718
+    },
+    {
+      "video": "GB_S04_R03",
+      "label": "correct",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 39.784799126084216,
+      "min_knee_angle": 104.74923512680583,
+      "max_trunk_inclination": 84.03659995775914,
+      "max_knee_ahead_of_toe": 0.03509740168396043
+    },
+    {
+      "video": "GB_S04_R04",
+      "label": "correct",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 51.04059798994965,
+      "min_knee_angle": 119.14301699989556,
+      "max_trunk_inclination": 80.35530500729982,
+      "max_knee_ahead_of_toe": -0.1151115815808961
+    },
+    {
+      "video": "GB_S04_R05",
+      "label": "correct",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 38.203697898490354,
+      "min_knee_angle": 111.46853435565886,
+      "max_trunk_inclination": 82.48512441298472,
+      "max_knee_ahead_of_toe": -0.058438547548778925
+    },
+    {
+      "video": "GB_S04_R06",
+      "label": "correct",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 48.546558767661644,
+      "min_knee_angle": 116.84661547367641,
+      "max_trunk_inclination": 80.18780623835443,
+      "max_knee_ahead_of_toe": 0.08724510680374874
+    },
+    {
+      "video": "GB_S04_R07",
+      "label": "correct",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 46.02761907036417,
+      "min_knee_angle": 117.13060848828164,
+      "max_trunk_inclination": 88.57116522199577,
+      "max_knee_ahead_of_toe": -0.0699403894012657
+    },
+    {
+      "video": "GB_S04_R08",
+      "label": "correct",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 53.14157944846155,
+      "min_knee_angle": 112.73338205717754,
+      "max_trunk_inclination": 89.43430858120907,
+      "max_knee_ahead_of_toe": -0.032966428907630074
+    },
+    {
+      "video": "GB_S04_R09",
+      "label": "correct",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 55.65519387547411,
+      "min_knee_angle": 110.85186733763132,
+      "max_trunk_inclination": 92.39642270677948,
+      "max_knee_ahead_of_toe": 0.10415348440128716
+    },
+    {
+      "video": "GB_S04_R10",
+      "label": "correct",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 53.639432922551705,
+      "min_knee_angle": 73.39235641371128,
+      "max_trunk_inclination": 90.96971563674296,
+      "max_knee_ahead_of_toe": 0.6073214801639933
+    },
+    {
+      "video": "GB_S05_R44",
+      "label": "correct",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 50.46653949104426,
+      "min_knee_angle": 140.0190213045312,
+      "max_trunk_inclination": 93.6093977322523,
+      "max_knee_ahead_of_toe": -0.2886213489051103
+    },
+    {
+      "video": "GB_S05_R45",
+      "label": "correct",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 48.723500307098696,
+      "min_knee_angle": 133.9564812063746,
+      "max_trunk_inclination": 88.41037844162162,
+      "max_knee_ahead_of_toe": -0.2739578293213476
+    },
+    {
+      "video": "GB_S05_R46",
+      "label": "correct",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 47.28538089763798,
+      "min_knee_angle": 133.74677180064148,
+      "max_trunk_inclination": 92.14179021645818,
+      "max_knee_ahead_of_toe": -0.2769364592136179
+    },
+    {
+      "video": "GB_S05_R47",
+      "label": "correct",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 46.25408461516064,
+      "min_knee_angle": 136.15711220343124,
+      "max_trunk_inclination": 93.1152495951794,
+      "max_knee_ahead_of_toe": -0.2437225607176717
+    },
+    {
+      "video": "GB_S05_R48",
+      "label": "correct",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 47.88483947147416,
+      "min_knee_angle": 138.16520194704768,
+      "max_trunk_inclination": 92.29376270192,
+      "max_knee_ahead_of_toe": -0.29793196602585
+    },
+    {
+      "video": "GB_S05_R49",
+      "label": "correct",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 46.5142544977917,
+      "min_knee_angle": 130.68106957703546,
+      "max_trunk_inclination": 93.44215046164024,
+      "max_knee_ahead_of_toe": -0.24889786882865006
+    },
+    {
+      "video": "GB_S05_R50",
+      "label": "correct",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 47.15458982744526,
+      "min_knee_angle": 139.15268737106032,
+      "max_trunk_inclination": 94.15456923316789,
+      "max_knee_ahead_of_toe": -0.3336530105454778
+    },
+    {
+      "video": "GB_S05_R51",
+      "label": "correct",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 45.922167332398494,
+      "min_knee_angle": 133.2186891829957,
+      "max_trunk_inclination": 93.80800569981612,
+      "max_knee_ahead_of_toe": -0.20783888892147964
+    },
+    {
+      "video": "GB_S05_R52",
+      "label": "correct",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 47.63773381036892,
+      "min_knee_angle": 133.55597644093496,
+      "max_trunk_inclination": 90.21125244479563,
+      "max_knee_ahead_of_toe": -0.15315254953392385
+    },
+    {
+      "video": "GB_S05_R53",
+      "label": "correct",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 49.85248207371715,
+      "min_knee_angle": 138.07390087047997,
+      "max_trunk_inclination": 93.00934620712633,
+      "max_knee_ahead_of_toe": -0.22415642359531676
+    },
+    {
+      "video": "GB_S06_R54",
+      "label": "correct",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 40.92594471310074,
+      "min_knee_angle": 62.898524475890085,
+      "max_trunk_inclination": 62.4935142583905,
+      "max_knee_ahead_of_toe": 0.21706697316817689
+    },
+    {
+      "video": "GB_S06_R55",
+      "label": "correct",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 45.15981473788499,
+      "min_knee_angle": 71.12830751371885,
+      "max_trunk_inclination": 63.33557985219608,
+      "max_knee_ahead_of_toe": 0.23647018482135662
+    },
+    {
+      "video": "GB_S06_R56",
+      "label": "correct",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 48.5382825919278,
+      "min_knee_angle": 78.5580606230746,
+      "max_trunk_inclination": 66.21046074256776,
+      "max_knee_ahead_of_toe": 0.11896701030993877
+    },
+    {
+      "video": "GB_S06_R57",
+      "label": "correct",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 40.48520174077508,
+      "min_knee_angle": 77.87634558974747,
+      "max_trunk_inclination": 70.82827757866323,
+      "max_knee_ahead_of_toe": 0.17941964667432417
+    },
+    {
+      "video": "GB_S06_R58",
+      "label": "correct",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 42.517522848179276,
+      "min_knee_angle": 80.93750570338398,
+      "max_trunk_inclination": 71.42788379294365,
+      "max_knee_ahead_of_toe": 0.13549191282190579
+    },
+    {
+      "video": "GB_S06_R59",
+      "label": "correct",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 37.75020956738657,
+      "min_knee_angle": 76.75663489600254,
+      "max_trunk_inclination": 72.56199859848152,
+      "max_knee_ahead_of_toe": 0.25763491591649473
+    },
+    {
+      "video": "GB_S06_R60",
+      "label": "correct",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 36.17343250499622,
+      "min_knee_angle": 80.07227507317012,
+      "max_trunk_inclination": 72.91504185401014,
+      "max_knee_ahead_of_toe": 0.22958027903825057
+    },
+    {
+      "video": "GB_S06_R61",
+      "label": "correct",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 39.77461056597667,
+      "min_knee_angle": 44.46214689031184,
+      "max_trunk_inclination": 71.78233164516996,
+      "max_knee_ahead_of_toe": 0.3368580477630405
+    },
+    {
+      "video": "GB_S06_R62",
+      "label": "correct",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 43.4551629600799,
+      "min_knee_angle": 83.06292617475809,
+      "max_trunk_inclination": 79.95815547739456,
+      "max_knee_ahead_of_toe": 0.19675676101421388
+    },
+    {
+      "video": "GB_S06_R63",
+      "label": "correct",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 38.02103585562921,
+      "min_knee_angle": 63.9701232155891,
+      "max_trunk_inclination": 64.63517568481186,
+      "max_knee_ahead_of_toe": 0.32040266277360707
+    },
+    {
+      "video": "GB_S07_R11",
+      "label": "correct",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 57.73481138831709,
+      "min_knee_angle": 76.83461049989393,
+      "max_trunk_inclination": 46.587003937857,
+      "max_knee_ahead_of_toe": 2.2871304259134804
+    },
+    {
+      "video": "GB_S07_R12",
+      "label": "correct",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 26.45843137601387,
+      "min_knee_angle": 64.3459522052956,
+      "max_trunk_inclination": 93.25076074056017,
+      "max_knee_ahead_of_toe": 1.454477101368775
+    },
+    {
+      "video": "GB_S07_R13",
+      "label": "correct",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 55.79752112535905,
+      "min_knee_angle": 80.68603204743293,
+      "max_trunk_inclination": 49.52357594588704,
+      "max_knee_ahead_of_toe": 0.07456497153956813
+    },
+    {
+      "video": "GB_S07_R14",
+      "label": "correct",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 52.68892642490596,
+      "min_knee_angle": 74.92433234052949,
+      "max_trunk_inclination": 45.430206485053006,
+      "max_knee_ahead_of_toe": 1.5407856235774882
+    },
+    {
+      "video": "GB_S07_R15",
+      "label": "correct",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 61.79814136864248,
+      "min_knee_angle": 82.42599490049825,
+      "max_trunk_inclination": 50.37545521582728,
+      "max_knee_ahead_of_toe": 0.06519506533340495
+    },
+    {
+      "video": "GB_S07_R16",
+      "label": "correct",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 55.86930981367575,
+      "min_knee_angle": 77.9293940480239,
+      "max_trunk_inclination": 45.96191561392279,
+      "max_knee_ahead_of_toe": 1.0982041042943804
+    },
+    {
+      "video": "GB_S07_R17",
+      "label": "correct",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 60.81258415933565,
+      "min_knee_angle": 61.530668441609286,
+      "max_trunk_inclination": 49.4211214483332,
+      "max_knee_ahead_of_toe": 1.9345891158181456
+    },
+    {
+      "video": "GB_S07_R18",
+      "label": "correct",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 56.32996927638719,
+      "min_knee_angle": 69.48219297498215,
+      "max_trunk_inclination": 47.2496261379726,
+      "max_knee_ahead_of_toe": 1.2978257542664429
+    },
+    {
+      "video": "GB_S07_R19",
+      "label": "correct",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 56.03889377060528,
+      "min_knee_angle": 85.17097251476994,
+      "max_trunk_inclination": 49.51709729632051,
+      "max_knee_ahead_of_toe": 0.7489819009352171
+    },
+    {
+      "video": "GB_S07_R20",
+      "label": "correct",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 53.19008301245664,
+      "min_knee_angle": 77.01855170921513,
+      "max_trunk_inclination": 49.176529107253565,
+      "max_knee_ahead_of_toe": 0.06299170650000178
+    },
+    {
+      "video": "LLK_S01_R01",
+      "label": "knees_beyond_toes",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 57.74088667117921,
+      "min_knee_angle": 56.82618965761022,
+      "max_trunk_inclination": 60.026490957000604,
+      "max_knee_ahead_of_toe": 0.41247228600074193
+    },
+    {
+      "video": "LLK_S01_R02",
+      "label": "knees_beyond_toes",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 57.85299138100565,
+      "min_knee_angle": 49.36933046010213,
+      "max_trunk_inclination": 58.53890019348576,
+      "max_knee_ahead_of_toe": 0.41899310793556244
+    },
+    {
+      "video": "LLK_S01_R03",
+      "label": "knees_beyond_toes",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 46.58733996214946,
+      "min_knee_angle": 57.14209971190187,
+      "max_trunk_inclination": 62.28749789487466,
+      "max_knee_ahead_of_toe": 0.4240786431812132
+    },
+    {
+      "video": "LLK_S01_R04",
+      "label": "knees_beyond_toes",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 55.827493154077075,
+      "min_knee_angle": 60.75855630875996,
+      "max_trunk_inclination": 63.03837643643271,
+      "max_knee_ahead_of_toe": 0.4266109812509204
+    },
+    {
+      "video": "LLK_S01_R05",
+      "label": "knees_beyond_toes",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 43.04062682182939,
+      "min_knee_angle": 56.83358027107465,
+      "max_trunk_inclination": 73.63434467027996,
+      "max_knee_ahead_of_toe": 0.37740032380155963
+    },
+    {
+      "video": "LLK_S01_R06",
+      "label": "knees_beyond_toes",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 60.28801099192662,
+      "min_knee_angle": 65.54775933141521,
+      "max_trunk_inclination": 54.94937411390188,
+      "max_knee_ahead_of_toe": 0.6018628417627188
+    },
+    {
+      "video": "LLK_S01_R07",
+      "label": "knees_beyond_toes",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 42.198543120129386,
+      "min_knee_angle": 49.204064353817415,
+      "max_trunk_inclination": 68.485504042732,
+      "max_knee_ahead_of_toe": 0.49498531367861576
+    },
+    {
+      "video": "LLK_S01_R08",
+      "label": "knees_beyond_toes",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 58.19215619294735,
+      "min_knee_angle": 58.34966414831102,
+      "max_trunk_inclination": 53.90158859296657,
+      "max_knee_ahead_of_toe": 0.5335537408153301
+    },
+    {
+      "video": "LLK_S01_R09",
+      "label": "knees_beyond_toes",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 54.267286771739066,
+      "min_knee_angle": 65.94262908587724,
+      "max_trunk_inclination": 61.08261956733198,
+      "max_knee_ahead_of_toe": 0.3760297533017808
+    },
+    {
+      "video": "LLK_S01_R10",
+      "label": "knees_beyond_toes",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 48.65175948694406,
+      "min_knee_angle": 40.22986827925029,
+      "max_trunk_inclination": 63.75348522193971,
+      "max_knee_ahead_of_toe": 0.5931896857350648
+    },
+    {
+      "video": "LLK_S03_R11",
+      "label": "knees_beyond_toes",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 52.1358321009805,
+      "min_knee_angle": 38.521487777133366,
+      "max_trunk_inclination": 57.075319270123536,
+      "max_knee_ahead_of_toe": 0.7290778211655449
+    },
+    {
+      "video": "LLK_S03_R12",
+      "label": "knees_beyond_toes",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 44.2733072589034,
+      "min_knee_angle": 54.01983798596,
+      "max_trunk_inclination": 62.02794299462918,
+      "max_knee_ahead_of_toe": 0.5277542773562229
+    },
+    {
+      "video": "LLK_S03_R13",
+      "label": "knees_beyond_toes",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 56.10974150612038,
+      "min_knee_angle": 69.16888878301181,
+      "max_trunk_inclination": 56.253323774292376,
+      "max_knee_ahead_of_toe": 0.3499377991908357
+    },
+    {
+      "video": "LLK_S03_R14",
+      "label": "knees_beyond_toes",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 45.65928029650188,
+      "min_knee_angle": 39.04889921160429,
+      "max_trunk_inclination": 61.395392414439094,
+      "max_knee_ahead_of_toe": 0.6391070217931345
+    },
+    {
+      "video": "LLK_S04_R01",
+      "label": "knees_beyond_toes",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 30.912267582608237,
+      "min_knee_angle": 49.52156837708552,
+      "max_trunk_inclination": 62.61067844515557,
+      "max_knee_ahead_of_toe": 0.3520333888173856
+    },
+    {
+      "video": "LLK_S04_R02",
+      "label": "knees_beyond_toes",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 32.59459645534028,
+      "min_knee_angle": 47.79155997419948,
+      "max_trunk_inclination": 62.06073986854763,
+      "max_knee_ahead_of_toe": 0.40013167717328557
+    },
+    {
+      "video": "LLK_S04_R03",
+      "label": "knees_beyond_toes",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 35.49797891215367,
+      "min_knee_angle": 46.94870677564206,
+      "max_trunk_inclination": 57.006382879021515,
+      "max_knee_ahead_of_toe": 0.4205692146648887
+    },
+    {
+      "video": "LLK_S04_R04",
+      "label": "knees_beyond_toes",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 34.09150780519875,
+      "min_knee_angle": 47.416705076722536,
+      "max_trunk_inclination": 59.54553293723125,
+      "max_knee_ahead_of_toe": 0.506621228845516
+    },
+    {
+      "video": "LLK_S04_R05",
+      "label": "knees_beyond_toes",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 34.8076760947775,
+      "min_knee_angle": 50.688002781552555,
+      "max_trunk_inclination": 59.41912598380208,
+      "max_knee_ahead_of_toe": 0.40724800130678157
+    },
+    {
+      "video": "LLK_S04_R06",
+      "label": "knees_beyond_toes",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 32.52958740373149,
+      "min_knee_angle": 49.6989320832555,
+      "max_trunk_inclination": 63.801867001662444,
+      "max_knee_ahead_of_toe": 0.4150548095057524
+    },
+    {
+      "video": "LLK_S04_R07",
+      "label": "knees_beyond_toes",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 36.479233605051725,
+      "min_knee_angle": 49.44927785060816,
+      "max_trunk_inclination": 56.40785641344943,
+      "max_knee_ahead_of_toe": 0.38494500191875264
+    },
+    {
+      "video": "LLK_S04_R08",
+      "label": "knees_beyond_toes",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 33.71160345207256,
+      "min_knee_angle": 49.72361012957052,
+      "max_trunk_inclination": 61.222148603409636,
+      "max_knee_ahead_of_toe": 0.3959183849340804
+    },
+    {
+      "video": "LLK_S04_R09",
+      "label": "knees_beyond_toes",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 34.132646419968985,
+      "min_knee_angle": 52.42705278740394,
+      "max_trunk_inclination": 61.12458965358363,
+      "max_knee_ahead_of_toe": 0.3524924419544511
+    },
+    {
+      "video": "LLK_S04_R10",
+      "label": "knees_beyond_toes",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 28.141954907397324,
+      "min_knee_angle": 48.018811321381925,
+      "max_trunk_inclination": 66.68471826364636,
+      "max_knee_ahead_of_toe": 0.5175910760492222
+    },
+    {
+      "video": "LLK_S05_R15",
+      "label": "knees_beyond_toes",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 36.72857027420199,
+      "min_knee_angle": 54.601636597908694,
+      "max_trunk_inclination": 66.03688512892992,
+      "max_knee_ahead_of_toe": 0.5364726969701215
+    },
+    {
+      "video": "LLK_S05_R16",
+      "label": "knees_beyond_toes",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 37.05141845563339,
+      "min_knee_angle": 64.14186970457791,
+      "max_trunk_inclination": 63.058331179822915,
+      "max_knee_ahead_of_toe": 0.17275480185340644
+    },
+    {
+      "video": "LLK_S05_R17",
+      "label": "knees_beyond_toes",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 38.543205148712616,
+      "min_knee_angle": 66.46459725074992,
+      "max_trunk_inclination": 63.36589645654649,
+      "max_knee_ahead_of_toe": 0.18636385919888726
+    },
+    {
+      "video": "LLK_S05_R18",
+      "label": "knees_beyond_toes",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 37.691264705907585,
+      "min_knee_angle": 59.449888681961994,
+      "max_trunk_inclination": 63.38810087772045,
+      "max_knee_ahead_of_toe": 0.276825338908735
+    },
+    {
+      "video": "LLK_S05_R19",
+      "label": "knees_beyond_toes",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 36.23855679070213,
+      "min_knee_angle": 59.171806888187476,
+      "max_trunk_inclination": 64.6219482820544,
+      "max_knee_ahead_of_toe": 0.2765097642640865
+    },
+    {
+      "video": "LLK_S05_R20",
+      "label": "knees_beyond_toes",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 37.755452756588234,
+      "min_knee_angle": 70.46301923480505,
+      "max_trunk_inclination": 63.76131890751577,
+      "max_knee_ahead_of_toe": 0.16701512380178202
+    },
+    {
+      "video": "LLK_S05_R21",
+      "label": "knees_beyond_toes",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 38.444713654693544,
+      "min_knee_angle": 72.18080421280546,
+      "max_trunk_inclination": 62.88225560792492,
+      "max_knee_ahead_of_toe": 0.1461379327427911
+    },
+    {
+      "video": "LLK_S05_R22",
+      "label": "knees_beyond_toes",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 40.135322976683476,
+      "min_knee_angle": 68.6507545390934,
+      "max_trunk_inclination": 65.29742556454002,
+      "max_knee_ahead_of_toe": 0.2746716880378907
+    },
+    {
+      "video": "LLK_S05_R23",
+      "label": "knees_beyond_toes",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 37.68407075090576,
+      "min_knee_angle": 79.31316936252182,
+      "max_trunk_inclination": 67.96134546035807,
+      "max_knee_ahead_of_toe": 0.029271678879751805
+    },
+    {
+      "video": "LLK_S05_R24",
+      "label": "knees_beyond_toes",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 39.035255099355105,
+      "min_knee_angle": 72.86137295359464,
+      "max_trunk_inclination": 62.99360700677205,
+      "max_knee_ahead_of_toe": 0.15456236516881147
+    },
+    {
+      "video": "LLK_S06_R25",
+      "label": "knees_beyond_toes",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 42.12123733916434,
+      "min_knee_angle": 32.21995289416963,
+      "max_trunk_inclination": 62.453847596746144,
+      "max_knee_ahead_of_toe": 0.49447530757083547
+    },
+    {
+      "video": "LLK_S06_R26",
+      "label": "knees_beyond_toes",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 43.06885163787952,
+      "min_knee_angle": 33.51156399513462,
+      "max_trunk_inclination": 51.89367841696724,
+      "max_knee_ahead_of_toe": 0.5780357118198871
+    },
+    {
+      "video": "LLK_S06_R27",
+      "label": "knees_beyond_toes",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 40.55920368789933,
+      "min_knee_angle": 36.72382043880507,
+      "max_trunk_inclination": 56.211883107063834,
+      "max_knee_ahead_of_toe": 0.6474255240879967
+    },
+    {
+      "video": "LLK_S06_R28",
+      "label": "knees_beyond_toes",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 41.17228061626101,
+      "min_knee_angle": 37.43835522944915,
+      "max_trunk_inclination": 50.50120699891745,
+      "max_knee_ahead_of_toe": 0.6213578009001617
+    },
+    {
+      "video": "LLK_S06_R29",
+      "label": "knees_beyond_toes",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 41.782034209711135,
+      "min_knee_angle": 37.28663005138747,
+      "max_trunk_inclination": 51.701107354555774,
+      "max_knee_ahead_of_toe": 0.6409964280059531
+    },
+    {
+      "video": "LLK_S06_R30",
+      "label": "knees_beyond_toes",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 43.83665186691192,
+      "min_knee_angle": 42.532973783126934,
+      "max_trunk_inclination": 54.302718651824776,
+      "max_knee_ahead_of_toe": 0.5946122281687335
+    },
+    {
+      "video": "LLK_S06_R31",
+      "label": "knees_beyond_toes",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 43.02108223347524,
+      "min_knee_angle": 42.7651402005624,
+      "max_trunk_inclination": 56.21763979766258,
+      "max_knee_ahead_of_toe": 0.5535025733543935
+    },
+    {
+      "video": "LLK_S06_R32",
+      "label": "knees_beyond_toes",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 6.103061293844123,
+      "min_knee_angle": 24.353795737173243,
+      "max_trunk_inclination": 71.01967073216109,
+      "max_knee_ahead_of_toe": 1.8217346919200228
+    },
+    {
+      "video": "LLK_S06_R33",
+      "label": "knees_beyond_toes",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 42.54326392966124,
+      "min_knee_angle": 33.573039880320955,
+      "max_trunk_inclination": 55.62307921849649,
+      "max_knee_ahead_of_toe": 0.5706163285324677
+    },
+    {
+      "video": "LLK_S06_R34",
+      "label": "knees_beyond_toes",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 42.185899602849034,
+      "min_knee_angle": 36.0832385784227,
+      "max_trunk_inclination": 58.693110408059844,
+      "max_knee_ahead_of_toe": 0.5655159941021229
+    },
+    {
+      "video": "LLK_S07_R11",
+      "label": "knees_beyond_toes",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 58.227076888259425,
+      "min_knee_angle": 54.94442233134891,
+      "max_trunk_inclination": 50.68558509462135,
+      "max_knee_ahead_of_toe": 0.40115003547629285
+    },
+    {
+      "video": "LLK_S07_R12",
+      "label": "knees_beyond_toes",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 61.56972525035567,
+      "min_knee_angle": 50.228604425895924,
+      "max_trunk_inclination": 48.70002353256946,
+      "max_knee_ahead_of_toe": 0.4676568731797484
+    },
+    {
+      "video": "LLK_S07_R13",
+      "label": "knees_beyond_toes",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 58.728034667482106,
+      "min_knee_angle": 52.275004422431806,
+      "max_trunk_inclination": 49.92697376144912,
+      "max_knee_ahead_of_toe": 0.41508786840628037
+    },
+    {
+      "video": "LLK_S07_R14",
+      "label": "knees_beyond_toes",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 60.12736788456752,
+      "min_knee_angle": 50.40908553233358,
+      "max_trunk_inclination": 48.633377668956825,
+      "max_knee_ahead_of_toe": 0.41536398103378386
+    },
+    {
+      "video": "LLK_S07_R15",
+      "label": "knees_beyond_toes",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 58.57557424729094,
+      "min_knee_angle": 51.69062598321045,
+      "max_trunk_inclination": 50.92154357128065,
+      "max_knee_ahead_of_toe": 0.4684431553217668
+    },
+    {
+      "video": "LLK_S07_R16",
+      "label": "knees_beyond_toes",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 61.13955559128979,
+      "min_knee_angle": 49.99818394004962,
+      "max_trunk_inclination": 46.40403278765562,
+      "max_knee_ahead_of_toe": 0.41314609847889294
+    },
+    {
+      "video": "LLK_S07_R17",
+      "label": "knees_beyond_toes",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 55.90876020725337,
+      "min_knee_angle": 53.75194337986684,
+      "max_trunk_inclination": 49.10381932233628,
+      "max_knee_ahead_of_toe": 0.42140078578574786
+    },
+    {
+      "video": "LLK_S07_R18",
+      "label": "knees_beyond_toes",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 61.64372494322489,
+      "min_knee_angle": 45.8559118793237,
+      "max_trunk_inclination": 51.902177676387815,
+      "max_knee_ahead_of_toe": 0.5558371475863738
+    },
+    {
+      "video": "LLK_S07_R19",
+      "label": "knees_beyond_toes",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 62.08112361878458,
+      "min_knee_angle": 50.297746028163054,
+      "max_trunk_inclination": 51.996935972389025,
+      "max_knee_ahead_of_toe": 0.5078135789500765
+    },
+    {
+      "video": "LLK_S07_R20",
+      "label": "knees_beyond_toes",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 60.64749471598897,
+      "min_knee_angle": 52.04094931967263,
+      "max_trunk_inclination": 48.51545236440032,
+      "max_knee_ahead_of_toe": 0.39593551494131063
+    },
+    {
+      "video": "PB_S01_R01",
+      "label": "rounded_back",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 43.43786577951391,
+      "min_knee_angle": 105.62385185028847,
+      "max_trunk_inclination": 99.60100531479738,
+      "max_knee_ahead_of_toe": 0.1909786903551738
+    },
+    {
+      "video": "PB_S01_R02",
+      "label": "rounded_back",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 43.93428369164436,
+      "min_knee_angle": 131.17268239321317,
+      "max_trunk_inclination": 98.01916003519767,
+      "max_knee_ahead_of_toe": -0.07637866895609785
+    },
+    {
+      "video": "PB_S01_R03",
+      "label": "rounded_back",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 34.79949025391148,
+      "min_knee_angle": 88.58047252814707,
+      "max_trunk_inclination": 90.08754661046062,
+      "max_knee_ahead_of_toe": 0.21958883149622088
+    },
+    {
+      "video": "PB_S01_R04",
+      "label": "rounded_back",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 37.484398111945104,
+      "min_knee_angle": 114.14424906409667,
+      "max_trunk_inclination": 92.15828813491531,
+      "max_knee_ahead_of_toe": 0.036076098205114995
+    },
+    {
+      "video": "PB_S01_R05",
+      "label": "rounded_back",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 43.53963873814267,
+      "min_knee_angle": 126.94804530904328,
+      "max_trunk_inclination": 99.48983601143232,
+      "max_knee_ahead_of_toe": -0.0715795254426898
+    },
+    {
+      "video": "PB_S01_R06",
+      "label": "rounded_back",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 44.51769056371587,
+      "min_knee_angle": 132.96979188238055,
+      "max_trunk_inclination": 101.58127407331973,
+      "max_knee_ahead_of_toe": -0.04104427864758052
+    },
+    {
+      "video": "PB_S01_R07",
+      "label": "rounded_back",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 137.5019161775672,
+      "min_knee_angle": 156.49286845843284,
+      "max_trunk_inclination": 24.307456854068384,
+      "max_knee_ahead_of_toe": -0.043033300593950705
+    },
+    {
+      "video": "PB_S01_R08",
+      "label": "rounded_back",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 50.813331655668925,
+      "min_knee_angle": 131.960126384678,
+      "max_trunk_inclination": 96.07700059171152,
+      "max_knee_ahead_of_toe": -0.054965885204885184
+    },
+    {
+      "video": "PB_S01_R09",
+      "label": "rounded_back",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 52.03069015889829,
+      "min_knee_angle": 130.2779222126372,
+      "max_trunk_inclination": 107.16916218781313,
+      "max_knee_ahead_of_toe": -0.14419158987468977
+    },
+    {
+      "video": "PB_S01_R10",
+      "label": "rounded_back",
+      "subject": "01",
+      "split": "train",
+      "min_hip_angle": 45.27299068137024,
+      "min_knee_angle": 120.67194943586952,
+      "max_trunk_inclination": 97.33388656825485,
+      "max_knee_ahead_of_toe": -0.057761730581082096
+    },
+    {
+      "video": "PB_S03_R11",
+      "label": "rounded_back",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 55.93261985789201,
+      "min_knee_angle": 61.30727940965986,
+      "max_trunk_inclination": 67.8219807140634,
+      "max_knee_ahead_of_toe": 0.6463874365198504
+    },
+    {
+      "video": "PB_S03_R12",
+      "label": "rounded_back",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 55.576472461561934,
+      "min_knee_angle": 70.96032725469998,
+      "max_trunk_inclination": 67.29672332272796,
+      "max_knee_ahead_of_toe": 0.33845392025549326
+    },
+    {
+      "video": "PB_S03_R13",
+      "label": "rounded_back",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 49.1794543431084,
+      "min_knee_angle": 74.11461264894346,
+      "max_trunk_inclination": 67.54872336212367,
+      "max_knee_ahead_of_toe": 0.4174207566049569
+    },
+    {
+      "video": "PB_S03_R14",
+      "label": "rounded_back",
+      "subject": "03",
+      "split": "train",
+      "min_hip_angle": 47.293343282519174,
+      "min_knee_angle": 73.77963199081302,
+      "max_trunk_inclination": 67.84762336788032,
+      "max_knee_ahead_of_toe": 0.35475764953432026
+    },
+    {
+      "video": "PB_S04_R01",
+      "label": "rounded_back",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 38.13601029172296,
+      "min_knee_angle": 128.6155289318571,
+      "max_trunk_inclination": 103.19948293877411,
+      "max_knee_ahead_of_toe": -0.22169509765250528
+    },
+    {
+      "video": "PB_S04_R02",
+      "label": "rounded_back",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 42.373861191139476,
+      "min_knee_angle": 127.28388690916023,
+      "max_trunk_inclination": 92.77032825617168,
+      "max_knee_ahead_of_toe": -0.27599890980189135
+    },
+    {
+      "video": "PB_S04_R03",
+      "label": "rounded_back",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 37.965180116106865,
+      "min_knee_angle": 134.60184465154828,
+      "max_trunk_inclination": 107.36666645496742,
+      "max_knee_ahead_of_toe": -0.33555687000149675
+    },
+    {
+      "video": "PB_S04_R04",
+      "label": "rounded_back",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 39.28515041803447,
+      "min_knee_angle": 135.88750825974998,
+      "max_trunk_inclination": 97.57339870388728,
+      "max_knee_ahead_of_toe": -0.3176543963654132
+    },
+    {
+      "video": "PB_S04_R05",
+      "label": "rounded_back",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 43.459499758625206,
+      "min_knee_angle": 138.05073498848554,
+      "max_trunk_inclination": 105.85017467207655,
+      "max_knee_ahead_of_toe": 0.8762943400462176
+    },
+    {
+      "video": "PB_S04_R06",
+      "label": "rounded_back",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 42.98982601704615,
+      "min_knee_angle": 142.14724551976616,
+      "max_trunk_inclination": 102.79483934942665,
+      "max_knee_ahead_of_toe": -0.29611427289747394
+    },
+    {
+      "video": "PB_S04_R07",
+      "label": "rounded_back",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 40.48260716584247,
+      "min_knee_angle": 131.65590285067174,
+      "max_trunk_inclination": 108.47979357005353,
+      "max_knee_ahead_of_toe": -0.01159860439986217
+    },
+    {
+      "video": "PB_S04_R08",
+      "label": "rounded_back",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 35.40433573670397,
+      "min_knee_angle": 131.25190354586178,
+      "max_trunk_inclination": 106.7742562612509,
+      "max_knee_ahead_of_toe": -0.17075971461107614
+    },
+    {
+      "video": "PB_S04_R09",
+      "label": "rounded_back",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 34.41842510051895,
+      "min_knee_angle": 130.98151594743265,
+      "max_trunk_inclination": 106.52286860137269,
+      "max_knee_ahead_of_toe": -0.059729943193051735
+    },
+    {
+      "video": "PB_S04_R10",
+      "label": "rounded_back",
+      "subject": "04",
+      "split": "test",
+      "min_hip_angle": 30.755253575042463,
+      "min_knee_angle": 126.58388761635108,
+      "max_trunk_inclination": 105.329992855526,
+      "max_knee_ahead_of_toe": -0.24805428210320654
+    },
+    {
+      "video": "PB_S05_R15",
+      "label": "rounded_back",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 50.22678789786966,
+      "min_knee_angle": 162.72932059271673,
+      "max_trunk_inclination": 109.00170375177447,
+      "max_knee_ahead_of_toe": -0.317376718869296
+    },
+    {
+      "video": "PB_S05_R16",
+      "label": "rounded_back",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 48.79135086892513,
+      "min_knee_angle": 156.9351906708336,
+      "max_trunk_inclination": 105.16099487068088,
+      "max_knee_ahead_of_toe": -0.2839317378672548
+    },
+    {
+      "video": "PB_S05_R17",
+      "label": "rounded_back",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 48.27363853676056,
+      "min_knee_angle": 155.3864661119332,
+      "max_trunk_inclination": 106.26679453372567,
+      "max_knee_ahead_of_toe": -0.31393565866623974
+    },
+    {
+      "video": "PB_S05_R18",
+      "label": "rounded_back",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 46.9267395046808,
+      "min_knee_angle": 157.4407307599165,
+      "max_trunk_inclination": 107.69484915945476,
+      "max_knee_ahead_of_toe": -0.34053846497806994
+    },
+    {
+      "video": "PB_S05_R19",
+      "label": "rounded_back",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 51.73777059363325,
+      "min_knee_angle": 157.00515721567973,
+      "max_trunk_inclination": 101.5296988143043,
+      "max_knee_ahead_of_toe": -0.3038524624745317
+    },
+    {
+      "video": "PB_S05_R20",
+      "label": "rounded_back",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 56.35705020094464,
+      "min_knee_angle": 159.96888214893272,
+      "max_trunk_inclination": 103.61352777825637,
+      "max_knee_ahead_of_toe": -0.27952126630130725
+    },
+    {
+      "video": "PB_S05_R21",
+      "label": "rounded_back",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 36.59568287451515,
+      "min_knee_angle": 105.54264360281574,
+      "max_trunk_inclination": 98.01424978897738,
+      "max_knee_ahead_of_toe": -0.188516921630613
+    },
+    {
+      "video": "PB_S05_R22",
+      "label": "rounded_back",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 53.56703879270165,
+      "min_knee_angle": 156.24307708043227,
+      "max_trunk_inclination": 108.59955966275461,
+      "max_knee_ahead_of_toe": -0.29335956767193055
+    },
+    {
+      "video": "PB_S05_R23",
+      "label": "rounded_back",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 37.926603647526555,
+      "min_knee_angle": 159.0671383732334,
+      "max_trunk_inclination": 123.24699438552851,
+      "max_knee_ahead_of_toe": -0.3000138092314177
+    },
+    {
+      "video": "PB_S05_R24",
+      "label": "rounded_back",
+      "subject": "05",
+      "split": "train",
+      "min_hip_angle": 24.38933714622021,
+      "min_knee_angle": 149.18878950486592,
+      "max_trunk_inclination": 134.00050126917435,
+      "max_knee_ahead_of_toe": -0.11503768218487741
+    },
+    {
+      "video": "PB_S06_R25",
+      "label": "rounded_back",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 39.67377076041595,
+      "min_knee_angle": 116.87898934913993,
+      "max_trunk_inclination": 88.52237200180029,
+      "max_knee_ahead_of_toe": 0.2787934050030097
+    },
+    {
+      "video": "PB_S06_R26",
+      "label": "rounded_back",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 39.995391594284975,
+      "min_knee_angle": 117.92113254196862,
+      "max_trunk_inclination": 87.68589831160196,
+      "max_knee_ahead_of_toe": 0.2527830919452665
+    },
+    {
+      "video": "PB_S06_R27",
+      "label": "rounded_back",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 34.759118849666265,
+      "min_knee_angle": 119.70767056471456,
+      "max_trunk_inclination": 100.6988264149558,
+      "max_knee_ahead_of_toe": -0.15094583537910636
+    },
+    {
+      "video": "PB_S06_R28",
+      "label": "rounded_back",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 41.05428952070691,
+      "min_knee_angle": 141.00586667609727,
+      "max_trunk_inclination": 108.04117284177391,
+      "max_knee_ahead_of_toe": -0.2906536456689971
+    },
+    {
+      "video": "PB_S06_R29",
+      "label": "rounded_back",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 39.680187285752446,
+      "min_knee_angle": 142.2830699140467,
+      "max_trunk_inclination": 113.16107575162262,
+      "max_knee_ahead_of_toe": -0.2725030379083994
+    },
+    {
+      "video": "PB_S06_R30",
+      "label": "rounded_back",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 43.99685826536497,
+      "min_knee_angle": 138.52418578911912,
+      "max_trunk_inclination": 102.06889614268603,
+      "max_knee_ahead_of_toe": -0.2329723900488237
+    },
+    {
+      "video": "PB_S06_R31",
+      "label": "rounded_back",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 43.056079053727785,
+      "min_knee_angle": 138.5210926340944,
+      "max_trunk_inclination": 104.54135880536124,
+      "max_knee_ahead_of_toe": -0.25725452296965096
+    },
+    {
+      "video": "PB_S06_R32",
+      "label": "rounded_back",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 41.30294937342637,
+      "min_knee_angle": 135.45087129801982,
+      "max_trunk_inclination": 105.75398007545546,
+      "max_knee_ahead_of_toe": -0.15931497616853393
+    },
+    {
+      "video": "PB_S06_R33",
+      "label": "rounded_back",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 37.73360715805563,
+      "min_knee_angle": 137.2297840645164,
+      "max_trunk_inclination": 107.09988544197778,
+      "max_knee_ahead_of_toe": -0.26858154838171744
+    },
+    {
+      "video": "PB_S06_R34",
+      "label": "rounded_back",
+      "subject": "06",
+      "split": "train",
+      "min_hip_angle": 39.95704879648881,
+      "min_knee_angle": 123.82014214079197,
+      "max_trunk_inclination": 106.76125201774448,
+      "max_knee_ahead_of_toe": -0.13778412367584866
+    },
+    {
+      "video": "PB_S07_R11",
+      "label": "rounded_back",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 49.227706964311636,
+      "min_knee_angle": 152.52559342169278,
+      "max_trunk_inclination": 107.534152913166,
+      "max_knee_ahead_of_toe": -0.24291727561587825
+    },
+    {
+      "video": "PB_S07_R12",
+      "label": "rounded_back",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 49.618859125183356,
+      "min_knee_angle": 141.05778992260502,
+      "max_trunk_inclination": 103.03824222973356,
+      "max_knee_ahead_of_toe": -0.19797714797071997
+    },
+    {
+      "video": "PB_S07_R13",
+      "label": "rounded_back",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 46.92999997076497,
+      "min_knee_angle": 95.86407843093728,
+      "max_trunk_inclination": 102.39891287728523,
+      "max_knee_ahead_of_toe": 0.08324286604600842
+    },
+    {
+      "video": "PB_S07_R14",
+      "label": "rounded_back",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 44.982636764574096,
+      "min_knee_angle": 136.46956952768656,
+      "max_trunk_inclination": 105.35231856852842,
+      "max_knee_ahead_of_toe": -0.1714545707213426
+    },
+    {
+      "video": "PB_S07_R15",
+      "label": "rounded_back",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 41.13658812175363,
+      "min_knee_angle": 133.96952383306925,
+      "max_trunk_inclination": 105.35959861648499,
+      "max_knee_ahead_of_toe": -0.19715249672511503
+    },
+    {
+      "video": "PB_S07_R16",
+      "label": "rounded_back",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 50.598209681531216,
+      "min_knee_angle": 127.5930230710997,
+      "max_trunk_inclination": 107.06631601411915,
+      "max_knee_ahead_of_toe": 0.7591499240258239
+    },
+    {
+      "video": "PB_S07_R17",
+      "label": "rounded_back",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 45.681520225216296,
+      "min_knee_angle": 134.46585796060393,
+      "max_trunk_inclination": 110.16646148363263,
+      "max_knee_ahead_of_toe": -0.18674360505863694
+    },
+    {
+      "video": "PB_S07_R18",
+      "label": "rounded_back",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 54.92547238092843,
+      "min_knee_angle": 138.86367131155725,
+      "max_trunk_inclination": 103.36363946790127,
+      "max_knee_ahead_of_toe": -0.19241021533285443
+    },
+    {
+      "video": "PB_S07_R19",
+      "label": "rounded_back",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 49.22101562721456,
+      "min_knee_angle": 142.47021904039505,
+      "max_trunk_inclination": 109.53804125839271,
+      "max_knee_ahead_of_toe": -0.1904137218148842
+    },
+    {
+      "video": "PB_S07_R20",
+      "label": "rounded_back",
+      "subject": "07",
+      "split": "test",
+      "min_hip_angle": 45.86710967678592,
+      "min_knee_angle": 135.76138249894825,
+      "max_trunk_inclination": 107.05238294699774,
+      "max_knee_ahead_of_toe": 0.6736179130077649
+    }
+  ],
+  "notes": [
+    "La consistencia compara dos implementaciones sobre MediaPipe, no frente a una referencia de captura de movimiento.",
+    "El CSV numera los fotogramas desde 1 (en 8 videos desde 2): se prueban desfases -1..2 y se informa el de menor error (frame_offset).",
+    "La espalda redondeada es curvatura de la columna: los puntos 2D de hombro y cadera no la observan directamente. Una AUC alta puede deberse a variables asociadas (más inclinación del tronco, otra posición de la cámara o del sujeto), no a medir la curvatura.",
+    "AUC < 0,5 indica relación en sentido contrario. Con 2 sujetos de prueba y 8 combinaciones evaluadas, ningún resultado basta para crear una regla."
+  ]
+}

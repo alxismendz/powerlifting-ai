@@ -14,10 +14,38 @@ recommended_view: lateral
 
 counter:
   signal: hip_angle
-  high: null          # posición de bloqueo – calibrar
-  low: null           # posición inicial con la barra en el suelo – calibrar
+  # EXPERIMENTAL (activado el 2026-12-01 a pedido del autor para la
+  # demostración). Solo segmenta repeticiones; no es un criterio de bloqueo
+  # IPF y no activa ningún veredicto técnico. Sin pruebas con el Redmi 13.
+  high: 155           # posición de bloqueo
+  low: 75             # posición inicial con la barra en el suelo
+  status: experimental
   rest_high: false    # el levantamiento empieza abajo (cadera flexionada)
   min_duration_s: 0.5
+  # Historial de calibración:
+  # 2026-12-01, etapa 7: candidato high=155, low=75 con
+  #   MyDeadlift (191 videos, división por sujeto; datasets/reports/counter_deadlift.json):
+  #   prueba 59/60 videos con conteo exacto. NO validado: cada video tiene
+  #   exactamente 1 repetición (un contador que siempre diga 1 obtendría lo
+  #   mismo), no hay intervalos anotados, solo 2 sujetos de prueba, peso
+  #   muerto de gimnasio y no de competición. Falta probarlo con series
+  #   completas y con videos sin repeticiones antes de usarlo.
+  # Ventanas para observar la posición inicial y final reales (P1/E5). No son
+  # criterios técnicos: solo delimitan dónde buscar el bloqueo (máximo del
+  # ángulo). Valor inicial de 1 s, a revisar con las grabaciones reales.
+  pre_window_s: 1.0
+  post_window_s: 1.0
+  # Inicio en reposo (2026-12-04): el contador solo se arma después de ver la
+  # cadera flexionada en la barra (<= low). Si la persona entra de pie y se
+  # agacha, ese acercamiento ya no cuenta como repetición. Sin espera (arm_s
+  # 0): si el video empieza en la barra, el conteo de MyDeadlift no cambia.
+  start_in_rest: true
+  # Conteo en el bloqueo (2026-12-06): la repetición se cuenta al llegar de
+  # pie (cadera >= high), no al volver a la barra. En las 6 sesiones del
+  # 2026-12-06 (5 repeticiones reales cada una) la serie terminaba de pie y
+  # la quinta repetición nunca volvía a <= low, por eso se contaban 4. El
+  # inicio (start_in_rest) era correcto: excluye el acercamiento a la barra.
+  count_on_turn: true
 
 direction:
   deadband_per_s: 15.0
@@ -28,34 +56,77 @@ rules:
     description: Rodillas bloqueadas en la posición final
     feature: knee_angle_at_lockout
     comparator: ">="
-    threshold: null
+    threshold: 159   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
+    draft_reference: 159   # referencia muestral, NO decide (docs/11)
+    draft_reference_note: "p5 de 188 repeticiones de MyDeadlift (1 por video)"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.3, punto 2"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3, punto 2)"
     feedback_fail: "Bloquea las rodillas al final"
 
   - id: deadlift_hip_lockout
     description: Posición erguida (cadera extendida) en la posición final
     feature: hip_angle_at_lockout
     comparator: ">="
-    threshold: null
+    threshold: 168   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
+    draft_reference: 168   # referencia muestral, NO decide (docs/11)
+    draft_reference_note: "p5 de 188 repeticiones de MyDeadlift (1 por video)"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.3.1, punto 2"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3.1, punto 2)"
     feedback_fail: "Termina erguido, con la cadera completamente extendida"
 
   - id: deadlift_shoulders_back
     description: Hombros hacia atrás (deltoides detrás de la proyección de la barra)
     feature: shoulder_ahead_at_lockout
     comparator: "<="
-    threshold: null
+    threshold: 0.0   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
+    draft_reference: 0.0   # referencia muestral, NO decide (docs/11)
+    draft_reference_note: "Geométrico (hombro no delante de la barra)"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.3, punto 2"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3, punto 2)"
     feedback_fail: "Lleva los hombros hacia atrás en el bloqueo"
 
   - id: deadlift_no_downward_movement
     description: Sin movimiento descendente de la barra antes de la posición final
     feature: ascent_reversal
     comparator: "<="
-    threshold: null
+    # Recalibrado 2026-12-06 (decisión del autor): p95 de sus 35 repeticiones
+    # correctas con el Redmi 13 (~10 FPS, 7 series). Antes 0,016 (MyDeadlift a
+    # ~7,5 FPS), que marcaba el 71 % de esas repeticiones correctas. docs/17.
+    threshold: 0.062   # umbral muestral ACTIVO, sin validar (un sujeto)
+    threshold_status: borrador
+    draft_reference: 0.062   # referencia muestral, NO decide
+    draft_reference_note: "p95 de 35 repeticiones correctas propias (Redmi 13, ~10 FPS; un sujeto); antes 0,016 de MyDeadlift; solo se evalúa entre 3 y 12 FPS"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.3.1, punto 1"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.3.1, punto 1)"
     feedback_fail: "La barra descendió durante la subida"
+
+  # 2026-12-05 (pedido del autor): errores etiquetados en MyDeadlift. Calibración
+  # con sujetos 01, 02, 03, 05 y 06; prueba con 04 y 07 (docs/16). Sin validar.
+  - id: deadlift_rounded_back
+    description: Espalda sin redondear durante el tirón (aproximación 2D cadera-hombro-oreja)
+    feature: min_back_angle
+    comparator: ">="
+    # Recalibrado 2026-12-06 (decisión del autor): p5 de sus 35 repeticiones
+    # correctas con el Redmi 13. Antes 144,7 (MyDeadlift), que marcaba el 43 %
+    # de esas repeticiones correctas. docs/17.
+    threshold: 132.9   # umbral muestral ACTIVO, sin validar (un sujeto)
+    threshold_status: borrador
+    draft_reference: 132.9   # referencia muestral
+    draft_reference_note: "p5 de 35 repeticiones correctas propias (Redmi 13; un sujeto); antes 144,7 de MyDeadlift. Aproximación 2D sin puntos de la columna"
+    kind: biomecanico
+    source: "MyDeadlift (etiqueta rounded_back); criterio biomecánico, no reglamentario"
+    feedback_fail: "Mantén la espalda recta: se detectó la espalda redondeada al tirar"
+
+  - id: deadlift_knees_forward
+    description: Rodillas sin adelantarse a la punta del pie durante el tirón
+    feature: max_knee_forward
+    comparator: "<="
+    threshold: null   # NO se activa: en la prueba no distingue el error (exactitud equilibrada 0,51)
+    draft_reference: -0.10   # referencia muestral, NO decide (docs/16)
+    draft_reference_note: "Calibrado con MyDeadlift, pero en sujetos de prueba acierta como el azar (0,51): la medida 2D no separa este error"
+    kind: biomecanico
+    source: "MyDeadlift (etiqueta knees_beyond_toes); criterio biomecánico, no reglamentario"
+    feedback_fail: "Evita que las rodillas se adelanten a la punta del pie al tirar"

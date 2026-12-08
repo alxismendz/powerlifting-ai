@@ -14,10 +14,28 @@ recommended_view: por definir (lateral o frontal superior)
 
 counter:
   signal: elbow_angle
-  high: null          # bloqueo de codos – calibrar
-  low: null           # barra en el pecho – calibrar
+  # EXPERIMENTAL (activado el 2026-12-04 a pedido del autor para probar los
+  # tres levantamientos). Valores del borrador de docs/11: Penn Action, 131
+  # clips (medianas del mínimo y del máximo del codo 56,6° y 167,2°). Sin
+  # comparación con totales reales ni pruebas con el Redmi 13. Solo segmenta
+  # repeticiones; 90° NO es un criterio de profundidad.
+  high: 135           # bloqueo de codos (reposo)
+  low: 90             # zona del pecho (punto crítico)
+  status: experimental
   rest_high: true
   min_duration_s: 0.5
+  # Ventanas para observar la posición inicial y final reales (P1/E5). No son
+  # criterios técnicos: solo delimitan dónde buscar el bloqueo (máximo del
+  # ángulo). Valor inicial de 1 s, a revisar con las grabaciones reales.
+  pre_window_s: 1.0
+  post_window_s: 1.0
+  # Espera inicial (2026-12-04, experimental, sin calibrar en press de banca):
+  # el contador se arma tras 2 s seguidos con los codos extendidos (>= high).
+  # Evita contar el desenganche de la barra (brazos flexionados en el soporte
+  # -> extendidos) como repetición. Mismo valor que en sentadilla (docs/12),
+  # donde superó una prueba prospectiva con un sujeto; aquí no se ha probado.
+  arm_s: 2.0
+  start_in_rest: true
 
 direction:
   deadband_per_s: 15.0
@@ -26,41 +44,98 @@ direction:
 params:
   # Velocidad vertical máxima de la muñeca (antebrazos/s) para considerar la
   # barra "inmóvil" durante la pausa. null = no se calcula la pausa.
-  pause_max_wrist_speed: null
+  # 2026-12-04: borrador de docs/11 (1,41 antebrazos/s) ACTIVADO, sin validar.
+  # Limitación: en repeticiones sin pausa la mitad de las muestras cerca del
+  # punto crítico ya cuenta como "inmóvil" (docs/11).
+  pause_max_wrist_speed: 1.41
 
 rules:
   - id: bench_lockout
     description: Codos bloqueados al final
     feature: elbow_angle_end
     comparator: ">="
-    threshold: null
+    threshold: 137   # umbral muestral ACTIVO, sin validar (pedido del autor 2026-12-04; docs/14)
+    threshold_status: borrador
+    draft_reference: 137   # referencia muestral, NO decide (docs/11)
+    draft_reference_note: "p5 de 85 repeticiones de Penn Action; circular con el contador borrador (high 135)"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
     feedback_fail: "Extiende completamente los codos al final"
 
+  # PENDIENTE DE VERIFICAR (E6): el texto del Reglamento Técnico IPF vigente
+  # describe el descenso de la barra al pecho o abdomen, la pausa inmóvil y la
+  # extensión completa de los brazos. Confirmar si existe un criterio de
+  # "codos al nivel del hombro" en la edición oficial; si no existe, esta regla
+  # debe pasar a kind: biomecanico con su fuente bibliográfica o retirarse.
+  # La posición del codo es además un sustituto 2D: no detecta el contacto
+  # real de la barra con el pecho.
   - id: bench_elbow_depth
     description: Codos al nivel del hombro o por debajo en el punto crítico
     feature: max_elbow_below_shoulder
     comparator: ">="
-    threshold: null
+    threshold: 0.0   # umbral muestral ACTIVO, sin validar (decisión del autor 2026-12-02; docs/11)
+    threshold_status: borrador
+    draft_reference: 0.0   # referencia muestral, NO decide (docs/11)
+    draft_reference_note: "Geométrico (codo bajo hombro); criterio IPF sin confirmar"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
     feedback_fail: "Baja más: los codos no llegaron al nivel de los hombros"
 
   - id: bench_pause
     description: Pausa inmóvil de la barra en el pecho
     feature: pause_duration_s
     comparator: ">="
-    threshold: null
+    threshold: 0.31   # umbral muestral ACTIVO, sin validar (pedido del autor 2026-12-04; docs/14)
+    threshold_status: borrador
+    draft_reference: 0.31   # referencia muestral, NO decide (docs/11)
+    draft_reference_note: "Mínimo detectable (2 intervalos a 6,46 FPS); no es la definición de pausa"
     kind: reglamentario
-    source: "IPF Reglamento Técnico 2026, sec. 4.2, punto 8"
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
     feedback_fail: "Mantén la barra inmóvil en el pecho antes de empujar"
 
   - id: bench_symmetry
     description: Simetría entre ambos brazos (criterio biomecánico)
     feature: max_symmetry_index
     comparator: "<="
-    threshold: null
+    threshold: 195.6   # umbral muestral ACTIVO, sin validar (pedido del autor 2026-12-04; docs/14)
+    threshold_status: borrador
+    draft_reference: 195.6   # referencia muestral, NO decide (docs/11)
+    draft_reference_note: "p95 de 41 repeticiones de Penn Action; no discrimina (medida poco fiable)"
     kind: biomecanico
     source: "Literatura biomecánica (Cap. II, 2.3.2)"
     feedback_fail: "Empuje asimétrico entre los brazos"
+
+  # Medidas de referencia SIN VEREDICTO (2026-12-06, pedido del autor): se
+  # calculan y se muestran, pero el umbral es null y no se juzga nada. Son
+  # aproximaciones 2D desde la posición de partida de cada repetición (reposo
+  # con los brazos extendidos): no ven el contacto real con el suelo o el banco.
+  # Sin referencia muestral: en Penn Action (85 repeticiones) los pies suelen
+  # quedar fuera de cuadro y el p95 (4 longitudes de pierna) es ruido, no un
+  # límite; en la única sesión propia del Redmi los valores fueron <= 0,27
+  # (pies) y <= 0,03 (cadera). Calibrar con grabaciones propias.
+  - id: bench_feet_flat
+    description: Pies apoyados en el suelo (subida del pie)
+    feature: max_foot_rise
+    comparator: "<="
+    threshold: null   # referencia sin veredicto
+    kind: reglamentario
+    source: "IPF, edición por definir (referencia NO verificada: pies en contacto con el suelo durante el intento)"
+    feedback_fail: "Mantén los pies apoyados en el suelo"
+
+  - id: bench_feet_still
+    description: Pies quietos durante la repetición (desplazamiento)
+    feature: max_foot_shift
+    comparator: "<="
+    threshold: null   # referencia sin veredicto
+    kind: reglamentario
+    source: "IPF, edición por definir (referencia NO verificada: sin mover los pies durante el intento)"
+    feedback_fail: "No muevas los pies durante la repetición"
+
+  - id: bench_hip_on_bench
+    description: Cadera apoyada en el banco (subida de la cadera)
+    feature: max_hip_rise
+    comparator: "<="
+    threshold: null   # referencia sin veredicto
+    kind: reglamentario
+    source: "IPF, edición por definir (referencia NO verificada: glúteos en contacto con el banco)"
+    feedback_fail: "Mantén la cadera apoyada en el banco"

@@ -38,12 +38,17 @@ Documentación interactiva: `http://IP:8000/docs`. Con `API_TOKEN` definido, env
  "skeleton": ["nose", "left_eye", …], "connections": [["left_shoulder","right_shoulder"], …],
  "counter_enabled": false}
 ```
+Campos añadidos después (compatibles con la versión 1; un cliente antiguo los ignora):
+`counter_status` (`desactivado` | `experimental` | `validado`), `counter_arm_s` (espera inicial
+del contador en segundos) y `recommended_view` (texto de la configuración del ejercicio).
 
 **3. Fotograma (binario, teléfono → servidor):**
 ```
 [uint32 big-endian: N][N bytes JSON {"seq": 12, "ts": 4033, "rotation": 90}][JPEG]
 ```
 `ts`: milisegundos desde que empezó la captura (reloj monotónico del teléfono). `rotation`: grados horarios para poner la imagen vertical.
+
+Campos opcionales de diagnóstico (desde la etapa 6, compatibles con la versión 1): `conv_ms`, tiempo de conversión a JPEG en el teléfono; `rtt_ms`, latencia ida y vuelta del fotograma anterior medida en el teléfono. El servidor los promedia en `summary.diagnostics`.
 
 **4. Resultado (servidor → teléfono), uno por fotograma:**
 ```json
@@ -56,8 +61,15 @@ Documentación interactiva: `http://IP:8000/docs`. Con `API_TOKEN` definido, env
  "completed_rep": {...}}
 ```
 Cada punto: `[x, y, confianza, interpolado]` con x, y normalizados (0–1) sobre la imagen ya girada. `completed_rep` aparece solo en el fotograma en que termina una repetición.
+`rep_state` (etapa 6): `reposo`, `en_movimiento`, `zona_critica`, `bloqueo_final`; desde el
+2026-12-04 también `esperando`, mientras el contador no se ha armado (espera inicial o inicio en
+reposo, ver `docs/14`).
 
 **5. Control:** `{"type":"ping","ts":…}` → `{"type":"pong"}`; `{"type":"stop"}` → `{"type":"summary", …}`.
+
+El resumen incluye `diagnostics`: resolución recibida y procesada, rotaciones, KB por JPEG, fotogramas por segundo recibidos, tiempos medios por etapa (servidor y teléfono) y, por articulación, `seen_rate`, `interpolated_rate` y `confidence_mean`. Se guarda en `training_sessions.summary`.
+
+`record: true` en `start` solicita grabar los puntos clave en `datasets/raw/<sesión>/landmarks.jsonl`; solo se graba si además el servidor tiene `RECORD_LANDMARKS=true`. El teléfono lo envía desde *Ajustes de captura → Grabar puntos clave de la sesión* (requiere consentimiento informado).
 
 **Errores:** `{"type":"error","code":"…","message":"…"}`. Códigos: `bad_start`, `model_missing`, `model_error`, `busy` (fatales), `bad_frame`, `bad_json`, `unknown_type` (no fatales).
 

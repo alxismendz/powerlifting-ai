@@ -93,19 +93,10 @@ class DetectorPose {
   /// o los metadatos no son válidos, en cuyo caso el frame simplemente se
   /// descarta (es preferible perder un frame a que la app se detenga).
   InputImage? _construirInputImage(CameraImage imagen, InputImageRotation rotacion) {
-    if (!Platform.isAndroid) {
-      // El proyecto está definido como "solo Android" (ver anteproyecto);
-      // esta rama existe únicamente para no romper en tiempo de análisis.
-      return null;
-    }
-
+    // Android: NV21 (ImageFormatGroup.nv21). iOS: BGRA8888 (ImageFormatGroup.bgra8888).
+    final esperado = Platform.isIOS ? InputImageFormat.bgra8888 : InputImageFormat.nv21;
     final formato = InputImageFormatValue.fromRawValue(imagen.format.raw);
-    if (formato == null || formato != InputImageFormat.nv21) {
-      // `camera` en Android debe configurarse con
-      // `ImageFormatGroup.nv21` (ver pantalla_principal.dart) para llegar
-      // siempre a este punto con el formato correcto.
-      return null;
-    }
+    if (formato == null || formato != esperado) return null;
 
     if (imagen.planes.length != 1) return null;
     final plano = imagen.planes.first;
