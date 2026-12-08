@@ -154,3 +154,19 @@ def test_deportistas_en_base_antigua_sin_perfiles(tmp_path):
     con.close()
     dep = BaseDatos(ruta).deportistas()
     assert dep[0]["nombre"] == "Usuario local" and dep[0]["correo"] is None and dep[0]["sesiones"] == 0
+
+
+def test_progreso_lee_la_base_y_exporta(base, tmp_path):
+    from desktop.panel import progreso
+
+    ses = base.sesiones_de_usuario("u1")
+    assert [s["id"] for s in ses] == ["s1", "s2"]
+    assert ses[0]["repetitions"][0]["rules"][0]["rule_id"] == "squat_lockout_end"
+    inf = progreso.informe(base, "u1")
+    assert set(inf["ejercicios"]) == {"squat", "deadlift"}
+    # Una repetición no alcanza el mínimo: sin tendencia y el texto lo dice.
+    assert "Sin tendencia" in progreso.texto_resumen(inf["ejercicios"]["squat"])
+    archivos = progreso.exportar(inf, "Usuario local", tmp_path / "informes")
+    nombres = {a.name for a in archivos}
+    assert {"progreso_squat.png", "sesiones_squat.csv", "resumen.txt"} <= nombres
+    assert all(a.stat().st_size > 0 for a in archivos)

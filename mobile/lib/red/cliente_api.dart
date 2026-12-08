@@ -73,6 +73,29 @@ Future<SesionDetallada> detalleSesion(Uri urlBase, String id, {String token = ''
   return SesionDetallada.desdeJson(datos as Map<String, dynamic>);
 }
 
+/// GET /api/v1/progress: informe de progreso (experimental) del deportista.
+/// El administrador puede pedir el de otro con [usuario].
+Future<Map<String, dynamic>> obtenerProgreso(Uri urlBase,
+    {String token = '', String bearer = '', String? usuario}) async {
+  final url = urlBase.replace(
+      path: '/api/v1/progress', queryParameters: usuario == null ? null : {'user_id': usuario});
+  return await _obtenerJson(url, token: token, bearer: bearer) as Map<String, dynamic>;
+}
+
+/// GET /api/v1/progress/athletes: solo responde al administrador. Devuelve
+/// `null` si quien consulta no lo es (403).
+Future<List<Map<String, dynamic>>?> listarDeportistasProgreso(Uri urlBase,
+    {String token = '', String bearer = ''}) async {
+  try {
+    final datos = await _obtenerJson(urlBase.replace(path: '/api/v1/progress/athletes'),
+        token: token, bearer: bearer) as List<dynamic>;
+    return datos.cast<Map<String, dynamic>>();
+  } on HttpException catch (e) {
+    if (e.message.contains('403')) return null;
+    rethrow;
+  }
+}
+
 /// Direcciones de difusión: la general y la de cada red IPv4 del teléfono
 /// (supone máscara /24, la habitual en redes domésticas). Algunos routers o
 /// teléfonos descartan 255.255.255.255 pero dejan pasar la de la subred.

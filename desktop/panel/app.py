@@ -20,6 +20,7 @@ from tkinter import ttk
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
+from . import progreso
 from .datos import EJERCICIOS, SENAL, BaseDatos, hora_local, inicio_grabacion, senal_grabada
 from .sistema import MonitorRecursos, conexiones, consultar_json, plan_energia
 
@@ -36,8 +37,9 @@ def _fmt(v, dec=1, sufijo=""):
 
 
 class Panel(tk.Tk):
-    def __init__(self, db: Path, servidor: str, datasets: Path, logs: Path) -> None:
+    def __init__(self, db: Path, servidor: str, datasets: Path, logs: Path, informes: Path | None = None) -> None:
         super().__init__()
+        self.informes = informes or Path(db).resolve().parents[1] / "informes" / "progreso"
         self.db, self.servidor, self.datasets, self.logs = BaseDatos(db), servidor.rstrip("/"), datasets, logs
         self.puerto = int(self.servidor.rsplit(":", 1)[1]) if self.servidor.count(":") >= 2 else 8000
         self.title("Powerlifting AI — Panel del servidor")
@@ -96,13 +98,16 @@ class Panel(tk.Tk):
         self.lbl_detalle.pack(fill="x")
         nb = self.nb = ttk.Notebook(self)
         nb.pack(fill="both", expand=True, padx=14, pady=(0, 14))
-        self.tab_estado, self.tab_ses, self.tab_dep, self.tab_log = (ttk.Frame(nb, padding=10) for _ in range(4))
+        self.tab_estado, self.tab_ses, self.tab_dep, self.tab_prog, self.tab_log = (
+            ttk.Frame(nb, padding=10) for _ in range(5))
         for f, t in ((self.tab_estado, "Estado y recursos"), (self.tab_ses, "Sesiones"),
-                     (self.tab_dep, "Deportistas y dispositivos"), (self.tab_log, "Registro del servidor")):
+                     (self.tab_dep, "Deportistas y dispositivos"), (self.tab_prog, "Progreso"),
+                     (self.tab_log, "Registro del servidor")):
             nb.add(f, text=t)
         self._tab_estado()
         self._tab_sesiones()
         self._tab_deportistas()
+        self._tab_progreso()
         self._tab_registro()
 
     def _tarjeta(self, padre, titulo: str) -> ttk.Label:
@@ -214,6 +219,72 @@ class Panel(tk.Tk):
         self.tree_disp = self._arbol(self.tab_dep, (("id", "Identificador", 170), ("modelo", "Modelo", 150),
                                                     ("plat", "Plataforma", 90), ("ver", "Versión app", 95),
                                                     ("visto", "Última conexión", 120), ("ses", "Sesiones", 75)), alto=6)
+
+    def _tab_progreso(self) -> None:
+        barra = ttk.Frame(self.tab_prog)
+        barra.pack(fill="x", pady=(0, 6))
+        ttk.Label(barra, text="Deportista:").pack(side="left")
+        self.sel_dep = ttk.Combobox(barra, state="readonly", width=32)
+        self.sel_dep.pack(side="left", padx=6)
+        self.sel_dep.bind("<<ComboboxSelected>>", lambda _: self._cargar_progreso())
+        ttk.Label(barra, text="Ejercicio:").pack(side="left", padx=(10, 0))
+        self.sel_ej_prog = ttk.Combobox(barra, state="readonly", width=18)
+        self.sel_ej_prog.pack(side="left", padx=6)
+        self.sel_ej_prog.bind("<<ComboboxSelected>>", lambda _: self._pintar_progreso())
+        ttk.Button(barra, text="Actualizar", command=self._cargar_progreso).pack(side="left")
+        ttk.Button(barra, text="Exportar PNG y CSV", command=self._exportar_progreso).pack(side="left", padx=6)
+        self.lbl_export = ttk.Label(barra, text="", style="SecFondo.TLabel")
+        self.lbl_export.pack(side="left", padx=6)
+        cuerpo = ttk.Frame(self.tab_prog)
+        cuerpo.pack(fill="both", expand=True)
+        self.fig_prog = Figure(figsize=(8.4, 5.2), dpi=100, facecolor=FONDO)
+        self.canvas_prog = FigureCanvasTkAgg(self.fig_prog, master=cuerpo)
+        self.canvas_prog.get_tk_widget().pack(side="left", fill="both", expand=True)
+        self.txt_prog = tk.Text(cuerpo, width=52, bg=SUPERFICIE, fg=TEXTO, relief="flat", font=("Segoe UI", 9),
+                                padx=10, pady=8, wrap="word")
+        self.txt_prog.pack(side="left", fill="y", padx=(10, 0))
+        self._deps_prog: dict[str, str] = {}
+        self._inf_prog: dict | None = None
+
+    def _cargar_progreso(self) -> None:
+        nombre = self.sel_dep.get()
+        uid = self._deps_prog.get(nombre)
+        if uid is None:
+            return
+        try:
+            self._inf_prog = progreso.informe(self.db, uid)
+        except Exception as exc:  # noqa: BLE001
+            self._inf_prog = None
+            self.lbl_export.configure(text=f"No se pudo calcular: {exc}")
+            return
+        ejs = [EJERCICIOS.get(e, e) for e in self._inf_prog["ejercicios"]]
+        actual = self.sel_ej_prog.get()
+        self.sel_ej_prog.configure(values=ejs)
+        if ejs:
+            self.sel_ej_prog.set(actual if actual in ejs else ejs[0])
+        else:
+            self.sel_ej_prog.set("")
+        self._pintar_progreso()
+
+    def _pintar_progreso(self) -> None:
+        nombre = self.sel_ej_prog.get()
+        clave = next((k for k, v in EJERCICIOS.items() if v == nombre), nombre)
+        ej = (self._inf_prog or {}).get("ejercicios", {}).get(clave)
+        progreso.dibujar(self.fig_prog, ej, nombre or "—")
+        self.canvas_prog.draw_idle()
+        self.txt_prog.delete("1.0", "end")
+        self.txt_prog.insert("end", progreso.texto_resumen(ej) if ej else "Este deportista no tiene sesiones.")
+
+    def _exportar_progreso(self) -> None:
+        if not self._inf_prog or not self._inf_prog["ejercicios"]:
+            self.lbl_export.configure(text="Nada que exportar")
+            return
+        try:
+            archivos = progreso.exportar(self._inf_prog, self.sel_dep.get(), self.informes)
+        except Exception as exc:  # noqa: BLE001
+            self.lbl_export.configure(text=f"No se pudo exportar: {exc}")
+            return
+        self.lbl_export.configure(text=f"Guardado en {archivos[0].parent}")
 
     def _tab_registro(self) -> None:
         barra = ttk.Frame(self.tab_log)
@@ -464,6 +535,17 @@ class Panel(tk.Tk):
         except Exception:  # noqa: BLE001
             return
         self.tree_dep.delete(*self.tree_dep.get_children())
+        nombres: dict[str, str] = {}
+        for d in dep:
+            if d["sesiones"]:
+                etiqueta = f"{d['nombre']} ({d['correo']})" if d["correo"] else d["nombre"]
+                nombres[etiqueta] = d["id"]
+        primera = not self._deps_prog
+        self._deps_prog = nombres
+        self.sel_dep.configure(values=list(nombres))
+        if primera and nombres:
+            self.sel_dep.set(next(iter(nombres)))
+            self._cargar_progreso()
         for d in dep:
             por = ", ".join(f"{EJERCICIOS.get(k, k)}: {v}" for k, v in d["por_ejercicio"].items()) or "—"
             correo = d["correo"] or "(sin cuenta)"
@@ -492,6 +574,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--servidor", default="http://127.0.0.1:8000")
     ap.add_argument("--datasets", type=Path, default=raiz / "datasets", help="carpeta de grabaciones (STORAGE_ROOT)")
     ap.add_argument("--logs", type=Path, default=raiz / "logs")
+    ap.add_argument("--informes", type=Path, default=raiz / "informes" / "progreso",
+                    help="carpeta donde se exportan los informes de progreso (PNG y CSV)")
     ap.add_argument("--captura", type=Path, help="guarda una captura de cada pestaña (<nombre>_N.png) y cierra")
     a = ap.parse_args(argv)
     try:
@@ -499,7 +583,7 @@ def main(argv: list[str] | None = None) -> None:
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
     except Exception:  # noqa: BLE001
         pass
-    app = Panel(a.db, a.servidor, a.datasets, a.logs)
+    app = Panel(a.db, a.servidor, a.datasets, a.logs, a.informes)
     if a.captura:
         def capturar(i: int = 0) -> None:
             from PIL import ImageGrab

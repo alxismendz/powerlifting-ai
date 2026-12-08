@@ -20,6 +20,7 @@ import '../tema/paleta.dart';
 import 'pantalla_guia_metricas.dart';
 import 'pantalla_historial.dart';
 import 'pantalla_modo_local.dart';
+import 'pantalla_progreso.dart';
 import 'pantalla_sesion_remota.dart';
 import 'pantallas_cuenta.dart';
 
@@ -307,6 +308,18 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
                       : null,
                   icon: const Icon(Icons.history),
                   label: const Text('Historial de sesiones'),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _servidorListo && !_ocupado
+                      ? () async {
+                          if (!await _prepararCuenta() || !context.mounted) return;
+                          Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) => PantallaProgreso(ajustes: _ajustes!)));
+                        }
+                      : null,
+                  icon: const Icon(Icons.trending_up),
+                  label: const Text('Mi progreso'),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(

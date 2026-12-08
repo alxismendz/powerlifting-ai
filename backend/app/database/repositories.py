@@ -7,10 +7,10 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.database.models import Device, RepetitionRecord, TrainingSession, User
+from app.database.models import Account, Device, RepetitionRecord, TrainingSession, User
 
 
 def get_or_create_local_user(db: Session) -> User:
@@ -20,6 +20,10 @@ def get_or_create_local_user(db: Session) -> User:
         db.add(user)
         db.commit()
     return user
+
+
+def find_local_user(db: Session) -> User | None:
+    return db.scalar(select(User).where(User.email.is_(None)).limit(1))
 
 
 def upsert_device(db: Session, device_id: str, platform: str, model: str | None, app_version: str | None) -> Device:
@@ -77,3 +81,22 @@ def set_reference_label(db: Session, rep_id: int, label: dict) -> RepetitionReco
     rep.reference_label = label
     db.commit()
     return rep
+
+
+def sessions_with_repetitions(db: Session, user_id: str) -> list[TrainingSession]:
+    """Todas las sesiones de un usuario con sus repeticiones (informe de progreso)."""
+    return list(db.scalars(
+        select(TrainingSession).options(selectinload(TrainingSession.repetitions))
+        .where(TrainingSession.user_id == user_id).order_by(TrainingSession.started_at)
+    ))
+
+
+def athletes_with_sessions(db: Session) -> list[dict]:
+    """Usuarios (con o sin cuenta) y cuántas sesiones tienen. Sin datos sensibles."""
+    q = (select(User.id, User.display_name, Account.first_name, Account.last_name,
+                func.count(TrainingSession.id), func.max(TrainingSession.started_at))
+         .outerjoin(Account, Account.user_id == User.id)
+         .outerjoin(TrainingSession, TrainingSession.user_id == User.id)
+         .group_by(User.id).order_by(func.max(TrainingSession.started_at).desc()))
+    return [{"user_id": uid, "name": f"{fn} {ln}" if fn else name, "sessions": n, "last_session": last}
+            for uid, name, fn, ln, n, last in db.execute(q)]

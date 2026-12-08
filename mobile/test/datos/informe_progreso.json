@@ -1,0 +1,379 @@
+{
+ "metodo": {
+  "modelo": "Recta de mínimos cuadrados (indicador por sesión frente a días), IC y predicción al 95 % (t de Student)",
+  "min_repeticiones_por_sesion": 3,
+  "min_sesiones_tendencia": 5,
+  "min_dias_proyeccion": 7.0,
+  "horizonte_max_dias": 28.0,
+  "estado": "experimental",
+  "nota": "Los veredictos dependen de umbrales en borrador (sin validar). La tendencia describe los datos registrados; no es una predicción validada del rendimiento."
+ },
+ "ejercicios": {
+  "squat": {
+   "sesiones": [
+    {
+     "id": "s0",
+     "fecha": "2026-12-01T10:00:00+00:00",
+     "repeticiones": 10,
+     "evaluadas": 10,
+     "sin_fallas": 2,
+     "tasa_sin_fallas": 0.2,
+     "valida": true,
+     "reglas": {
+      "tronco": {
+       "cumple": 2,
+       "no_cumple": 8,
+       "no_evaluable": 0,
+       "no_configurado": 0,
+       "valor_medio": 56.0,
+       "tasa_falla": 0.8
+      },
+      "profundidad": {
+       "cumple": 0,
+       "no_cumple": 0,
+       "no_evaluable": 0,
+       "no_configurado": 10,
+       "valor_medio": -0.1,
+       "tasa_falla": null
+      }
+     },
+     "dia": 0.0
+    },
+    {
+     "id": "corta",
+     "fecha": "2026-12-02T10:00:00+00:00",
+     "repeticiones": 1,
+     "evaluadas": 1,
+     "sin_fallas": 1,
+     "tasa_sin_fallas": 1.0,
+     "valida": false,
+     "reglas": {
+      "tronco": {
+       "cumple": 1,
+       "no_cumple": 0,
+       "no_evaluable": 0,
+       "no_configurado": 0,
+       "valor_medio": 40.0,
+       "tasa_falla": 0.0
+      },
+      "profundidad": {
+       "cumple": 0,
+       "no_cumple": 0,
+       "no_evaluable": 0,
+       "no_configurado": 1,
+       "valor_medio": -0.1,
+       "tasa_falla": null
+      }
+     },
+     "dia": 1.0
+    },
+    {
+     "id": "s1",
+     "fecha": "2026-12-04T10:00:00+00:00",
+     "repeticiones": 10,
+     "evaluadas": 10,
+     "sin_fallas": 3,
+     "tasa_sin_fallas": 0.3,
+     "valida": true,
+     "reglas": {
+      "tronco": {
+       "cumple": 3,
+       "no_cumple": 7,
+       "no_evaluable": 0,
+       "no_configurado": 0,
+       "valor_medio": 54.0,
+       "tasa_falla": 0.7
+      },
+      "profundidad": {
+       "cumple": 0,
+       "no_cumple": 0,
+       "no_evaluable": 0,
+       "no_configurado": 10,
+       "valor_medio": -0.1,
+       "tasa_falla": null
+      }
+     },
+     "dia": 3.0
+    },
+    {
+     "id": "s2",
+     "fecha": "2026-12-07T10:00:00+00:00",
+     "repeticiones": 10,
+     "evaluadas": 10,
+     "sin_fallas": 3,
+     "tasa_sin_fallas": 0.3,
+     "valida": true,
+     "reglas": {
+      "tronco": {
+       "cumple": 3,
+       "no_cumple": 7,
+       "no_evaluable": 0,
+       "no_configurado": 0,
+       "valor_medio": 54.0,
+       "tasa_falla": 0.7
+      },
+      "profundidad": {
+       "cumple": 0,
+       "no_cumple": 0,
+       "no_evaluable": 0,
+       "no_configurado": 10,
+       "valor_medio": -0.1,
+       "tasa_falla": null
+      }
+     },
+     "dia": 6.0
+    },
+    {
+     "id": "s3",
+     "fecha": "2026-12-10T10:00:00+00:00",
+     "repeticiones": 10,
+     "evaluadas": 10,
+     "sin_fallas": 4,
+     "tasa_sin_fallas": 0.4,
+     "valida": true,
+     "reglas": {
+      "tronco": {
+       "cumple": 4,
+       "no_cumple": 6,
+       "no_evaluable": 0,
+       "no_configurado": 0,
+       "valor_medio": 52.0,
+       "tasa_falla": 0.6
+      },
+      "profundidad": {
+       "cumple": 0,
+       "no_cumple": 0,
+       "no_evaluable": 0,
+       "no_configurado": 10,
+       "valor_medio": -0.1,
+       "tasa_falla": null
+      }
+     },
+     "dia": 9.0
+    },
+    {
+     "id": "s4",
+     "fecha": "2026-12-13T10:00:00+00:00",
+     "repeticiones": 10,
+     "evaluadas": 10,
+     "sin_fallas": 5,
+     "tasa_sin_fallas": 0.5,
+     "valida": true,
+     "reglas": {
+      "tronco": {
+       "cumple": 5,
+       "no_cumple": 5,
+       "no_evaluable": 0,
+       "no_configurado": 0,
+       "valor_medio": 50.0,
+       "tasa_falla": 0.5
+      },
+      "profundidad": {
+       "cumple": 0,
+       "no_cumple": 0,
+       "no_evaluable": 0,
+       "no_configurado": 10,
+       "valor_medio": -0.1,
+       "tasa_falla": null
+      }
+     },
+     "dia": 12.0
+    },
+    {
+     "id": "s5",
+     "fecha": "2026-12-16T10:00:00+00:00",
+     "repeticiones": 10,
+     "evaluadas": 10,
+     "sin_fallas": 5,
+     "tasa_sin_fallas": 0.5,
+     "valida": true,
+     "reglas": {
+      "tronco": {
+       "cumple": 5,
+       "no_cumple": 5,
+       "no_evaluable": 0,
+       "no_configurado": 0,
+       "valor_medio": 50.0,
+       "tasa_falla": 0.5
+      },
+      "profundidad": {
+       "cumple": 0,
+       "no_cumple": 0,
+       "no_evaluable": 0,
+       "no_configurado": 10,
+       "valor_medio": -0.1,
+       "tasa_falla": null
+      }
+     },
+     "dia": 15.0
+    }
+   ],
+   "reglas": {
+    "tronco": {
+     "descripcion": "Inclinación del tronco",
+     "tipo": "",
+     "umbral": 50.0,
+     "comparador": "<=",
+     "estado_umbral": "",
+     "medida": "",
+     "solo_referencia": false
+    },
+    "profundidad": {
+     "descripcion": "Profundidad",
+     "tipo": "",
+     "umbral": null,
+     "comparador": "",
+     "estado_umbral": "",
+     "medida": "",
+     "solo_referencia": true
+    }
+   },
+   "totales": {
+    "sesiones": 7,
+    "sesiones_validas": 6,
+    "repeticiones": 61,
+    "evaluadas": 61,
+    "veredictos_reevaluados": 0
+   },
+   "mitades": {
+    "disponible": true,
+    "primera": {
+     "sesiones": 3,
+     "evaluadas": 30,
+     "tasa_sin_fallas": 0.26666666666666666,
+     "reglas": {
+      "tronco": {
+       "no_cumple": 22,
+       "con_veredicto": 30,
+       "tasa_falla": 0.7333333333333333
+      }
+     }
+    },
+    "segunda": {
+     "sesiones": 3,
+     "evaluadas": 30,
+     "tasa_sin_fallas": 0.4666666666666667,
+     "reglas": {
+      "tronco": {
+       "no_cumple": 16,
+       "con_veredicto": 30,
+       "tasa_falla": 0.5333333333333333
+      }
+     }
+    }
+   },
+   "tendencia": {
+    "tasa_sin_fallas": {
+     "disponible": true,
+     "n": 6,
+     "pendiente_por_semana": 0.1466666666666667,
+     "ic95_por_semana": [
+      0.09655037641940131,
+      0.19678295691393205
+     ],
+     "intercepto": 0.20952380952380953,
+     "r2": 0.942857142857143,
+     "direccion": "sube",
+     "periodo_dias": 15.0,
+     "proyeccion": {
+      "disponible": true,
+      "horizonte_dias": 15.0,
+      "dia": 30.0,
+      "valor": 0.8380952380952382,
+      "ip95": [
+       0.6500313454448392,
+       1.0
+      ],
+      "recortada": true,
+      "fecha": "2026-12-31"
+     },
+     "interpretacion": "mejora"
+    },
+    "reglas": {
+     "tronco": {
+      "tasa_falla": {
+       "disponible": true,
+       "n": 6,
+       "pendiente_por_semana": -0.14666666666666667,
+       "ic95_por_semana": [
+        -0.19678295691393208,
+        -0.09655037641940124
+       ],
+       "intercepto": 0.7904761904761904,
+       "r2": 0.9428571428571428,
+       "direccion": "baja",
+       "periodo_dias": 15.0,
+       "proyeccion": {
+        "disponible": true,
+        "horizonte_dias": 15.0,
+        "dia": 30.0,
+        "valor": 0.16190476190476188,
+        "ip95": [
+         0.0,
+         0.34996865455516113
+        ],
+        "recortada": true,
+        "fecha": "2026-12-31"
+       },
+       "interpretacion": "mejora"
+      },
+      "valor_medio": {
+       "disponible": true,
+       "n": 6,
+       "pendiente_por_semana": -2.9333333333333336,
+       "ic95_por_semana": [
+        -3.9356591382786412,
+        -1.931007528388026
+       ],
+       "intercepto": 55.80952380952381,
+       "r2": 0.9428571428571428,
+       "direccion": "baja",
+       "periodo_dias": 15.0,
+       "proyeccion": {
+        "disponible": true,
+        "horizonte_dias": 15.0,
+        "dia": 30.0,
+        "valor": 43.23809523809524,
+        "ip95": [
+         39.47681738508726,
+         46.99937309110322
+        ],
+        "recortada": false,
+        "fecha": "2026-12-31"
+       },
+       "interpretacion": "baja"
+      }
+     },
+     "profundidad": {
+      "valor_medio": {
+       "disponible": true,
+       "n": 6,
+       "pendiente_por_semana": 0.0,
+       "ic95_por_semana": [
+        -2.6317406889208994e-17,
+        2.6317406889208994e-17
+       ],
+       "intercepto": -0.10000000000000002,
+       "r2": 0.0,
+       "direccion": "sin_tendencia_clara",
+       "periodo_dias": 15.0,
+       "proyeccion": {
+        "disponible": true,
+        "horizonte_dias": 15.0,
+        "dia": 30.0,
+        "valor": -0.10000000000000002,
+        "ip95": [
+         -0.10000000000000012,
+         -0.09999999999999992
+        ],
+        "recortada": false,
+        "fecha": "2026-12-31"
+       },
+       "interpretacion": "sin_tendencia_clara"
+      }
+     }
+    }
+   }
+  }
+ }
+}

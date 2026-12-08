@@ -159,6 +159,8 @@ class Viewer:
 
     user_id: str | None
     is_admin: bool
+    # Cuenta de quien consulta (también para el administrador); None sin cuentas.
+    own_user_id: str | None = None
 
 
 def session_viewer(
@@ -172,5 +174,5 @@ def session_viewer(
         return Viewer(user_id=None, is_admin=True)
     acc = current_account(authorization, db)
     if acc.role == "admin":
-        return Viewer(user_id=None, is_admin=True)
-    return Viewer(user_id=acc.user_id, is_admin=False)
+        return Viewer(user_id=None, is_admin=True, own_user_id=acc.user_id)
+    return Viewer(user_id=acc.user_id, is_admin=False, own_user_id=acc.user_id)

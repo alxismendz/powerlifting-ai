@@ -169,7 +169,7 @@ class BaseDatos:
                 reps = 0
                 for (summ,) in con.execute("select summary from training_sessions where user_id = ?", (r["id"],)):
                     reps += (_json(summ) or {}).get("repetitions") or 0
-                out.append({"nombre": r["display_name"], "correo": r["email"], "telefono": r["phone"],
+                out.append({"id": r["id"], "nombre": r["display_name"], "correo": r["email"], "telefono": r["phone"],
                             "cuenta": r["email"] is not None, "verificado": r["email_verified_at"] is not None,
                             "rol": r["role"],
                             "sexo": {"M": "Masculino", "F": "Femenino"}.get(r["sex"], "—"),
@@ -178,6 +178,23 @@ class BaseDatos:
                             "alta": parse_fecha(r["created_at"]), "sesiones": r["sesiones"],
                             "ultima": parse_fecha(r["ultima"]), "por_ejercicio": por, "repeticiones": reps})
             return out
+
+    def sesiones_de_usuario(self, user_id: str) -> list[dict]:
+        """Sesiones de un usuario con las reglas de cada repetición, en el
+        formato que espera ``core.progreso.analizar_progreso``."""
+        with self._con() as con:
+            ses = con.execute("select id, exercise, started_at from training_sessions where user_id = ? "
+                              "order by started_at", (user_id,)).fetchall()
+            out = []
+            for s in ses:
+                reps = con.execute('select rules from repetitions where session_id = ? order by "index"',
+                                   (s["id"],)).fetchall()
+                fecha = parse_fecha(s["started_at"])
+                if fecha is None:
+                    continue
+                out.append({"id": s["id"], "exercise": s["exercise"], "started_at": fecha,
+                            "repetitions": [{"rules": _json(r["rules"]) or []} for r in reps]})
+        return out
 
     def dispositivos(self) -> list[dict]:
         q = ("select d.*, count(s.id) as sesiones from devices d left join training_sessions s on s.device_id = d.id "
