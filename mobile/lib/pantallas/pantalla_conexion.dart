@@ -17,6 +17,7 @@ import '../red/cliente_api.dart';
 import '../red/conexion_automatica.dart';
 import '../red/protocolo.dart';
 import '../tema/paleta.dart';
+import 'pantalla_cargas.dart';
 import 'pantalla_guia_metricas.dart';
 import 'pantalla_historial.dart';
 import 'pantalla_modo_local.dart';
@@ -320,6 +321,18 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
                       : null,
                   icon: const Icon(Icons.trending_up),
                   label: const Text('Mi progreso'),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _servidorListo && !_ocupado
+                      ? () async {
+                          if (!await _prepararCuenta() || !context.mounted) return;
+                          Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) => PantallaCargas(ajustes: _ajustes!)));
+                        }
+                      : null,
+                  icon: const Icon(Icons.fitness_center),
+                  label: const Text('Registro de pesos'),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(

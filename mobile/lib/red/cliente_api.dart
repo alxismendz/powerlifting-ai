@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../modelos/registro_cargas.dart';
 import '../modelos/sesion_registrada.dart';
 
 const int puertoDescubrimiento = 37020;
@@ -94,6 +95,69 @@ Future<List<Map<String, dynamic>>?> listarDeportistasProgreso(Uri urlBase,
     if (e.message.contains('403')) return null;
     rethrow;
   }
+}
+
+// --- Registro de pesos (complemento) ------------------------------------------
+
+/// Petición con cuerpo JSON opcional. Devuelve el JSON de la respuesta; si el
+/// servidor responde con error, lanza [HttpException] con su `detail`.
+Future<dynamic> _enviarJson(String metodo, Uri url, {Object? cuerpo, String token = '', String bearer = ''}) async {
+  final cliente = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+  try {
+    final peticion = await cliente.openUrl(metodo, url);
+    if (token.isNotEmpty) peticion.headers.set('X-API-Key', token);
+    if (bearer.isNotEmpty) peticion.headers.set('Authorization', 'Bearer $bearer');
+    if (cuerpo != null) {
+      peticion.headers.contentType = ContentType.json;
+      peticion.add(utf8.encode(jsonEncode(cuerpo)));
+    }
+    final respuesta = await peticion.close().timeout(const Duration(seconds: 6));
+    final texto = await respuesta.transform(utf8.decoder).join();
+    if (respuesta.statusCode >= 300) {
+      String detalle = 'El servidor respondió ${respuesta.statusCode}';
+      try {
+        final d = (jsonDecode(texto) as Map<String, dynamic>)['detail'];
+        if (d is String) detalle = d;
+        if (d is List && d.isNotEmpty) detalle = 'Datos no válidos: ${(d.first as Map)['msg']}';
+      } catch (_) {}
+      throw HttpException(detalle);
+    }
+    return texto.isEmpty ? null : jsonDecode(texto);
+  } finally {
+    cliente.close(force: true);
+  }
+}
+
+/// GET /api/v1/loads: anotaciones del deportista, de la más reciente a la más antigua.
+Future<List<CargaRegistrada>> listarCargas(Uri urlBase,
+    {String token = '', String bearer = '', String? usuario}) async {
+  final datos = await _obtenerJson(
+      urlBase.replace(path: '/api/v1/loads', queryParameters: usuario == null ? null : {'user_id': usuario}),
+      token: token,
+      bearer: bearer) as List<dynamic>;
+  return datos.map((c) => CargaRegistrada.desdeJson(c as Map<String, dynamic>)).toList();
+}
+
+/// GET /api/v1/loads/summary: carga máxima, volumen y 1RM estimado por día.
+Future<ResumenCargas> resumenCargas(Uri urlBase, {String token = '', String bearer = '', String? usuario}) async {
+  final datos = await _obtenerJson(
+      urlBase.replace(path: '/api/v1/loads/summary', queryParameters: usuario == null ? null : {'user_id': usuario}),
+      token: token,
+      bearer: bearer);
+  return ResumenCargas.desdeJson(datos as Map<String, dynamic>);
+}
+
+/// POST /api/v1/loads: anota una carga en la cuenta propia.
+Future<CargaRegistrada> registrarCarga(Uri urlBase, Map<String, dynamic> carga,
+    {String token = '', String bearer = ''}) async {
+  final datos =
+      await _enviarJson('POST', urlBase.replace(path: '/api/v1/loads'), cuerpo: carga, token: token, bearer: bearer);
+  return CargaRegistrada.desdeJson(datos as Map<String, dynamic>);
+}
+
+/// DELETE /api/v1/loads/{id}.
+Future<void> borrarCarga(Uri urlBase, int id, {String token = '', String bearer = ''}) async {
+  await _enviarJson('DELETE', urlBase.replace(path: '/api/v1/loads/$id'), token: token, bearer: bearer);
 }
 
 /// Direcciones de difusión: la general y la de cada red IPv4 del teléfono

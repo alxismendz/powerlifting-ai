@@ -156,3 +156,24 @@ class VerificationCode(Base):
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+# --- Registro de pesos de entrenamiento (complemento, fuera del alcance de la tesis) ---
+# Tabla nueva e independiente: no modifica ninguna existente. ``create_all`` la
+# añade a una base ya creada sin tocar los datos que ya hay.
+
+
+class TrainingLoad(Base):
+    """Una línea del cuaderno de entrenamiento: ejercicio, carga, series y repeticiones."""
+
+    __tablename__ = "training_loads"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    exercise: Mapped[str] = mapped_column(String(32))  # squat | bench_press | deadlift
+    weight_kg: Mapped[float] = mapped_column(Float)
+    sets: Mapped[int] = mapped_column(Integer, default=1)
+    reps: Mapped[int] = mapped_column(Integer)
+    rpe: Mapped[float | None] = mapped_column(Float, nullable=True)
+    trained_on: Mapped[date] = mapped_column(Date)
+    notes: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
