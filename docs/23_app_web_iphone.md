@@ -35,8 +35,13 @@ Lo mismo que la app Android, con la misma cuenta y los mismos datos:
   utilizado** (carga máxima del día y 1RM estimado). El administrador puede
   elegir deportista.
 - Peso corporal en Mi cuenta.
+- **Compartir historia** (Mi progreso → Compartir historia): la misma tarjeta
+  9:16 (1080 × 1920) que la app Android, con Técnica y/o Peso, fondo de color
+  o foto (galería o cámara). En iPhone abre el menú Compartir (Instagram,
+  WhatsApp…); si el navegador no lo permite, "Guardar imagen". Solo usa
+  cifras de Mi progreso (`web/historia.js`).
 
-No incluye (por ahora): la historia para redes sociales, el modo sin
+No incluye (por ahora): el fondo de **video** de la historia, el modo sin
 conexión y la guía de métricas detallada de la app Android.
 
 ## Cómo funciona

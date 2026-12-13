@@ -197,3 +197,9 @@ summary { cursor: pointer; }
 .muestra { width: 1rem; height: .25rem; border-radius: 2px; display: inline-block; }
 .muestra.serie2 { background: var(--aviso); }
 .muestra.serie3 { background: var(--azul); margin-left: .5rem; }
+
+/* Historia para redes sociales */
+.columna { display: flex; flex-direction: column; gap: .9rem; }
+.oculto { display: none; }
+.marco-historia { display: flex; justify-content: center; }
+.vista-historia { width: min(100%, 300px); aspect-ratio: 9 / 16; height: auto; border-radius: 14px; box-shadow: 0 6px 24px #0008; }

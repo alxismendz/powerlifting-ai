@@ -6,6 +6,7 @@ import {
   api, borrarTokens, cerrarSesion, ErrorApi, guardarTokens, hayCuenta, SesionVencida,
 } from './api.js';
 import { graficaLineas } from './graficas.js';
+import { datosHistoria, dibujarHistoria, partesDisponibles } from './historia.js';
 import { configuracionRed, SesionEnVivo } from './sesion.js';
 import {
   CARACTERISTICAS, EJERCICIOS, ESTADOS_REGLA, ESTADOS_REPETICION, FASES, fecha, formatear,
@@ -17,6 +18,7 @@ let sesionActiva = null;
 let cuenta = null; // GET /auth/me
 let ultimoResultado = null; // { ejercicio, resumen }
 let correoPendiente = '';
+let ultimoInforme = null; // último /progress mostrado (para la historia)
 
 // --- Utilidades de DOM (sin innerHTML: los datos se escriben como texto) ----
 
@@ -676,6 +678,7 @@ async function vistaProgreso(usuario) {
     yo = await cargarCuenta();
     const q = usuario ? `?user_id=${encodeURIComponent(usuario)}` : '';
     informe = await api(`/api/v1/progress${q}`);
+    ultimoInforme = informe;
     if (yo && yo.role === 'admin') deportistas = await api('/api/v1/progress/athletes');
   } catch (e) {
     mostrar(encabezado(titulo), h('main', { class: 'contenido' }, aviso(mensajeError(e), 'mal')));
@@ -750,7 +753,11 @@ function progresoEjercicio(informe, id) {
     }
   }
   partes.push(bloqueCargas(cargas, informe.cargas.metodo || {}));
-  return h('div', {}, partes);
+  const disp = partesDisponibles(informe, id);
+  if (disp.tecnica || disp.pesos) {
+    partes.push(h('a', { class: 'boton principal', href: `#/historia/${id}` }, 'Compartir historia'));
+  }
+  return h('div', { class: 'columna' }, partes);
 }
 
 function textoMitades(ej) {
@@ -805,6 +812,120 @@ function bloqueCargas(c, metodo) {
     metodo.nota ? h('small', { class: 'tenue' }, metodo.nota) : null);
 }
 
+// --- Historia para redes sociales (complemento) ----------------------------
+
+async function vistaHistoria(id) {
+  const volver = '#/progreso';
+  mostrar(encabezado('Compartir historia', { volver }), h('main', { class: 'contenido' }, cargando()));
+  let informe = ultimoInforme;
+  try {
+    if (!informe) informe = await api('/api/v1/progress');
+  } catch (e) {
+    mostrar(encabezado('Compartir historia', { volver }), h('main', { class: 'contenido' }, aviso(mensajeError(e), 'mal')));
+    return;
+  }
+  const disp = partesDisponibles(informe, id);
+  if (!EJERCICIOS[id] || (!disp.tecnica && !disp.pesos)) {
+    mostrar(encabezado('Compartir historia', { volver }), h('main', { class: 'contenido' },
+      aviso('Aún no hay datos para armar la historia de este ejercicio.', 'neutro')));
+    return;
+  }
+  const opciones = { tecnica: disp.tecnica, pesos: disp.pesos };
+  let foto = null;
+  let archivo = null;
+  const lienzo = h('canvas', { class: 'vista-historia', 'aria-label': 'Vista previa de la historia' });
+  const salida = h('div');
+  const botonCompartir = h('button', { class: 'boton principal', onclick: compartir, disabled: true }, 'Compartir');
+  const botonGuardar = h('a', { class: 'boton', download: `historia-${id}.png` }, 'Guardar imagen');
+
+  function casilla(clave, texto, habilitada) {
+    return h('label', { class: 'casilla' }, h('input', {
+      type: 'checkbox', checked: opciones[clave], disabled: !habilitada,
+      onchange: (ev) => {
+        opciones[clave] = ev.target.checked;
+        if (!opciones.tecnica && !opciones.pesos) {
+          opciones[clave] = true;
+          ev.target.checked = true;
+        }
+        pintar();
+      },
+    }), texto, habilitada ? null : h('small', { class: 'tenue' }, ' (sin datos)'));
+  }
+
+  const entradaFoto = h('input', {
+    type: 'file', accept: 'image/*', class: 'oculto',
+    onchange: async (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      try {
+        foto = await cargarImagen(f);
+        pintar();
+      } catch {
+        poner(salida, aviso('No se pudo abrir esa foto. Prueba con otra (JPG o PNG).', 'mal'));
+      }
+    },
+  });
+
+  function pintar() {
+    dibujarHistoria(lienzo, datosHistoria(informe, id, opciones), foto);
+    archivo = null;
+    botonCompartir.disabled = true;
+    // Se prepara el archivo antes del toque: Safari solo abre "Compartir"
+    // si se llama justo al tocar el botón.
+    lienzo.toBlob((blob) => {
+      if (!blob) return;
+      archivo = new File([blob], `historia-${id}.png`, { type: 'image/png' });
+      if (botonGuardar.href) URL.revokeObjectURL(botonGuardar.href);
+      botonGuardar.href = URL.createObjectURL(blob);
+      botonCompartir.disabled = false;
+    }, 'image/png');
+  }
+
+  async function compartir() {
+    if (!archivo) return;
+    const datos = { files: [archivo], title: 'Powerlifting AI' };
+    if (navigator.canShare && navigator.canShare(datos)) {
+      try {
+        await navigator.share(datos);
+      } catch (e) {
+        if (e && e.name !== 'AbortError') poner(salida, aviso('No se pudo compartir. Usa "Guardar imagen".', 'aviso'));
+      }
+    } else {
+      poner(salida, aviso('Este navegador no permite compartir archivos. Usa "Guardar imagen" y súbela desde la galería.', 'aviso'));
+    }
+  }
+
+  mostrar(encabezado(`Historia · ${EJERCICIOS[id]}`, { volver }), h('main', { class: 'contenido' },
+    h('section', { class: 'tarjeta formulario' },
+      h('strong', {}, 'Qué mostrar'),
+      casilla('tecnica', 'Técnica (repeticiones sin fallas)', disp.tecnica),
+      casilla('pesos', 'Peso utilizado', disp.pesos),
+      h('strong', {}, 'Fondo'),
+      h('div', { class: 'botones' },
+        h('button', { type: 'button', class: 'boton', onclick: () => entradaFoto.click() }, 'Elegir o tomar foto'),
+        h('button', { type: 'button', class: 'boton', onclick: () => { foto = null; entradaFoto.value = ''; pintar(); } }, 'Sin foto')),
+      entradaFoto),
+    h('div', { class: 'marco-historia' }, lienzo),
+    h('div', { class: 'botones' }, botonCompartir, botonGuardar),
+    salida,
+    h('p', { class: 'nota neutro' }, 'La historia usa solo las cifras de Mi progreso. Por ahora la versión web comparte '
+      + 'imagen (con o sin foto); el fondo de video está solo en la app Android.')));
+  pintar();
+}
+
+function cargarImagen(archivo) {
+  return new Promise((resolver, rechazar) => {
+    const url = URL.createObjectURL(archivo);
+    const img = new Image();
+    img.onload = () => resolver(img);
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      rechazar(new Error('imagen'));
+    };
+    img.src = url;
+  });
+}
+
 // --- Enrutador -----------------------------------------------------------------
 
 const PUBLICAS = new Set(['ingresar', 'registro', 'verificar', 'olvide']);
@@ -831,6 +952,7 @@ function enrutar() {
     resultados: vistaResultados,
     historial: () => (partes[1] ? vistaDetalle(partes[1]) : vistaHistorial()),
     progreso: () => vistaProgreso(null),
+    historia: () => vistaHistoria(partes[1]),
   };
   (vistas[ruta] || vistaInicio)();
 }
