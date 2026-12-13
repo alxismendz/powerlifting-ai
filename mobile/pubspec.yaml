@@ -28,6 +28,8 @@ dependencies:
   # Guarda la IP del servidor y los ajustes de captura en el teléfono.
   shared_preferences: ^2.3.2
   flutter_secure_storage: ^11.2.0
+  share_plus: ^13.3.1
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

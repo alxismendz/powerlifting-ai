@@ -53,3 +53,12 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Historia para redes sociales con video: recorta el video a pocos
+    // segundos, lo lleva a formato vertical 9:16 y le pega encima el resumen
+    // de progreso (Media3 Transformer, en el propio teléfono).
+    implementation("androidx.media3:media3-transformer:1.10.0")
+    implementation("androidx.media3:media3-effect:1.10.0")
+    implementation("androidx.media3:media3-common:1.10.0")
+}

@@ -5,6 +5,7 @@ import android.graphics.Rect
 import android.graphics.YuvImage
 import android.os.Handler
 import android.os.Looper
+import androidx.media3.common.util.UnstableApi
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -16,14 +17,42 @@ import java.util.concurrent.Executors
  * "powerlifting_ai/imagen" para convertir fotogramas de la cámara
  * (NV21 o YUV_420_888 de 3 planos) a JPEG con el compresor nativo de
  * Android, en un hilo aparte para no bloquear la interfaz.
+ *
+ * El canal "powerlifting_ai/historia" arma la historia con video para redes
+ * sociales (ver [ComponedorVideoHistoria]).
  */
 class MainActivity : FlutterActivity() {
     private val canal = "powerlifting_ai/imagen"
     private val ejecutor = Executors.newSingleThreadExecutor()
     private val hiloPrincipal = Handler(Looper.getMainLooper())
 
+    @UnstableApi
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "powerlifting_ai/historia")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "componerVideo") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val video = call.argument<String>("video")
+                val superposicion = call.argument<String>("superposicion")
+                val salida = call.argument<String>("salida")
+                val maxMs = (call.argument<Number>("maxMs") ?: 15000).toLong()
+                if (video == null || superposicion == null || salida == null) {
+                    result.error("VIDEO", "Faltan datos para armar el video", null)
+                    return@setMethodCallHandler
+                }
+                try {
+                    ComponedorVideoHistoria(applicationContext).componer(
+                        video, superposicion, salida, maxMs,
+                        alTerminar = { hiloPrincipal.post { result.success(it) } },
+                        alFallar = { hiloPrincipal.post { result.error("VIDEO", it, null) } },
+                    )
+                } catch (e: Exception) {
+                    result.error("VIDEO", e.message, null)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, canal).setMethodCallHandler { call, result ->
             if (call.method != "aJpeg") {
                 result.notImplemented()

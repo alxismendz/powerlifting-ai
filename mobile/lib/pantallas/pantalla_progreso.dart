@@ -13,6 +13,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../compartir/pantalla_compartir_historia.dart';
 import '../config/ajustes_conexion.dart';
 import '../modelos/informe_progreso.dart';
 import '../modelos/registro_cargas.dart';
@@ -105,6 +106,17 @@ class _PantallaProgresoState extends State<PantallaProgreso> {
                           onSelected: (_) => setState(() => _ejercicio = id),
                         ),
                     ],
+                  ),
+                  const SizedBox(height: 8),
+                  // Complemento: historia para redes sociales con este ejercicio.
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: FilledButton.tonalIcon(
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                          builder: (_) => PantallaCompartirHistoria(informe: inf, ejercicio: actual))),
+                      icon: const Icon(Icons.ios_share),
+                      label: const Text('Compartir historia'),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   _ContenidoEjercicio(ej: inf.ejercicios[actual]!, informe: inf),
