@@ -11,8 +11,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from app.api import auth, cargas, routes, ws_stream
+from app.api.web import WEB_DIR, ArchivosWeb
 from app.core.config import get_settings
 from app.core.logging_config import setup_logging
 from app.core.network import local_ipv4_addresses
@@ -58,6 +60,14 @@ def create_app() -> FastAPI:
     app.include_router(auth.admin_router)
     app.include_router(cargas.router)
     app.include_router(ws_stream.router)
+    # Aplicación web (iPhone y cualquier navegador): mismos endpoints y mismo
+    # WebSocket que la app Android. Solo se sirve si existe la carpeta web/.
+    if s.web_enabled and WEB_DIR.is_dir():
+        app.mount("/web", ArchivosWeb(directory=WEB_DIR, html=True), name="web")
+
+        @app.get("/", include_in_schema=False)
+        def inicio() -> RedirectResponse:
+            return RedirectResponse("/web/")
     return app
 
 

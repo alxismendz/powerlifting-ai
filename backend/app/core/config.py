@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"  # 0.0.0.0 = acepta conexiones de la red local (Wi-Fi)
     port: int = 8000
     cors_origins: list[str] = Field(default_factory=lambda: ["*"])
+    # Aplicación web en /web/ (para iPhone u otros navegadores, sin instalar).
+    web_enabled: bool = True
 
     # Descubrimiento automático en la red local (UDP broadcast).
     discovery_enabled: bool = True

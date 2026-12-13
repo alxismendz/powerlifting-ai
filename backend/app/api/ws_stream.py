@@ -31,6 +31,8 @@ log = logging.getLogger("stream")
 router = APIRouter()
 
 _active = 0
+# Subprotocolo que ofrece la app web; el servidor lo devuelve al aceptar.
+WEB_SUBPROTOCOL = "powerlifting-ai.v1"
 _lock = asyncio.Lock()
 
 
@@ -46,12 +48,21 @@ def _db_call(fn, *args, **kwargs):
 @router.websocket("/ws/v1/stream")
 async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None:
     """El token puede llegar en la cabecera ``Authorization: Bearer`` (app
-    actual: no queda escrito en los registros de acceso ni de proxies) o en
-    ``?token=`` (clientes anteriores)."""
+    actual: no queda escrito en los registros de acceso ni de proxies), en el
+    subprotocolo ``auth.<token>`` (app web: un navegador no puede poner
+    cabeceras en un WebSocket, pero sí subprotocolos) o en ``?token=``
+    (clientes anteriores)."""
     headers = getattr(ws, "headers", None)
     auth = (headers.get("authorization") if headers is not None else None) or ""
+    subprotocolo: str | None = None
     if auth.lower().startswith("bearer "):
         token = auth[7:].strip()
+    else:
+        ofrecidos = [p.strip() for p in ((headers.get("sec-websocket-protocol") if headers is not None
+                                          else None) or "").split(",")]
+        if WEB_SUBPROTOCOL in ofrecidos:
+            subprotocolo = WEB_SUBPROTOCOL
+            token = next((p[5:] for p in ofrecidos if p.startswith("auth.")), None)
     global _active
     settings = get_settings()
     account_user_id: str | None = None
@@ -64,7 +75,10 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
     elif not token_is_valid(token):
         await ws.close(code=4401)
         return
-    await ws.accept()
+    if subprotocolo is None:
+        await ws.accept()
+    else:
+        await ws.accept(subprotocol=subprotocolo)
 
     async with _lock:
         if _active >= settings.max_concurrent_streams:
