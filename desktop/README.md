@@ -1,8 +1,8 @@
 # Panel de escritorio
 
 Aplicación de escritorio (Tkinter + matplotlib, sin dependencias nuevas) que se ejecuta en
-la laptop del servidor. **Solo lee**: abre la base de datos en modo solo lectura y consulta el
-servidor; no cambia datos ni configuración.
+la laptop del servidor. **Solo lee** (abre la base en modo solo lectura y consulta el servidor),
+salvo el botón **Editar deportista**, descrito abajo.
 
 Pestañas:
 
@@ -16,6 +16,13 @@ Pestañas:
 * **Deportistas y dispositivos:** usuarios con sus sesiones y repeticiones por ejercicio;
   teléfonos con su versión de la app y última conexión. (La app aún no registra deportistas:
   todo se guarda con el usuario local.)
+* **Editar deportista** (pestaña Deportistas, botón o doble clic): corrige nombre, apellido,
+  correo, teléfono, sexo, fecha de nacimiento, estatura, último peso, modalidad y club de una
+  cuenta (del "Usuario local", solo el nombre). Valida con las mismas reglas del registro de la
+  app. Antes de cada cambio guarda una copia completa de la base en
+  `<carpeta de la base>\copias_panel\` y anota el valor anterior y el nuevo en
+  `logs\ediciones_panel.log`. No toca contraseñas, tokens ni sesiones. No hace falta reiniciar
+  el servidor. Código: `desktop/panel/edicion.py`.
 * **Registro del servidor:** últimas líneas de `logs/backend.log`, con errores y avisos resaltados.
 
 Se actualiza cada 3 s.

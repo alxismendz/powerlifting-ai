@@ -2,25 +2,28 @@
 
 Muestra el estado del servidor, las sesiones (en curso y anteriores) con sus
 repeticiones y veredictos, los deportistas y dispositivos registrados, los
-recursos de la laptop y el registro del servidor. Solo lee: no cambia la base
-ni la configuración.
+recursos de la laptop y el registro del servidor. Solo lee, salvo la opción
+"Editar deportista" (ver ``edicion.py``), que corrige datos de una cuenta con
+copia previa de la base y registro de cada cambio.
 """
 from __future__ import annotations
 
 import argparse
 import queue
+import sqlite3
 import threading
 import time
 import tkinter as tk
 from collections import deque
 from datetime import datetime
 from pathlib import Path
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
 from . import progreso
+from .edicion import CAMPOS, EditorDeportistas, ErrorEdicion
 from .datos import EJERCICIOS, SENAL, BaseDatos, hora_local, inicio_grabacion, senal_grabada
 from .sistema import MonitorRecursos, conexiones, consultar_json, plan_energia
 
@@ -41,6 +44,7 @@ class Panel(tk.Tk):
         super().__init__()
         self.informes = informes or Path(db).resolve().parents[1] / "informes" / "progreso"
         self.db, self.servidor, self.datasets, self.logs = BaseDatos(db), servidor.rstrip("/"), datasets, logs
+        self.editor = EditorDeportistas(db, logs)
         self.puerto = int(self.servidor.rsplit(":", 1)[1]) if self.servidor.count(":") >= 2 else 8000
         self.title("Powerlifting AI — Panel del servidor")
         self.geometry("1320x820")
@@ -84,6 +88,8 @@ class Panel(tk.Tk):
         s.configure("Treeview.Heading", background=ELEVADA, foreground=SECUNDARIO, font=("Segoe UI Semibold", 9))
         s.map("Treeview", background=[("selected", AZUL)])
         s.configure("TCombobox", fieldbackground=SUPERFICIE, background=ELEVADA, foreground=TEXTO)
+        s.map("TCombobox", fieldbackground=[("readonly", SUPERFICIE)], foreground=[("readonly", TEXTO)],
+              selectbackground=[("readonly", SUPERFICIE)], selectforeground=[("readonly", TEXTO)])
         s.configure("TButton", background=ELEVADA, foreground=TEXTO, padding=(10, 5))
         s.map("TButton", background=[("active", AZUL)])
 
@@ -210,6 +216,13 @@ class Panel(tk.Tk):
                                                    ("alta", "Alta", 85), ("ses", "Sesiones", 65),
                                                    ("reps", "Repeticiones", 85), ("ej", "Por ejercicio", 230),
                                                    ("ult", "Última sesión", 105)), alto=8)
+        self.tree_dep.bind("<Double-1>", lambda _e: self._editar_deportista())
+        barra = ttk.Frame(self.tab_dep)
+        barra.pack(fill="x", pady=(6, 0))
+        ttk.Button(barra, text="Editar deportista", command=self._editar_deportista).pack(side="left")
+        ttk.Label(barra, style="SecFondo.TLabel", padding=(10, 0), text=(
+            "Elige una fila (o haz doble clic) para corregir sus datos. Antes de cada cambio se guarda una copia "
+            "de la base en copias_panel y el cambio queda anotado en logs\\ediciones_panel.log.")).pack(side="left")
         ttk.Label(self.tab_dep, style="SecFondo.TLabel", padding=(0, 4), wraplength=1200, text=(
             "Los deportistas crean su cuenta en la app (correo verificado) y cada análisis queda a su nombre. "
             "\"Usuario local\" agrupa las sesiones grabadas sin cuenta. Las contraseñas se guardan cifradas "
@@ -530,10 +543,15 @@ class Panel(tk.Tk):
 
     # ------------------------------------------------------------------ deportistas
     def _cargar_deportistas(self) -> None:
+        self._refrescar_deportistas()
+        self.after(30000, self._cargar_deportistas)
+
+    def _refrescar_deportistas(self) -> None:
         try:
             dep, disp = self.db.deportistas(), self.db.dispositivos()
         except Exception:  # noqa: BLE001
             return
+        elegido = self.tree_dep.selection()
         self.tree_dep.delete(*self.tree_dep.get_children())
         nombres: dict[str, str] = {}
         for d in dep:
@@ -551,15 +569,79 @@ class Panel(tk.Tk):
             correo = d["correo"] or "(sin cuenta)"
             if d["cuenta"] and not d["verificado"]:
                 correo += " (sin verificar)"
-            self.tree_dep.insert("", "end", values=(
+            self.tree_dep.insert("", "end", iid=d["id"], values=(
                 d["nombre"], correo, d["telefono"] or "—", d["sexo"], d["edad"] if d["edad"] is not None else "—",
                 _fmt(d["estatura"]), _fmt(d["peso"]), d["modalidad"], hora_local(d["alta"], "%d/%m/%Y"),
                 d["sesiones"], d["repeticiones"], por, hora_local(d["ultima"])))
+        if elegido and self.tree_dep.exists(elegido[0]):
+            self.tree_dep.selection_set(elegido[0])
         self.tree_disp.delete(*self.tree_disp.get_children())
         for d in disp:
             self.tree_disp.insert("", "end", values=(d["id"], d["modelo"], d["plataforma"], d["version_app"],
                                                      hora_local(d["visto"]), d["sesiones"]))
-        self.after(30000, self._cargar_deportistas)
+
+    def _editar_deportista(self) -> None:
+        sel = self.tree_dep.selection()
+        if not sel:
+            messagebox.showinfo("Editar deportista", "Primero elige un deportista de la lista.", parent=self)
+            return
+        user_id = sel[0]
+        try:
+            actual = self.editor.leer(user_id)
+        except (ErrorEdicion, OSError) as e:
+            messagebox.showerror("Editar deportista", str(e), parent=self)
+            return
+        campos = CAMPOS if actual["cuenta"] else {"nombre": "Nombre"}
+        ven = tk.Toplevel(self, bg=FONDO)
+        ven.title("Editar deportista")
+        ven.transient(self)
+        ven.resizable(False, False)
+        marco = ttk.Frame(ven, padding=16)
+        marco.pack(fill="both")
+        titulo = f"{actual['nombre']} {actual.get('apellido') or ''}".strip()
+        ttk.Label(marco, text=titulo, style="Seccion.TLabel").grid(row=0, column=0, columnspan=2, sticky="w")
+        if not actual["cuenta"]:
+            ttk.Label(marco, style="SecFondo.TLabel", text="Sin cuenta: solo se puede cambiar el nombre.").grid(
+                row=1, column=0, columnspan=2, sticky="w")
+        entradas: dict[str, tk.StringVar] = {}
+        for i, (campo, etiqueta) in enumerate(campos.items(), start=2):
+            ttk.Label(marco, text=etiqueta).grid(row=i, column=0, sticky="w", pady=3, padx=(0, 12))
+            v = actual.get(campo)
+            var = tk.StringVar(value="" if v is None else (f"{v:g}" if isinstance(v, float) else str(v)))
+            entradas[campo] = var
+            if campo in ("sexo", "modalidad"):
+                w = ttk.Combobox(marco, textvariable=var, state="readonly", width=34,
+                                 values=("F", "M") if campo == "sexo" else ("raw", "equipado"))
+            else:
+                w = ttk.Entry(marco, textvariable=var, width=36)
+            w.grid(row=i, column=1, sticky="we", pady=3)
+        fila = len(campos) + 2
+        if actual["cuenta"]:
+            ttk.Label(marco, style="SecFondo.TLabel", wraplength=420, text=(
+                "El peso corrige el último registrado. La contraseña no se puede ver ni cambiar aquí: el "
+                "deportista la cambia con \"Olvidé mi contraseña\" en la app.")).grid(
+                row=fila, column=0, columnspan=2, sticky="w", pady=(8, 0))
+
+        def guardar() -> None:
+            try:
+                r = self.editor.guardar(user_id, {c: v.get() for c, v in entradas.items()})
+            except (ErrorEdicion, OSError, sqlite3.Error) as e:
+                messagebox.showerror("No se guardó", str(e), parent=ven)
+                return
+            if not r.cambios:
+                messagebox.showinfo("Editar deportista", "No cambiaste ningún dato.", parent=ven)
+                return
+            lineas = "\n".join(f"• {campos[c]}: {a if a is not None else '—'} → {d if d is not None else '—'}"
+                               for c, (a, d) in r.cambios.items())
+            messagebox.showinfo("Guardado", f"{lineas}\n\nCopia previa: {r.copia}", parent=ven)
+            ven.destroy()
+            self._refrescar_deportistas()
+
+        botones = ttk.Frame(marco)
+        botones.grid(row=fila + 1, column=0, columnspan=2, sticky="e", pady=(12, 0))
+        ttk.Button(botones, text="Cancelar", command=ven.destroy).pack(side="right")
+        ttk.Button(botones, text="Guardar", command=guardar).pack(side="right", padx=(0, 8))
+        ven.grab_set()
 
     def _cerrar(self) -> None:
         self._vivo = False
