@@ -9,12 +9,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.api.cargas import carga_dict, cargas_de, cargas_para_progreso, reps_contadas
 from app.api.protocol import PROTOCOL_VERSION
 from app.core.config import get_settings
 from app.core.network import local_ipv4_addresses
 from app.core.security import Viewer, session_viewer
 from app.database import repositories as repo
 from app.database.session import get_db
+from core.cargas import resumir_cargas
 from core.exercises.registry import describe_all
 from core.pose.factory import model_status
 from core.progreso import analizar_progreso, umbrales_vigentes
@@ -57,13 +59,16 @@ def exercises() -> list[dict]:
 
 @router.get("/sessions", tags=["sesiones"])
 def sessions(limit: int = 50, viewer: Viewer = Depends(session_viewer), db: Session = Depends(get_db)) -> list[dict]:
+    lista = repo.list_sessions(db, limit, user_id=viewer.user_id)
+    cargas = cargas_de(db, [s.id for s in lista])
     return [
         {
             "id": s.id, "exercise": s.exercise, "started_at": s.started_at, "ended_at": s.ended_at,
             "frames": s.frames, "pose_backend": s.pose_backend, "model": s.model_name,
             "repetitions": (s.summary or {}).get("repetitions"),
+            "load": carga_dict(cargas.get(s.id), reps_contadas(s)),
         }
-        for s in repo.list_sessions(db, limit, user_id=viewer.user_id)
+        for s in lista
     ]
 
 
@@ -75,6 +80,7 @@ def session_detail(session_id: str, viewer: Viewer = Depends(session_viewer), db
     return {
         "id": s.id, "exercise": s.exercise, "started_at": s.started_at, "ended_at": s.ended_at,
         "frames": s.frames, "mean_inference_ms": s.mean_inference_ms, "summary": s.summary,
+        "load": carga_dict(cargas_de(db, [s.id]).get(s.id), reps_contadas(s)),
         "repetitions": [
             {"id": r.id, "index": r.index, "features": r.features, "rules": r.rules,
              "reference_label": r.reference_label}
@@ -129,4 +135,6 @@ def progress(user_id: str | None = None, viewer: Viewer = Depends(session_viewer
     ]
     informe = analizar_progreso(sesiones, umbrales_vigentes())
     informe["user_id"] = objetivo
+    # Complemento: peso anotado en cada sesión, para una gráfica aparte.
+    informe["cargas"] = resumir_cargas(cargas_para_progreso(db, objetivo))
     return informe

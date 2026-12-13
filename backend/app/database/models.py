@@ -158,22 +158,23 @@ class VerificationCode(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
-# --- Registro de pesos de entrenamiento (complemento, fuera del alcance de la tesis) ---
+# --- Peso de cada sesión (complemento, fuera del alcance de la tesis) ---------
 # Tabla nueva e independiente: no modifica ninguna existente. ``create_all`` la
 # añade a una base ya creada sin tocar los datos que ya hay.
 
 
-class TrainingLoad(Base):
-    """Una línea del cuaderno de entrenamiento: ejercicio, carga, series y repeticiones."""
+class SessionLoad(Base):
+    """Peso de la barra con el que el deportista hizo la serie de una sesión.
 
-    __tablename__ = "training_loads"
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
-    exercise: Mapped[str] = mapped_column(String(32))  # squat | bench_press | deadlift
+    Las repeticiones salen del conteo de la sesión; el deportista puede
+    corregirlas si el contador (experimental) se saltó alguna.
+    """
+
+    __tablename__ = "session_loads"
+    session_id: Mapped[str] = mapped_column(ForeignKey("training_sessions.id"), primary_key=True)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), index=True, nullable=True)
     weight_kg: Mapped[float] = mapped_column(Float)
-    sets: Mapped[int] = mapped_column(Integer, default=1)
-    reps: Mapped[int] = mapped_column(Integer)
+    reps: Mapped[int | None] = mapped_column(Integer, nullable=True)  # None = las contadas
     rpe: Mapped[float | None] = mapped_column(Float, nullable=True)
-    trained_on: Mapped[date] = mapped_column(Date)
     notes: Mapped[str | None] = mapped_column(String(200), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)

@@ -5,33 +5,33 @@
     {
      "fecha": "2026-12-01",
      "carga_max": 110,
-     "volumen": 1720,
-     "series": 4,
+     "volumen": 720,
+     "sesiones": 2,
      "rm_estimado": 117.3
     },
     {
      "fecha": "2026-12-04",
      "carga_max": 105,
-     "volumen": 2625,
-     "series": 5,
+     "volumen": 525,
+     "sesiones": 1,
      "rm_estimado": 122.5
     },
     {
      "fecha": "2026-12-08",
      "carga_max": 112.5,
-     "volumen": 1012.5,
-     "series": 3,
+     "volumen": 337.5,
+     "sesiones": 1,
      "rm_estimado": 123.8
     },
     {
      "fecha": "2026-12-11",
      "carga_max": 120,
      "volumen": 120,
-     "series": 1,
+     "sesiones": 1,
      "rm_estimado": 120
     }
    ],
-   "registros": 5,
+   "sesiones_con_peso": 5,
    "mejor_carga": {
     "kg": 120,
     "fecha": "2026-12-11"
@@ -40,9 +40,7 @@
     "kg": 123.8,
     "fecha": "2026-12-08"
    },
-   "cambio_carga_max": 10,
-   "desde": "2026-12-01",
-   "hasta": "2026-12-11"
+   "cambio_carga_max": 10
   },
   "deadlift": {
    "dias": [
@@ -50,25 +48,22 @@
      "fecha": "2026-12-02",
      "carga_max": 150,
      "volumen": 1800,
-     "series": 1,
+     "sesiones": 1,
      "rm_estimado": null
     }
    ],
-   "registros": 1,
+   "sesiones_con_peso": 1,
    "mejor_carga": {
     "kg": 150,
     "fecha": "2026-12-02"
    },
    "mejor_rm_estimado": null,
-   "cambio_carga_max": null,
-   "desde": "2026-12-02",
-   "hasta": "2026-12-02"
+   "cambio_carga_max": null
   }
  },
  "metodo": {
   "formula_1rm": "Epley (1985): kg × (1 + repeticiones / 30)",
   "max_reps_1rm": 10,
-  "nota": "El 1RM es una estimación a partir de series de pocas repeticiones; no reemplaza un intento máximo real. Los datos los escribe el propio deportista."
- },
- "user_id": "u1"
+  "nota": "El peso lo anota el deportista en cada sesión. El 1RM es una estimación a partir de series de pocas repeticiones; no reemplaza un intento máximo real."
+ }
 }

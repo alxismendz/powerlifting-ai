@@ -1,65 +1,46 @@
-/// Registro de pesos de entrenamiento (complemento, fuera del alcance de la
-/// tesis): lo que anota el deportista y el resumen que calcula el servidor
-/// (`/api/v1/loads` y `/api/v1/loads/summary`).
+/// Peso de la barra anotado en cada sesión (complemento, fuera del alcance de
+/// la tesis) y su resumen para el informe de progreso.
 library;
 
 double _num(dynamic v) => (v as num).toDouble();
 double? _numN(dynamic v) => v == null ? null : (v as num).toDouble();
 
-/// Una anotación: ejercicio, carga, series, repeticiones y fecha.
-class CargaRegistrada {
-  final int id;
-  final String ejercicio;
+/// Peso anotado en una sesión. Las repeticiones son las contadas por la sesión
+/// salvo que el deportista las haya corregido.
+class CargaSesion {
   final double kg;
-  final int series;
-  final int repeticiones;
+  final int? repeticiones;
+  final bool repeticionesCorregidas;
   final double? rpe;
-  final DateTime fecha;
   final String? notas;
   final double? rmEstimado;
 
-  const CargaRegistrada({
-    required this.id,
-    required this.ejercicio,
+  const CargaSesion({
     required this.kg,
-    required this.series,
-    required this.repeticiones,
-    required this.fecha,
+    this.repeticiones,
+    this.repeticionesCorregidas = false,
     this.rpe,
     this.notas,
     this.rmEstimado,
   });
 
-  factory CargaRegistrada.desdeJson(Map<String, dynamic> j) => CargaRegistrada(
-        id: j['id'] as int,
-        ejercicio: j['exercise'] as String,
-        kg: _num(j['weight_kg']),
-        series: j['sets'] as int,
-        repeticiones: j['reps'] as int,
-        rpe: _numN(j['rpe']),
-        fecha: DateTime.parse(j['trained_on'] as String),
-        notas: j['notes'] as String?,
-        rmEstimado: _numN(j['rm_estimado']),
-      );
+  static CargaSesion? desdeJson(dynamic j) {
+    if (j is! Map<String, dynamic>) return null;
+    return CargaSesion(
+      kg: _num(j['weight_kg']),
+      repeticiones: (j['reps'] as num?)?.toInt(),
+      repeticionesCorregidas: j['reps_corregidas'] as bool? ?? false,
+      rpe: _numN(j['rpe']),
+      notas: j['notes'] as String?,
+      rmEstimado: _numN(j['rm_estimado']),
+    );
+  }
 }
 
-/// Datos que se envían para crear una anotación.
-Map<String, dynamic> cargaAJson({
-  required String ejercicio,
-  required double kg,
-  required int series,
-  required int repeticiones,
-  required DateTime fecha,
-  double? rpe,
-  String? notas,
-}) =>
-    {
-      'exercise': ejercicio,
+/// Cuerpo de PUT /api/v1/sessions/{id}/load. [repeticiones] null = las contadas.
+Map<String, dynamic> pesoSesionAJson({required double kg, int? repeticiones, double? rpe, String? notas}) => {
       'weight_kg': kg,
-      'sets': series,
-      'reps': repeticiones,
-      'trained_on': '${fecha.year.toString().padLeft(4, '0')}-${fecha.month.toString().padLeft(2, '0')}-'
-          '${fecha.day.toString().padLeft(2, '0')}',
+      if (repeticiones != null) 'reps': repeticiones,
       if (rpe != null) 'rpe': rpe,
       if (notas != null && notas.trim().isNotEmpty) 'notes': notas.trim(),
     };
@@ -68,15 +49,15 @@ class DiaCargas {
   final DateTime fecha;
   final double cargaMax;
   final double volumen;
-  final int series;
+  final int sesiones;
   final double? rmEstimado;
-  const DiaCargas(this.fecha, this.cargaMax, this.volumen, this.series, this.rmEstimado);
+  const DiaCargas(this.fecha, this.cargaMax, this.volumen, this.sesiones, this.rmEstimado);
 
   factory DiaCargas.desdeJson(Map<String, dynamic> j) => DiaCargas(
         DateTime.parse(j['fecha'] as String),
         _num(j['carga_max']),
         _num(j['volumen']),
-        j['series'] as int,
+        j['sesiones'] as int,
         _numN(j['rm_estimado']),
       );
 }
@@ -91,22 +72,23 @@ class MarcaCarga {
 
 class ResumenEjercicioCargas {
   final List<DiaCargas> dias;
-  final int registros;
+  final int sesionesConPeso;
   final MarcaCarga mejorCarga;
   final MarcaCarga? mejorRm;
   final double? cambioCargaMax;
 
-  const ResumenEjercicioCargas(this.dias, this.registros, this.mejorCarga, this.mejorRm, this.cambioCargaMax);
+  const ResumenEjercicioCargas(this.dias, this.sesionesConPeso, this.mejorCarga, this.mejorRm, this.cambioCargaMax);
 
   factory ResumenEjercicioCargas.desdeJson(Map<String, dynamic> j) => ResumenEjercicioCargas(
         (j['dias'] as List).map((d) => DiaCargas.desdeJson(d as Map<String, dynamic>)).toList(),
-        j['registros'] as int,
+        j['sesiones_con_peso'] as int,
         MarcaCarga.desdeJson(j['mejor_carga'])!,
         MarcaCarga.desdeJson(j['mejor_rm_estimado']),
         _numN(j['cambio_carga_max']),
       );
 }
 
+/// Bloque `cargas` de GET /api/v1/progress.
 class ResumenCargas {
   final Map<String, ResumenEjercicioCargas> ejercicios;
   final String formula;
@@ -115,10 +97,13 @@ class ResumenCargas {
 
   const ResumenCargas(this.ejercicios, this.formula, this.maxReps1rm, this.nota);
 
-  factory ResumenCargas.desdeJson(Map<String, dynamic> j) {
+  static const vacio = ResumenCargas({}, '', 10, '');
+
+  factory ResumenCargas.desdeJson(Map<String, dynamic>? j) {
+    if (j == null) return vacio;
     final m = (j['metodo'] as Map<String, dynamic>?) ?? const {};
     return ResumenCargas(
-      (j['ejercicios'] as Map<String, dynamic>)
+      (j['ejercicios'] as Map<String, dynamic>? ?? const {})
           .map((k, v) => MapEntry(k, ResumenEjercicioCargas.desdeJson(v as Map<String, dynamic>))),
       m['formula_1rm'] as String? ?? '',
       m['max_reps_1rm'] as int? ?? 10,

@@ -1,18 +1,21 @@
 /// Historial de sesiones guardadas en el servidor y detalle de cada una:
 /// resumen, diagnóstico técnico de la captura y estado de cada regla por
-/// repetición.
+/// repetición. Complemento: el deportista puede anotar el peso de la barra
+/// con el que hizo la serie de cada sesión.
 library;
 
 import 'package:flutter/material.dart';
 
 import '../config/ajustes_conexion.dart';
 import '../modelos/sesion_registrada.dart';
+import '../modelos/registro_cargas.dart';
 import '../red/cliente_api.dart';
 import '../red/protocolo.dart';
 import '../tema/paleta.dart';
 import '../visualizacion/evaluacion_reglas.dart';
 import '../visualizacion/graficos.dart';
 import '../visualizacion/panel_propuesta.dart';
+import 'formulario_peso_sesion.dart';
 import 'pantalla_resultados.dart' show TarjetaLimitaciones;
 
 String _fechaCorta(DateTime? f) {
@@ -79,12 +82,20 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
                 final s = lista[i];
                 return ListTile(
                   title: Text(_nombreEjercicio(s.ejercicio)),
-                  subtitle: Text('${_fechaCorta(s.inicio)} · ${s.fotogramas} fotogramas · ${s.motorPose}'),
+                  subtitle: Text([
+                    _fechaCorta(s.inicio),
+                    if (s.carga != null) textoKg(s.carga!.kg),
+                    '${s.fotogramas} fotogramas',
+                    s.motorPose,
+                  ].join(' · ')),
                   trailing: Text(s.repeticiones == null ? '—' : '${s.repeticiones} rep.',
                       style: const TextStyle(fontWeight: FontWeight.bold)),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => PantallaDetalleSesion(ajustes: widget.ajustes, id: s.id),
-                  )),
+                  onTap: () async {
+                    await Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => PantallaDetalleSesion(ajustes: widget.ajustes, id: s.id),
+                    ));
+                    if (mounted) setState(_cargar); // por si se anotó un peso
+                  },
                 );
               },
             );
@@ -95,17 +106,65 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
   }
 }
 
-class PantallaDetalleSesion extends StatelessWidget {
+class PantallaDetalleSesion extends StatefulWidget {
   final AjustesConexion ajustes;
   final String id;
   const PantallaDetalleSesion({super.key, required this.ajustes, required this.id});
+
+  @override
+  State<PantallaDetalleSesion> createState() => _PantallaDetalleSesionState();
+}
+
+class _PantallaDetalleSesionState extends State<PantallaDetalleSesion> {
+  late Future<SesionDetallada> _sesion;
+
+  AjustesConexion get ajustes => widget.ajustes;
+
+  @override
+  void initState() {
+    super.initState();
+    _cargar();
+  }
+
+  void _cargar() {
+    _sesion = detalleSesion(ajustes.urlBase, widget.id, token: ajustes.token, bearer: ajustes.tokenCuenta);
+  }
+
+  Future<void> _editarPeso(SesionDetallada s) async {
+    final cuerpo = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: superficieOscura,
+      builder: (_) => FormularioPesoSesion(repeticionesContadas: s.repeticionesContadas, actual: s.carga),
+    );
+    if (cuerpo == null || !mounted) return;
+    try {
+      await anotarPesoSesion(ajustes.urlBase, s.id, cuerpo, token: ajustes.token, bearer: ajustes.tokenCuenta);
+      if (mounted) setState(_cargar);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No se pudo guardar el peso: $e')));
+      }
+    }
+  }
+
+  Future<void> _borrarPeso(SesionDetallada s) async {
+    try {
+      await borrarPesoSesion(ajustes.urlBase, s.id, token: ajustes.token, bearer: ajustes.tokenCuenta);
+      if (mounted) setState(_cargar);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No se pudo borrar el peso: $e')));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Detalle de la sesión')),
       body: FutureBuilder<SesionDetallada>(
-        future: detalleSesion(ajustes.urlBase, id, token: ajustes.token, bearer: ajustes.tokenCuenta),
+        future: _sesion,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
@@ -130,6 +189,8 @@ class PantallaDetalleSesion extends StatelessWidget {
             _fila('Detección de pose', s.tasaDeteccion == null ? '—' : '${(s.tasaDeteccion! * 100).toStringAsFixed(1)} %'),
             _fila('Inferencia media', '${fmt(s.inferenciaMediaMs)} ms'),
             _fila('Repeticiones registradas', '${s.repeticiones.length}'),
+            const SizedBox(height: 8),
+            TarjetaPesoSesion(carga: s.carga, alEditar: () => _editarPeso(s), alBorrar: () => _borrarPeso(s)),
             if (s.conteoActivo && s.estadoConteo == 'experimental')
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
@@ -181,4 +242,44 @@ class PantallaDetalleSesion extends StatelessWidget {
           Text(valor, style: const TextStyle(fontWeight: FontWeight.w600)),
         ]),
       );
+}
+
+/// Peso de la barra anotado en la sesión, o el botón para anotarlo.
+class TarjetaPesoSesion extends StatelessWidget {
+  final CargaSesion? carga;
+  final VoidCallback alEditar;
+  final VoidCallback alBorrar;
+  const TarjetaPesoSesion({super.key, required this.carga, required this.alEditar, required this.alBorrar});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = carga;
+    if (c == null) {
+      return OutlinedButton.icon(
+        key: const Key('boton_registrar_peso'),
+        onPressed: alEditar,
+        icon: const Icon(Icons.fitness_center),
+        label: const Text('Registrar peso de la serie'),
+      );
+    }
+    final detalle = [
+      if (c.repeticiones != null) '${c.repeticiones} rep.${c.repeticionesCorregidas ? ' (corregidas)' : ''}',
+      if (c.rpe != null) 'RPE ${c.rpe!.toStringAsFixed(c.rpe! % 1 == 0 ? 0 : 1)}',
+      if (c.rmEstimado != null) '1RM estimado ${textoKg(c.rmEstimado!)}',
+      if (c.notas != null) c.notas!,
+    ].join(' · ');
+    return Card(
+      color: superficieOscura,
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        leading: const Icon(Icons.fitness_center, color: acentoInterfaz),
+        title: Text('Peso: ${textoKg(c.kg)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: detalle.isEmpty ? null : Text(detalle, style: const TextStyle(color: textoSecundario)),
+        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          IconButton(tooltip: 'Editar peso', icon: const Icon(Icons.edit_outlined), onPressed: alEditar),
+          IconButton(tooltip: 'Borrar peso', icon: const Icon(Icons.delete_outline), onPressed: alBorrar),
+        ]),
+      ),
+    );
+  }
 }

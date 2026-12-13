@@ -2,6 +2,8 @@
 /// `/api/v1/progress` (ver `backend/core/progreso.py`).
 library;
 
+import 'registro_cargas.dart';
+
 double? _num(dynamic v) => v is num ? v.toDouble() : null;
 
 const Map<String, String> textoInterpretacion = {
@@ -229,12 +231,16 @@ class InformeProgreso {
   final double minDiasProyeccion;
   final String nota;
 
+  /// Complemento: peso anotado en las sesiones (gráfica aparte).
+  final ResumenCargas cargas;
+
   const InformeProgreso({
     required this.ejercicios,
     required this.minRepeticionesSesion,
     required this.minSesionesTendencia,
     required this.minDiasProyeccion,
     required this.nota,
+    this.cargas = ResumenCargas.vacio,
   });
 
   factory InformeProgreso.desdeJson(Map<String, dynamic> j) {
@@ -248,6 +254,7 @@ class InformeProgreso {
       minSesionesTendencia: m['min_sesiones_tendencia'] as int? ?? 5,
       minDiasProyeccion: _num(m['min_dias_proyeccion']) ?? 7,
       nota: m['nota'] as String? ?? '',
+      cargas: ResumenCargas.desdeJson(j['cargas'] as Map<String, dynamic>?),
     );
   }
 }

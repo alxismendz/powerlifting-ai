@@ -4,6 +4,9 @@
 /// fallas por sesión, su tendencia y una proyección con su margen de error,
 /// y la tasa de falla de cada regla. Todo es experimental: los umbrales están
 /// en borrador y la tendencia se oculta cuando no hay datos suficientes.
+///
+/// Complemento: debajo, en una gráfica aparte, el peso que el deportista
+/// anotó en cada sesión (carga máxima y 1RM estimado por día).
 library;
 
 import 'dart:math' as math;
@@ -12,9 +15,12 @@ import 'package:flutter/material.dart';
 
 import '../config/ajustes_conexion.dart';
 import '../modelos/informe_progreso.dart';
+import '../modelos/registro_cargas.dart';
 import '../red/cliente_api.dart';
 import '../red/protocolo.dart';
 import '../tema/paleta.dart';
+import '../visualizacion/grafica_cargas.dart';
+import 'formulario_peso_sesion.dart' show textoKg;
 
 String _pct(double? v) => v == null ? '—' : '${(v * 100).toStringAsFixed(0)} %';
 String _pp(double v) => '${v >= 0 ? '+' : '−'}${(v.abs() * 100).toStringAsFixed(1)} pp';
@@ -169,6 +175,8 @@ class _ContenidoEjercicio extends StatelessWidget {
       if (ej.mitadesDisponibles)
         _Fila('Primeras ${ej.sesionesPorMitad} vs últimas ${ej.sesionesPorMitad} sesiones',
             '${_pct(ej.sinFallasPrimera)} → ${_pct(ej.sinFallasSegunda)}'),
+      const SizedBox(height: 18),
+      SeccionPesoProgreso(cargas: informe.cargas, ejercicio: ej.id),
       const SizedBox(height: 18),
       Text('Por regla', style: tema.titleMedium),
       const SizedBox(height: 6),
@@ -357,4 +365,49 @@ class _PintorProgreso extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PintorProgreso o) => o.ej != ej;
+}
+
+String _dma(DateTime f) => '${_dm(f)}/${f.year}';
+
+/// Peso anotado en las sesiones del ejercicio: gráfica aparte de la técnica.
+class SeccionPesoProgreso extends StatelessWidget {
+  final ResumenCargas cargas;
+  final String ejercicio;
+  const SeccionPesoProgreso({super.key, required this.cargas, required this.ejercicio});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = cargas.ejercicios[ejercicio];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text('Peso utilizado', style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 6),
+      if (c == null)
+        const Text('Todavía no hay peso anotado en estas sesiones. Anótalo en Historial de sesiones → '
+            'detalle de la sesión → Registrar peso de la serie.',
+            style: TextStyle(color: textoSecundario))
+      else ...[
+        Text('${c.sesionesConPeso} sesiones con peso en ${c.dias.length} días',
+            style: const TextStyle(color: textoSecundario)),
+        const SizedBox(height: 8),
+        GraficaCargas(dias: c.dias),
+        const SizedBox(height: 6),
+        const Wrap(spacing: 16, children: [
+          LeyendaCarga(color: colorCarga, texto: 'Carga máxima del día'),
+          LeyendaCarga(color: colorRm, texto: '1RM estimado', discontinua: true),
+        ]),
+        const SizedBox(height: 8),
+        _Fila('Mejor carga', '${textoKg(c.mejorCarga.kg)} (${_dma(c.mejorCarga.fecha)})'),
+        _Fila('Mejor 1RM estimado',
+            c.mejorRm == null ? '—' : '${textoKg(c.mejorRm!.kg)} (${_dma(c.mejorRm!.fecha)})'),
+        if (c.cambioCargaMax != null)
+          _Fila('Carga máxima: primer vs último día',
+              '${c.cambioCargaMax! >= 0 ? '+' : '−'}${textoKg(c.cambioCargaMax!.abs())}',
+              color: c.cambioCargaMax! > 0 ? acentoInterfaz : (c.cambioCargaMax! < 0 ? colorError : null)),
+        const SizedBox(height: 4),
+        Text('1RM estimado con ${cargas.formula}, solo con series de hasta ${cargas.maxReps1rm} repeticiones. '
+            '${cargas.nota}',
+            style: const TextStyle(color: textoSecundario, fontSize: 12)),
+      ],
+    ]);
+  }
 }

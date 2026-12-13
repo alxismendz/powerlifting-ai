@@ -36,7 +36,7 @@ from app.database.models import (
     AuthToken,
     BodyweightRecord,
     RepetitionRecord,
-    TrainingLoad,
+    SessionLoad,
     TrainingSession,
     User,
     VerificationCode,
@@ -399,14 +399,15 @@ def add_weight(body: WeightIn, acc: Account = Depends(current_account), db: Sess
 
 @router.delete("/me")
 def delete_me(body: DeleteIn, acc: Account = Depends(current_account), db: Session = Depends(get_db)) -> dict:
-    """Derecho de eliminación (LOPDP): borra la cuenta, el perfil, sus sesiones y su registro de pesos."""
+    """Derecho de eliminación (LOPDP): borra la cuenta, el perfil, sus sesiones y el peso de cada una."""
     if not verify_password(acc.password_hash, body.password):
         raise HTTPException(401, "Contraseña incorrecta")
     uid = acc.user_id
     session_ids = select(TrainingSession.id).where(TrainingSession.user_id == uid)
+    db.execute(delete(SessionLoad).where(SessionLoad.session_id.in_(session_ids)))
     db.execute(delete(RepetitionRecord).where(RepetitionRecord.session_id.in_(session_ids)))
     db.execute(delete(TrainingSession).where(TrainingSession.user_id == uid))
-    for model in (AuthToken, VerificationCode, BodyweightRecord, TrainingLoad):
+    for model in (AuthToken, VerificationCode, BodyweightRecord):
         db.execute(delete(model).where(model.user_id == uid))
     db.execute(delete(AthleteProfile).where(AthleteProfile.user_id == uid))
     db.execute(delete(Account).where(Account.user_id == uid))

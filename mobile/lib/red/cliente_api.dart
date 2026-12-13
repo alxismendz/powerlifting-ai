@@ -97,7 +97,7 @@ Future<List<Map<String, dynamic>>?> listarDeportistasProgreso(Uri urlBase,
   }
 }
 
-// --- Registro de pesos (complemento) ------------------------------------------
+// --- Peso de cada sesión (complemento) ------------------------------------------
 
 /// Petición con cuerpo JSON opcional. Devuelve el JSON de la respuesta; si el
 /// servidor responde con error, lanza [HttpException] con su `detail`.
@@ -128,36 +128,17 @@ Future<dynamic> _enviarJson(String metodo, Uri url, {Object? cuerpo, String toke
   }
 }
 
-/// GET /api/v1/loads: anotaciones del deportista, de la más reciente a la más antigua.
-Future<List<CargaRegistrada>> listarCargas(Uri urlBase,
-    {String token = '', String bearer = '', String? usuario}) async {
-  final datos = await _obtenerJson(
-      urlBase.replace(path: '/api/v1/loads', queryParameters: usuario == null ? null : {'user_id': usuario}),
-      token: token,
-      bearer: bearer) as List<dynamic>;
-  return datos.map((c) => CargaRegistrada.desdeJson(c as Map<String, dynamic>)).toList();
-}
-
-/// GET /api/v1/loads/summary: carga máxima, volumen y 1RM estimado por día.
-Future<ResumenCargas> resumenCargas(Uri urlBase, {String token = '', String bearer = '', String? usuario}) async {
-  final datos = await _obtenerJson(
-      urlBase.replace(path: '/api/v1/loads/summary', queryParameters: usuario == null ? null : {'user_id': usuario}),
-      token: token,
-      bearer: bearer);
-  return ResumenCargas.desdeJson(datos as Map<String, dynamic>);
-}
-
-/// POST /api/v1/loads: anota una carga en la cuenta propia.
-Future<CargaRegistrada> registrarCarga(Uri urlBase, Map<String, dynamic> carga,
+/// PUT /api/v1/sessions/{id}/load: anota o corrige el peso de la sesión.
+Future<CargaSesion> anotarPesoSesion(Uri urlBase, String sesion, Map<String, dynamic> cuerpo,
     {String token = '', String bearer = ''}) async {
-  final datos =
-      await _enviarJson('POST', urlBase.replace(path: '/api/v1/loads'), cuerpo: carga, token: token, bearer: bearer);
-  return CargaRegistrada.desdeJson(datos as Map<String, dynamic>);
+  final datos = await _enviarJson('PUT', urlBase.replace(path: '/api/v1/sessions/$sesion/load'),
+      cuerpo: cuerpo, token: token, bearer: bearer);
+  return CargaSesion.desdeJson(datos)!;
 }
 
-/// DELETE /api/v1/loads/{id}.
-Future<void> borrarCarga(Uri urlBase, int id, {String token = '', String bearer = ''}) async {
-  await _enviarJson('DELETE', urlBase.replace(path: '/api/v1/loads/$id'), token: token, bearer: bearer);
+/// DELETE /api/v1/sessions/{id}/load.
+Future<void> borrarPesoSesion(Uri urlBase, String sesion, {String token = '', String bearer = ''}) async {
+  await _enviarJson('DELETE', urlBase.replace(path: '/api/v1/sessions/$sesion/load'), token: token, bearer: bearer);
 }
 
 /// Direcciones de difusión: la general y la de cada red IPv4 del teléfono

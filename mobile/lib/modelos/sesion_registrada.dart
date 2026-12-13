@@ -2,6 +2,8 @@
 /// GET /api/v1/sessions/{id}). Solo interpreta JSON: no hace peticiones.
 library;
 
+import 'registro_cargas.dart';
+
 class SesionResumida {
   final String id;
   final String ejercicio;
@@ -10,6 +12,9 @@ class SesionResumida {
   final int? repeticiones;
   final String motorPose;
 
+  /// Peso anotado por el deportista (complemento); null si no tiene.
+  final CargaSesion? carga;
+
   const SesionResumida({
     required this.id,
     required this.ejercicio,
@@ -17,6 +22,7 @@ class SesionResumida {
     required this.fotogramas,
     required this.repeticiones,
     required this.motorPose,
+    this.carga,
   });
 
   factory SesionResumida.desdeJson(Map<String, dynamic> j) => SesionResumida(
@@ -26,6 +32,7 @@ class SesionResumida {
         fotogramas: (j['frames'] as num?)?.toInt() ?? 0,
         repeticiones: (j['repetitions'] as num?)?.toInt(),
         motorPose: j['pose_backend'] as String? ?? '',
+        carga: CargaSesion.desdeJson(j['load']),
       );
 }
 
@@ -115,6 +122,10 @@ class SesionDetallada {
   final Map<String, dynamic> diagnostico;
   final List<RepeticionRegistrada> repeticiones;
 
+  /// Repeticiones que contó la sesión (resumen) y peso anotado (complemento).
+  final int? repeticionesContadas;
+  final CargaSesion? carga;
+
   const SesionDetallada({
     required this.id,
     required this.ejercicio,
@@ -126,6 +137,8 @@ class SesionDetallada {
     this.estadoConteo = '',
     required this.diagnostico,
     required this.repeticiones,
+    this.repeticionesContadas,
+    this.carga,
   });
 
   factory SesionDetallada.desdeJson(Map<String, dynamic> j) {
@@ -143,6 +156,8 @@ class SesionDetallada {
       repeticiones: (j['repetitions'] as List<dynamic>? ?? [])
           .map((r) => RepeticionRegistrada.desdeJson(r as Map<String, dynamic>))
           .toList(),
+      repeticionesContadas: (resumen['repetitions'] as num?)?.toInt(),
+      carga: CargaSesion.desdeJson(j['load']),
     );
   }
 }
