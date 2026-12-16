@@ -26,3 +26,6 @@ datasets/external/*/original/
 
 # Informes de progreso exportados por el panel (datos de deportistas)
 informes/
+
+# APK que se publican como versiones de la app (scripts/publicar_version_android.bat)
+dist/
