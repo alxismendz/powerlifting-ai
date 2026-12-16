@@ -15,6 +15,8 @@ REM       de ese archivo; si se pierde, todos deben reinstalar.
 REM
 REM  Uso:  scripts\publicar_version_android.bat
 REM ============================================================
+REM  --no-tree-shake-icons: el Control inteligente de aplicaciones de
+REM  Windows bloquea font-subset.exe de Flutter (APK ~130 KB mas grande).
 setlocal
 cd /d %~dp0..
 
@@ -34,7 +36,7 @@ echo.
 
 pushd mobile
 call flutter pub get || (popd & exit /b 1)
-call flutter build apk --release --target-platform android-arm64 --dart-define=URL_PUBLICA=%URL_PUBLICA% || (popd & exit /b 1)
+call flutter build apk --release --target-platform android-arm64 --no-tree-shake-icons --dart-define=URL_PUBLICA=%URL_PUBLICA% || (popd & exit /b 1)
 popd
 
 if not exist dist mkdir dist
