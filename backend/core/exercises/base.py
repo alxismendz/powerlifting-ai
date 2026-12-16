@@ -65,6 +65,9 @@ class ExerciseConfig:
     # (umbrales calibrados con datasets públicos, sin validación propia) o
     # "validado". Se informa al cliente para que lo muestre al usuario.
     counter_status: str = "desactivado"
+    # Vista de cámara para la que están pensadas las variables y reglas de
+    # este archivo ("lateral" = de perfil, "frontal" = de frente).
+    view: str = ""
 
     @classmethod
     def load(cls, path: Path) -> ExerciseConfig:
@@ -88,6 +91,7 @@ class ExerciseConfig:
             start_in_rest=bool(c.get("start_in_rest", False)),
             count_on_turn=bool(c.get("count_on_turn", False)),
             counter_status=_counter_status(c, path),
+            view=raw.get("view", ""),
         )
 
     def segmentation(self) -> SegmentationConfig:
@@ -187,6 +191,7 @@ class ExerciseAnalyzer:
                 s[r["status"]] = s.get(r["status"], 0) + 1
         return {
             "exercise": self.config.id,
+            "view": self.config.view,
             "repetitions": self.segmenter.count,
             "counter_enabled": self.segmenter.enabled,
             "counter_status": self.config.counter_status,

@@ -99,7 +99,7 @@ def umbrales_vigentes(carpeta_ejercicios: Path | None = None) -> dict[str, Umbra
 
     carpeta = carpeta_ejercicios or Path(__file__).resolve().parent / "exercises"
     out: dict[str, UmbralVigente] = {}
-    for cfg in sorted(carpeta.glob("*/config.yaml")):
+    for cfg in sorted(carpeta.glob("*/config*.yaml")):
         datos = yaml.safe_load(cfg.read_text(encoding="utf-8")) or {}
         for r in datos.get("rules") or []:
             umbral = r.get("threshold")

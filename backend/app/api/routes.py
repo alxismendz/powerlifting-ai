@@ -62,6 +62,7 @@ def sessions(limit: int = 50, viewer: Viewer = Depends(session_viewer), db: Sess
             "id": s.id, "exercise": s.exercise, "started_at": s.started_at, "ended_at": s.ended_at,
             "frames": s.frames, "pose_backend": s.pose_backend, "model": s.model_name,
             "repetitions": (s.summary or {}).get("repetitions"),
+            "view": (s.summary or {}).get("view"),
         }
         for s in repo.list_sessions(db, limit, user_id=viewer.user_id)
     ]

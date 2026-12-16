@@ -55,6 +55,10 @@ class StartMessage(BaseModel):
     exercise: Literal["squat", "bench_press", "deadlift"]
     protocol: int = PROTOCOL_VERSION
     camera: Literal["front", "back"] = "back"
+    # Vista de cámara respecto al deportista: "lateral" (de perfil) o
+    # "frontal" (de frente). Sin valor = la vista predeterminada del ejercicio
+    # (clientes anteriores al 2026-12-16).
+    view: Literal["lateral", "frontal"] | None = None
     record: bool = False
     client: ClientInfo = Field(default_factory=ClientInfo)
 

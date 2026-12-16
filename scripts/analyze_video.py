@@ -67,6 +67,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("source", type=Path, help="video (.mp4, .avi, ...) o landmarks.jsonl")
     ap.add_argument("--exercise", required=True, choices=sorted(EXERCISES))
+    ap.add_argument("--view", choices=["lateral", "frontal"],
+                    help="vista de la cámara (por defecto, la predeterminada del ejercicio)")
     ap.add_argument("--out", type=Path, help="carpeta de salida (por defecto: datasets/processed/<nombre>)")
     ap.add_argument("--rotate", type=int, default=0, choices=[0, 90, 180, 270],
                     help="grados horarios para poner el video vertical")
@@ -78,7 +80,7 @@ def main() -> None:
     ap.add_argument("--counter-low", type=float, help="umbral bajo experimental del contador")
     a = ap.parse_args()
 
-    cfg = load_config(a.exercise)
+    cfg = load_config(a.exercise, a.view)
     overrides = {}
     if a.counter_high is not None:
         overrides["high"] = a.counter_high

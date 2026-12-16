@@ -96,7 +96,7 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
         recorder = None
         if start.record and settings.record_landmarks:
             recorder = SessionRecorder(LocalFileStorage(settings.storage_root), session_id, settings.record_frames)
-        session = StreamSession(settings, estimator, create_analyzer(start.exercise), recorder)
+        session = StreamSession(settings, estimator, create_analyzer(start.exercise, view=start.view), recorder)
 
         if account_user_id is None:
             account_user_id = (await asyncio.to_thread(_db_call, repo.get_or_create_local_user)).id
@@ -108,7 +108,8 @@ async def stream(ws: WebSocket, token: str | None = Query(default=None)) -> None
             exercise=start.exercise, pose_backend=info.backend, model_name=info.name,
             model_version=info.version, recording_path=recorder.landmarks_key if recorder else None,
         )
-        log.info("Sesión %s iniciada: %s desde %s (%s)", session_id, start.exercise, c.device_id, ws.client)
+        log.info("Sesión %s iniciada: %s (vista %s) desde %s (%s)", session_id, start.exercise,
+                 session.analyzer.config.view, c.device_id, ws.client)
         await ws.send_json(session.ready_message(session_id))
 
         while True:

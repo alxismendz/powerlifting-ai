@@ -16,6 +16,8 @@
 id: squat
 name: Sentadilla
 recommended_view: lateral
+# Vista de este archivo. La otra vista está en config_frontal.yaml (2026-12-16).
+view: lateral
 
 # Señal usada para segmentar repeticiones (ángulo de rodilla, en grados).
 counter:

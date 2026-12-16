@@ -1,0 +1,121 @@
+# Press de banca, VISTA DE PERFIL (cámara a un lado del banco, nivelada, a la
+# altura del banco, con el brazo cercano y los pies en cuadro). Agregada el
+# 2026-12-16 a pedido del autor. La vista frontal (config.yaml) sigue siendo
+# la predeterminada.
+#
+# De perfil se mide UN brazo (el cercano a la cámara): ángulo del codo, altura
+# del codo y de la barra (muñeca), pausa, inclinación del antebrazo y
+# trayectoria horizontal de la barra. No hay simetría entre brazos.
+#
+# Contador y reglas de bloqueo, profundidad y pausa: MISMOS umbrales borrador
+# que la vista frontal (miden lo mismo, ahora con un brazo). Siguen SIN
+# VALIDAR y no se han probado de perfil con el Redmi 13. Las medidas nuevas de
+# esta vista son de referencia, sin veredicto (threshold: null).
+
+id: bench_press
+name: Press de banca
+view: lateral
+recommended_view: lateral
+
+counter:
+  signal: elbow_angle
+  # EXPERIMENTAL: mismos valores que la vista frontal (borrador de docs/11,
+  # Penn Action). Solo segmenta repeticiones; 90° NO es criterio de profundidad.
+  high: 135
+  low: 90
+  status: experimental
+  rest_high: true
+  min_duration_s: 0.5
+  pre_window_s: 1.0
+  post_window_s: 1.0
+  arm_s: 2.0
+  start_in_rest: true
+
+direction:
+  deadband_per_s: 15.0
+  descending_is_eccentric: true
+
+params:
+  pause_max_wrist_speed: 1.41   # igual que la vista frontal (borrador docs/11, sin validar)
+
+rules:
+  - id: bench_lockout
+    description: Codos bloqueados al final
+    feature: elbow_angle_end
+    comparator: ">="
+    threshold: 137   # mismo umbral borrador que la vista frontal, sin validar de perfil
+    threshold_status: borrador
+    draft_reference: 137
+    draft_reference_note: "p5 de 85 repeticiones de Penn Action (vista frontal del sistema); de perfil se mide un solo brazo"
+    kind: reglamentario
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
+    feedback_fail: "Extiende completamente los codos al final"
+
+  - id: bench_elbow_depth
+    description: Codos al nivel del hombro o por debajo en el punto crítico
+    feature: max_elbow_below_shoulder
+    comparator: ">="
+    threshold: 0.0   # geométrico, mismo que la vista frontal, sin validar de perfil
+    threshold_status: borrador
+    draft_reference: 0.0
+    draft_reference_note: "Geométrico (codo bajo hombro); criterio IPF sin confirmar"
+    kind: reglamentario
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
+    feedback_fail: "Baja más: los codos no llegaron al nivel de los hombros"
+
+  - id: bench_pause
+    description: Pausa inmóvil de la barra en el pecho
+    feature: pause_duration_s
+    comparator: ">="
+    threshold: 0.31   # mismo umbral borrador que la vista frontal, sin validar de perfil
+    threshold_status: borrador
+    draft_reference: 0.31
+    draft_reference_note: "Mínimo detectable (2 intervalos a 6,46 FPS); no es la definición de pausa"
+    kind: reglamentario
+    source: "IPF, edición por definir (referencia NO verificada; v0.2.0 citaba: Reglamento Técnico 2026, sec. 4.2, punto 8)"
+    feedback_fail: "Mantén la barra inmóvil en el pecho antes de empujar"
+
+  - id: bench_lateral_forearm_vertical
+    description: Antebrazo vertical en el punto más bajo (vista de perfil)
+    feature: forearm_inclination_bottom
+    comparator: "<="
+    threshold: null   # referencia sin veredicto: falta calibrar con grabaciones de perfil propias
+    kind: biomecanico
+    source: "Inclinación del antebrazo respecto a la vertical; criterio biomecánico, no reglamentario"
+    feedback_fail: "En el punto bajo, el antebrazo no está vertical (codo adelantado o atrasado)"
+
+  - id: bench_lateral_bar_path
+    description: Recorrido horizontal de la barra (muñeca) durante la repetición
+    feature: bar_horizontal_travel
+    comparator: "<="
+    threshold: null   # referencia sin veredicto
+    kind: biomecanico
+    source: "Trayectoria horizontal de la barra; criterio biomecánico, no reglamentario"
+    feedback_fail: "La barra se desplaza mucho hacia la cabeza o hacia los pies"
+
+  - id: bench_feet_flat
+    description: Pies apoyados en el suelo (subida del pie)
+    feature: max_foot_rise
+    comparator: "<="
+    threshold: null   # referencia sin veredicto
+    kind: reglamentario
+    source: "IPF, edición por definir (referencia NO verificada: pies en contacto con el suelo durante el intento)"
+    feedback_fail: "Mantén los pies apoyados en el suelo"
+
+  - id: bench_feet_still
+    description: Pies quietos durante la repetición (desplazamiento)
+    feature: max_foot_shift
+    comparator: "<="
+    threshold: null   # referencia sin veredicto
+    kind: reglamentario
+    source: "IPF, edición por definir (referencia NO verificada: sin mover los pies durante el intento)"
+    feedback_fail: "No muevas los pies durante la repetición"
+
+  - id: bench_hip_on_bench
+    description: Cadera apoyada en el banco (subida de la cadera)
+    feature: max_hip_rise
+    comparator: "<="
+    threshold: null   # referencia sin veredicto
+    kind: reglamentario
+    source: "IPF, edición por definir (referencia NO verificada: glúteos en contacto con el banco)"
+    feedback_fail: "Mantén la cadera apoyada en el banco"

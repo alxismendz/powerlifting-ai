@@ -11,6 +11,8 @@
 id: deadlift
 name: Peso muerto
 recommended_view: lateral
+# Vista de este archivo. La otra vista está en config_frontal.yaml (2026-12-16).
+view: lateral
 
 counter:
   signal: hip_angle
