@@ -31,6 +31,10 @@ Documentación interactiva: `http://IP:8000/docs`. Con `API_TOKEN` definido, env
  "client": {"device_id": "android-3fa1c2d9", "platform": "android", "app_version": "0.2.0"}}
 ```
 `exercise`: `squat` | `bench_press` | `deadlift`.
+`view` (opcional, desde el 2026-12-16): `lateral` (de perfil) | `frontal` (de frente). Sin `view`
+se usa la vista predeterminada del ejercicio (perfil en sentadilla y peso muerto, frente en press de
+banca), así que los clientes anteriores siguen igual. Una vista desconocida responde `bad_start`.
+Ver `docs/21_vistas_de_camara.md`.
 
 **2. Listo (servidor → teléfono):**
 ```json
@@ -40,7 +44,8 @@ Documentación interactiva: `http://IP:8000/docs`. Con `API_TOKEN` definido, env
 ```
 Campos añadidos después (compatibles con la versión 1; un cliente antiguo los ignora):
 `counter_status` (`desactivado` | `experimental` | `validado`), `counter_arm_s` (espera inicial
-del contador en segundos) y `recommended_view` (texto de la configuración del ejercicio).
+del contador en segundos), `recommended_view` (texto de la configuración del ejercicio) y `view`
+(vista con la que se analiza la sesión; también se guarda en `summary.view`).
 
 **3. Fotograma (binario, teléfono → servidor):**
 ```

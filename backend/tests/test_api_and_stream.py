@@ -60,6 +60,28 @@ def test_stream_end_to_end(client, jpeg_bytes):
     assert d["phone_lost_frames"] == 0 and d["phone_stale_dropped_frames"] == 4
 
 
+def test_stream_with_frontal_view(client, jpeg_bytes):
+    with client.websocket_connect("/ws/v1/stream") as ws:
+        ws.send_json({"type": "start", "exercise": "squat", "view": "frontal",
+                      "client": {"device_id": "test-phone"}})
+        ready = ws.receive_json()
+        assert ready["type"] == "ready" and ready["view"] == "frontal"
+        ws.send_bytes(pack_frame({"seq": 0, "ts": 0, "rotation": 90}, jpeg_bytes))
+        # El esqueleto simulado es de perfil: de frente no hay ángulo de rodilla.
+        assert "knee_angle" not in ws.receive_json()["metrics"]
+        ws.send_json({"type": "stop"})
+        ws.receive_json()
+    sesiones = client.get("/api/v1/sessions").json()
+    assert sesiones[0]["view"] == "frontal"
+    # Sin vista: la predeterminada del ejercicio (clientes anteriores).
+    with client.websocket_connect("/ws/v1/stream") as ws:
+        ws.send_json({"type": "start", "exercise": "bench_press"})
+        assert ws.receive_json()["view"] == "frontal"
+    with client.websocket_connect("/ws/v1/stream") as ws:
+        ws.send_json({"type": "start", "exercise": "squat", "view": "cenital"})
+        assert ws.receive_json()["code"] == "bad_start"
+
+
 def test_bad_start_message(client):
     with client.websocket_connect("/ws/v1/stream") as ws:
         ws.send_json({"type": "start", "exercise": "curl_biceps"})

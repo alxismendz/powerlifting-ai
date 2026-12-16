@@ -11,6 +11,8 @@
 id: bench_press
 name: Press de banca
 recommended_view: por definir (lateral o frontal superior)
+# Vista de este archivo. La otra vista está en config_lateral.yaml (2026-12-16).
+view: frontal
 
 counter:
   signal: elbow_angle

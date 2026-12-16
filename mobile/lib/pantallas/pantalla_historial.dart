@@ -78,7 +78,7 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
               itemBuilder: (context, i) {
                 final s = lista[i];
                 return ListTile(
-                  title: Text(_nombreEjercicio(s.ejercicio)),
+                  title: Text(s.vista == null ? _nombreEjercicio(s.ejercicio) : nombreConVista(s.ejercicio, s.vista)),
                   subtitle: Text('${_fechaCorta(s.inicio)} · ${s.fotogramas} fotogramas · ${s.motorPose}'),
                   trailing: Text(s.repeticiones == null ? '—' : '${s.repeticiones} rep.',
                       style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -123,7 +123,7 @@ class PantallaDetalleSesion extends StatelessWidget {
           return ListView(
               padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
               children: [
-            Text('${_nombreEjercicio(s.ejercicio)} · ${_fechaCorta(s.inicio)}',
+            Text('${s.vista == null ? _nombreEjercicio(s.ejercicio) : nombreConVista(s.ejercicio, s.vista)} · ${_fechaCorta(s.inicio)}',
                 style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             _fila('Fotogramas analizados', '${s.fotogramas}'),
@@ -155,7 +155,7 @@ class PantallaDetalleSesion extends StatelessWidget {
                   '${fmt(tiempos['decode'])} / ${fmt(tiempos['inference'])} / ${fmt(tiempos['analysis'])} ms'),
             ],
             const SizedBox(height: 20),
-            PanelPropuesta(ejercicio: s.ejercicio, repeticiones: s.repeticiones),
+            PanelPropuesta(ejercicio: s.ejercicio, vista: s.vista, repeticiones: s.repeticiones),
             const SizedBox(height: 20),
             Text('Evaluación por repetición', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),

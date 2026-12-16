@@ -29,6 +29,7 @@ String? ladoVisible(Map<String, PuntoRemoto> puntos, List<String> articulaciones
 
 class PintorAngulos extends CustomPainter {
   final String ejercicio;
+  final String? vista;
   final Map<String, PuntoRemoto> puntos;
   final Map<String, double?> metricas;
   final bool espejar;
@@ -37,7 +38,7 @@ class PintorAngulos extends CustomPainter {
   final Map<String, String>? etiquetas;
 
   PintorAngulos(
-      {required this.ejercicio, required this.puntos, required this.metricas, required this.espejar, this.etiquetas});
+      {required this.ejercicio, this.vista, required this.puntos, required this.metricas, required this.espejar, this.etiquetas});
 
   Offset? _p(String nombre, Size s) {
     final p = puntos[nombre];
@@ -47,7 +48,9 @@ class PintorAngulos extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final lista = metricasDe(ejercicio);
+    final lista = metricasDe(ejercicio, vista);
+    // Press de banca de frente: 'elbow_angle' es la media de ambos brazos (sin vértice).
+    final mediaDeBrazos = vistaDe(ejercicio, vista) == 'frontal' && ejercicio == 'bench_press';
     final todas = {for (final m in lista) ...m.articulaciones}.toList();
     final lado = ladoVisible(puntos, todas);
     for (final m in lista) {
@@ -60,8 +63,8 @@ class PintorAngulos extends CustomPainter {
         return '${lado}_$a';
       }
 
-      // En press de banca se dibujan ambos codos; la media no tiene vértice.
-      if (m.clave == 'elbow_angle') continue;
+      // En press de banca de frente se dibujan ambos codos; la media no tiene vértice.
+      if (m.clave == 'elbow_angle' && mediaDeBrazos) continue;
       if (lado == null && !m.clave.endsWith('_left') && !m.clave.endsWith('_right')) continue;
 
       if (m.tipo == TipoMetrica.angulo && m.articulaciones.length == 3) {

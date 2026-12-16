@@ -74,6 +74,7 @@ class StreamSession:
             # quieta en la posición inicial mientras rep_state == "esperando".
             "counter_arm_s": self.analyzer.config.arm_s,
             "recommended_view": self.analyzer.config.recommended_view,
+            "view": self.analyzer.config.view,
         }
 
     def process_frame(self, header: FrameHeader, jpeg: bytes) -> dict[str, Any]:

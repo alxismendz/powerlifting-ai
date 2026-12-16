@@ -19,6 +19,7 @@ import 'pantalla_guia_metricas.dart';
 
 class PantallaResultados extends StatefulWidget {
   final String ejercicio;
+  final String? vista;
   final String nombreEjercicio;
 
   /// Mensaje `summary` del servidor, o `null` si la conexión se interrumpió.
@@ -28,6 +29,7 @@ class PantallaResultados extends StatefulWidget {
   const PantallaResultados({
     super.key,
     required this.ejercicio,
+    this.vista,
     required this.nombreEjercicio,
     required this.resumen,
     required this.registro,
@@ -38,7 +40,7 @@ class PantallaResultados extends StatefulWidget {
 }
 
 class _PantallaResultadosState extends State<PantallaResultados> {
-  late final List<InfoMetrica> _metricas = metricasDe(widget.ejercicio);
+  late final List<InfoMetrica> _metricas = metricasDe(widget.ejercicio, widget.vista);
   late String _seleccionada = _metricas.isEmpty ? '' : _metricas.first.clave;
 
   List<RepeticionRegistrada> get _repeticiones => (widget.resumen?['reps'] as List<dynamic>? ?? [])
@@ -62,7 +64,7 @@ class _PantallaResultadosState extends State<PantallaResultados> {
         if (t0 != null && rep.inicioT != null && rep.finT != null)
           IntervaloGrafica(rep.inicioT! - t0, rep.finT! - t0, 'R${rep.indice}'),
     ];
-    final info = infoMetrica(widget.ejercicio, _seleccionada);
+    final info = infoMetrica(widget.ejercicio, _seleccionada, widget.vista);
     final inferior = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
@@ -73,7 +75,7 @@ class _PantallaResultadosState extends State<PantallaResultados> {
             tooltip: 'Cómo leer el análisis',
             icon: const Icon(Icons.help_outline),
             onPressed: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => PantallaGuiaMetricas(ejercicioInicial: widget.ejercicio))),
+                .push(MaterialPageRoute(builder: (_) => PantallaGuiaMetricas(ejercicioInicial: widget.ejercicio, vistaInicial: widget.vista))),
           ),
         ],
       ),
@@ -104,7 +106,7 @@ class _PantallaResultadosState extends State<PantallaResultados> {
               'aún no están validados con deportistas. Revisa que el número de repeticiones coincida con lo '
               'que hiciste.'),
         const SizedBox(height: 18),
-        PanelPropuesta(ejercicio: widget.ejercicio, repeticiones: reps, registro: reg),
+        PanelPropuesta(ejercicio: widget.ejercicio, vista: widget.vista, repeticiones: reps, registro: reg),
         const SizedBox(height: 18),
         const _Titulo('Evolución del movimiento', 'Cada variable a lo largo de la sesión.'),
         Wrap(spacing: 6, runSpacing: 6, children: [

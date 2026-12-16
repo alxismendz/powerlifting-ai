@@ -14,6 +14,15 @@ from typing import Any
 
 EJERCICIOS = {"squat": "Sentadilla", "bench_press": "Press de banca", "deadlift": "Peso muerto"}
 SENAL = {"squat": "knee_angle", "bench_press": "elbow_angle", "deadlift": "hip_angle"}
+# Vistas de cámara (2026-12-16): vista predeterminada y señal del contador de la otra vista.
+VISTA_PREDETERMINADA = {"squat": "lateral", "bench_press": "frontal", "deadlift": "lateral"}
+NOMBRE_VISTA = {"lateral": "de perfil", "frontal": "de frente"}
+SENAL_VISTA = {("squat", "frontal"): "hip_height", ("deadlift", "frontal"): "hip_height",
+               ("bench_press", "lateral"): "elbow_angle"}
+
+
+def senal_de(ejercicio: str, vista: str | None = None) -> str:
+    return SENAL_VISTA.get((ejercicio, vista or ""), SENAL.get(ejercicio, "knee_angle"))
 
 
 def _json(v: Any) -> Any:
@@ -78,8 +87,16 @@ class Sesion:
         return self.fin is None
 
     @property
+    def vista(self) -> str:
+        """Vista de la cámara guardada en el resumen (sesiones antiguas: la predeterminada)."""
+        return self.resumen.get("view") or VISTA_PREDETERMINADA.get(self.ejercicio, "")
+
+    @property
     def nombre_ejercicio(self) -> str:
-        return EJERCICIOS.get(self.ejercicio, self.ejercicio)
+        nombre = EJERCICIOS.get(self.ejercicio, self.ejercicio)
+        if self.vista and self.vista != VISTA_PREDETERMINADA.get(self.ejercicio):
+            nombre += f" ({NOMBRE_VISTA.get(self.vista, self.vista)})"
+        return nombre
 
     @property
     def duracion_s(self) -> float | None:
@@ -218,14 +235,15 @@ class BaseDatos:
         }
 
 
-def senal_grabada(datasets: Path, ruta_relativa: str | None, ejercicio: str) -> list[tuple[float, float]]:
+def senal_grabada(datasets: Path, ruta_relativa: str | None, ejercicio: str,
+                  vista: str | None = None) -> list[tuple[float, float]]:
     """(t en s desde el inicio, valor) de la señal del contador guardada en ``landmarks.jsonl``."""
     if not ruta_relativa:
         return []
     f = Path(datasets) / ruta_relativa
     if not f.exists():
         return []
-    clave = SENAL.get(ejercicio, "knee_angle")
+    clave = senal_de(ejercicio, vista)
     out, t0 = [], None
     for linea in f.read_text(encoding="utf-8").splitlines():
         if not linea.strip():

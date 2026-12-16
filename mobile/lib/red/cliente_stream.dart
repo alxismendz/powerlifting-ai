@@ -34,7 +34,10 @@ class ClienteStream extends ChangeNotifier {
   static const Duration tiempoMaximoRespuesta = Duration(seconds: 2);
   static const int maximoReintentos = 5;
 
-  ClienteStream({required this.ajustes, required this.ejercicio, required this.camara});
+  /// Vista de la cámara ('lateral' o 'frontal'); null = la predeterminada.
+  final String? vista;
+
+  ClienteStream({required this.ajustes, required this.ejercicio, required this.camara, this.vista});
 
   /// Fotogramas enviados sin respuesta que se permiten a la vez.
   int get maximoEnVuelo => ajustes.seguro ? 3 : 1;
@@ -90,6 +93,7 @@ class ClienteStream extends ChangeNotifier {
         'type': 'start',
         'protocol': versionProtocolo,
         'exercise': ejercicio,
+        if (vista != null) 'view': vista,
         'camera': camara,
         'record': ajustes.grabarLandmarks,
         'client': {

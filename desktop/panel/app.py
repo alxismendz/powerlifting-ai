@@ -21,7 +21,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
 from . import progreso
-from .datos import EJERCICIOS, SENAL, BaseDatos, hora_local, inicio_grabacion, senal_grabada
+from .datos import EJERCICIOS, BaseDatos, hora_local, inicio_grabacion, senal_de, senal_grabada
 from .sistema import MonitorRecursos, conexiones, consultar_json, plan_energia
 
 FONDO, SUPERFICIE, ELEVADA = "#101827", "#1D2A3C", "#263449"
@@ -493,7 +493,7 @@ class Panel(tk.Tk):
         self._grafico_sesion(s, reps)
 
     def _grafico_sesion(self, s, reps) -> None:
-        serie = senal_grabada(self.datasets, s.grabacion, s.ejercicio)
+        serie = senal_grabada(self.datasets, s.grabacion, s.ejercicio, s.vista)
         if not serie:
             self._grafico_vacio(self.ax_ses, self.canvas_ses,
                                 "Sin puntos grabados en esta sesión" if not s.grabacion else "No se encontró la grabación")
@@ -506,8 +506,11 @@ class Panel(tk.Tk):
         for r in reps:
             mal = any(g.get("status") == "no_cumple" for g in r["reglas"])
             ax.axvspan(r["inicio"] - t0, r["fin"] - t0, color=ERROR if mal else AZUL, alpha=0.18)
-        nombre = {"knee_angle": "rodilla", "elbow_angle": "codo", "hip_angle": "cadera"}[SENAL.get(s.ejercicio, "knee_angle")]
-        ax.set_title(f"Ángulo de {nombre} (°) · zonas = repeticiones (rojo: algún no cumple)", color=SECUNDARIO, fontsize=9)
+        senal = senal_de(s.ejercicio, s.vista)
+        titulo = {"knee_angle": "Ángulo de rodilla (°)", "elbow_angle": "Ángulo de codo (°)",
+                  "hip_angle": "Ángulo de cadera (°)",
+                  "hip_height": "Altura de la cadera (longitudes de pierna)"}.get(senal, senal)
+        ax.set_title(f"{titulo} · zonas = repeticiones (rojo: algún no cumple)", color=SECUNDARIO, fontsize=9)
         ax.set_xlabel("segundos", color=SECUNDARIO)
         self.fig_ses.tight_layout()
         self.canvas_ses.draw_idle()

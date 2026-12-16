@@ -13,8 +13,12 @@ import '../visualizacion/pintor_angulos.dart';
 /// Texto de alcance que se repite en resultados e historial.
 const List<String> limitacionesSistema = [
   'Las medidas salen de una sola cámara 2D: un ángulo fuera del plano de la '
-      'cámara se ve más pequeño o más grande de lo real. Se recomienda vista lateral '
-      'y cámara nivelada.',
+      'cámara se ve más pequeño o más grande de lo real. Usa la cámara nivelada. '
+      'De perfil no se ve si las rodillas van hacia dentro; de frente no se ve la '
+      'flexión de rodilla ni de cadera (por eso cada vista mide cosas distintas).',
+  'Las vistas nuevas (sentadilla y peso muerto de frente, press de banca de '
+      'perfil) son experimentales: su contador no está calibrado y sus medidas '
+      'nuevas todavía no juzgan.',
   'Los puntos son centros articulares estimados por el modelo de pose, no '
       'referencias anatómicas exactas (p. ej. el pliegue de la cadera).',
   'Mientras un umbral no esté calibrado y validado, la regla aparece como '
@@ -46,6 +50,29 @@ final Map<String, Map<String, PuntoRemoto>> _posesDiagrama = {
     'right_heel': (0.44, 0.92),
     'right_foot_index': (0.62, 0.92),
   }),
+  // Vistas agregadas el 2026-12-16 (clave `ejercicio:vista`).
+  'squat:frontal': _pose({
+    'right_shoulder': (0.34, 0.22), 'left_shoulder': (0.66, 0.22),
+    'right_hip': (0.40, 0.55), 'left_hip': (0.60, 0.55),
+    'right_knee': (0.31, 0.70), 'left_knee': (0.62, 0.70),
+    'right_ankle': (0.33, 0.90), 'left_ankle': (0.67, 0.90),
+  }),
+  'deadlift:frontal': _pose({
+    'right_shoulder': (0.36, 0.28), 'left_shoulder': (0.64, 0.28),
+    'right_elbow': (0.34, 0.44), 'left_elbow': (0.66, 0.44),
+    'right_wrist': (0.33, 0.60), 'left_wrist': (0.67, 0.61),
+    'right_hip': (0.42, 0.50), 'left_hip': (0.58, 0.50),
+    'right_knee': (0.38, 0.70), 'left_knee': (0.60, 0.70),
+    'right_ankle': (0.38, 0.90), 'left_ankle': (0.62, 0.90),
+  }),
+  'bench_press:lateral': _pose({
+    'right_shoulder': (0.28, 0.56),
+    'right_elbow': (0.36, 0.72),
+    'right_wrist': (0.37, 0.40),
+    'right_hip': (0.62, 0.58),
+    'right_knee': (0.78, 0.46),
+    'right_ankle': (0.84, 0.78),
+  }),
   'bench_press': _pose({
     'left_shoulder': (0.36, 0.52),
     'left_elbow': (0.16, 0.66),
@@ -57,6 +84,10 @@ final Map<String, Map<String, PuntoRemoto>> _posesDiagrama = {
 };
 
 const List<List<String>> _conexionesDiagrama = [
+  ['left_shoulder', 'left_hip'],
+  ['left_hip', 'left_knee'],
+  ['left_knee', 'left_ankle'],
+  ['left_hip', 'right_hip'],
   ['right_shoulder', 'right_hip'],
   ['right_hip', 'right_knee'],
   ['right_knee', 'right_ankle'],
@@ -70,21 +101,24 @@ const List<List<String>> _conexionesDiagrama = [
 
 class DiagramaEjercicio extends StatelessWidget {
   final String ejercicio;
-  const DiagramaEjercicio({super.key, required this.ejercicio});
+  final String? vista;
+  const DiagramaEjercicio({super.key, required this.ejercicio, this.vista});
 
   @override
   Widget build(BuildContext context) {
-    final puntos = _posesDiagrama[ejercicio] ?? const {};
-    final etiquetas = {for (final m in metricasDe(ejercicio)) m.clave: m.nombreCorto};
+    final clave = claveCatalogo(ejercicio, vista);
+    final puntos = _posesDiagrama[clave] ?? _posesDiagrama[ejercicio] ?? const {};
+    final etiquetas = {for (final m in metricasDe(ejercicio, vista)) m.clave: m.nombreCorto};
     return AspectRatio(
       aspectRatio: 1,
       child: Container(
         decoration: BoxDecoration(color: fondoOscuro, borderRadius: BorderRadius.circular(14)),
         child: Stack(fit: StackFit.expand, children: [
-          CustomPaint(painter: _PintorFigura(puntos, ejercicio)),
+          CustomPaint(painter: _PintorFigura(puntos, clave)),
           CustomPaint(
             painter: PintorAngulos(
               ejercicio: ejercicio,
+              vista: vista,
               puntos: puntos,
               metricas: const {},
               espejar: false,
@@ -168,7 +202,8 @@ class _PintorFigura extends CustomPainter {
 
 class PantallaGuiaMetricas extends StatefulWidget {
   final String ejercicioInicial;
-  const PantallaGuiaMetricas({super.key, this.ejercicioInicial = 'squat'});
+  final String? vistaInicial;
+  const PantallaGuiaMetricas({super.key, this.ejercicioInicial = 'squat', this.vistaInicial});
 
   @override
   State<PantallaGuiaMetricas> createState() => _PantallaGuiaMetricasState();
@@ -176,6 +211,11 @@ class PantallaGuiaMetricas extends StatefulWidget {
 
 class _PantallaGuiaMetricasState extends State<PantallaGuiaMetricas> {
   late String _ejercicio = widget.ejercicioInicial;
+  late final Map<String, String> _vistas = {
+    ...vistaPredeterminada,
+    if (widget.vistaInicial != null) widget.ejercicioInicial: widget.vistaInicial!,
+  };
+  String get _vista => vistaDe(_ejercicio, _vistas[_ejercicio]);
 
   @override
   Widget build(BuildContext context) {
@@ -191,12 +231,21 @@ class _PantallaGuiaMetricasState extends State<PantallaGuiaMetricas> {
           showSelectedIcon: false,
           onSelectionChanged: (s) => setState(() => _ejercicio = s.first),
         ),
+        const SizedBox(height: 8),
+        SegmentedButton<String>(
+          segments: [
+            for (final v in vistasDisponibles.entries) ButtonSegment(value: v.key, label: Text(v.value)),
+          ],
+          selected: {_vista},
+          showSelectedIcon: false,
+          onSelectionChanged: (s) => setState(() => _vistas[_ejercicio] = s.first),
+        ),
         const SizedBox(height: 14),
-        DiagramaEjercicio(ejercicio: _ejercicio),
+        DiagramaEjercicio(ejercicio: _ejercicio, vista: _vista),
         const SizedBox(height: 16),
         Text('Variables que mide el sistema', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 6),
-        for (final m in metricasDe(_ejercicio))
+        for (final m in metricasDe(_ejercicio, _vista))
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

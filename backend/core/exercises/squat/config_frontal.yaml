@@ -1,0 +1,95 @@
+# Sentadilla, VISTA FRONTAL (cámara delante, nivelada, a la altura de la
+# cadera, con todo el cuerpo en cuadro). Agregada el 2026-12-16 a pedido del
+# autor. La vista de perfil (config.yaml) sigue siendo la predeterminada.
+#
+# TODO ES EXPERIMENTAL: no hay grabaciones frontales propias ni datasets
+# frontales calibrados. Por eso las reglas de esta vista son MEDIDAS DE
+# REFERENCIA SIN VEREDICTO (threshold: null): se calculan y se muestran, pero
+# no se juzga nada hasta calibrarlas con grabaciones propias de frente.
+#
+# De frente NO se puede medir la flexión de rodilla ni de cadera (el muslo
+# apunta a la cámara), por eso no hay reglas de bloqueo de rodillas aquí: para
+# eso usar la vista de perfil.
+
+id: squat
+name: Sentadilla
+view: frontal
+recommended_view: frontal
+
+counter:
+  # Altura de la cadera sobre los tobillos en longitudes de pierna
+  # (rodilla-tobillo). De pie vale ~2.
+  signal: hip_height
+  # EXPERIMENTAL, SIN CALIBRAR (2026-12-16). Derivación geométrica, no
+  # medida: con muslo ≈ pierna, de pie ≈ 2,0; con la rodilla a ~140° (umbral
+  # bajo de la vista de perfil) ≈ 1,87; en paralelo ≈ 1,1. Se dejó margen
+  # frente al ruido y frente a personas con muslo más corto en la imagen
+  # (de pie ≈ 1,9): solo segmenta repeticiones, no es criterio de profundidad.
+  high: 1.80
+  low: 1.60
+  status: experimental
+  rest_high: true
+  min_duration_s: 0.5
+  pre_window_s: 1.0
+  post_window_s: 1.0
+  # Misma espera inicial que de perfil (docs/12): 2 s de pie antes de armar.
+  arm_s: 2.0
+
+direction:
+  deadband_per_s: 0.15  # longitudes de pierna/s; por debajo se considera "estable" (ruido)
+  descending_is_eccentric: true
+
+rules:
+  - id: squat_frontal_knee_valgus
+    description: Rodillas alineadas con los pies (sin irse hacia dentro), vista frontal
+    feature: max_knee_valgus
+    comparator: "<="
+    threshold: null   # referencia sin veredicto: falta calibrar con grabaciones frontales propias
+    kind: biomecanico
+    source: "Ángulo de proyección en el plano frontal (FPPA); criterio biomecánico, no reglamentario"
+    feedback_fail: "Las rodillas se van hacia dentro: empújalas hacia fuera, en línea con los pies"
+
+  - id: squat_frontal_knee_width
+    description: Separación de rodillas respecto a la de tobillos (mínimo de la repetición)
+    feature: min_knee_width_ratio
+    comparator: ">="
+    threshold: null   # referencia sin veredicto
+    kind: biomecanico
+    source: "Separación rodillas/tobillos en el plano frontal; criterio biomecánico, no reglamentario"
+    feedback_fail: "Las rodillas se juntan más que los pies"
+
+  - id: squat_frontal_shoulder_tilt
+    description: Hombros (barra) nivelados durante la repetición
+    feature: max_shoulder_tilt
+    comparator: "<="
+    threshold: null   # referencia sin veredicto
+    kind: biomecanico
+    source: "Inclinación lateral de la línea de hombros; criterio biomecánico, no reglamentario"
+    feedback_fail: "La barra se inclina hacia un lado"
+
+  - id: squat_frontal_hip_tilt
+    description: Cadera nivelada durante la repetición
+    feature: max_hip_tilt
+    comparator: "<="
+    threshold: null   # referencia sin veredicto
+    kind: biomecanico
+    source: "Inclinación lateral de la línea de cadera; criterio biomecánico, no reglamentario"
+    feedback_fail: "La cadera se inclina hacia un lado"
+
+  - id: squat_frontal_hip_shift
+    description: Cadera centrada sobre los pies (sin desplazarse hacia un lado)
+    feature: max_hip_shift
+    comparator: "<="
+    threshold: null   # referencia sin veredicto
+    kind: biomecanico
+    source: "Desplazamiento lateral de la cadera; criterio biomecánico, no reglamentario"
+    feedback_fail: "La cadera se desplaza hacia un lado"
+
+  - id: squat_frontal_depth
+    description: Cadera por debajo de la rodilla, vista frontal (aproximación)
+    feature: max_depth_offset
+    comparator: ">"
+    threshold: null   # referencia sin veredicto; de perfil la medida es más fiable
+    kind: reglamentario
+    source: "IPF, edición por definir (referencia NO verificada). De frente es solo una aproximación"
+    feedback_fail: "Falta profundidad: la cadera no bajó del nivel de la rodilla"

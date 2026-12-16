@@ -14,13 +14,15 @@ Map<String, PuntoRemoto> _torso({required double anchoHombros}) => {
       'right_hip': const PuntoRemoto(0.52, 0.6, 0.9, false),
     };
 
-Widget _panel(String ejercicio, ResultadoPose r, {double espera = 0, MonitorVista? vista}) => MaterialApp(
+Widget _panel(String ejercicio, ResultadoPose r, {double espera = 0, MonitorVista? vista, String? elegida}) =>
+    MaterialApp(
       theme: ThemeData.dark(),
       home: Scaffold(
         body: Align(
           alignment: Alignment.bottomCenter,
           child: PanelEnVivo(
               ejercicio: ejercicio,
+              vistaElegida: elegida,
               resultado: r,
               registro: RegistroSesion(),
               estadoConteo: 'experimental',
@@ -76,6 +78,16 @@ void main() {
     expect(find.textContaining('no parece estar de perfil'), findsOneWidget);
     await t.pumpWidget(_panel('bench_press', _resultado('reposo'), vista: m));
     expect(find.textContaining('no parece estar de perfil'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('vista de frente elegida: avisa si la cámara está de perfil', (t) async {
+    final perfil = MonitorVista(minimoMuestras: 1)..agregar(0, 0.15);
+    await t.pumpWidget(_panel('squat', _resultado('reposo'), vista: perfil, elegida: 'frontal'));
+    expect(find.textContaining('no parece estar de frente'), findsOneWidget);
+    final frente = MonitorVista(minimoMuestras: 1)..agregar(0, 0.9);
+    await t.pumpWidget(_panel('deadlift', _resultado('reposo'), vista: frente, elegida: 'frontal'));
+    expect(find.textContaining('no parece estar'), findsNothing);
     expect(t.takeException(), isNull);
   });
 }

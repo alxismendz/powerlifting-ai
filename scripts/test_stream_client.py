@@ -50,8 +50,11 @@ async def run(a: argparse.Namespace) -> None:
         if not cap.isOpened():
             raise SystemExit("No se pudo abrir la cámara o el video. Use --synthetic para probar sin cámara.")
     async with websockets.connect(url, max_size=2**22) as ws:
-        await ws.send(json.dumps({"type": "start", "exercise": a.exercise,
-                                  "client": {"device_id": "pc-test", "platform": "windows"}}))
+        start = {"type": "start", "exercise": a.exercise,
+                 "client": {"device_id": "pc-test", "platform": "windows"}}
+        if a.view:
+            start["view"] = a.view
+        await ws.send(json.dumps(start))
         ready = json.loads(await ws.recv())
         print("Servidor:", ready)
         if ready.get("type") != "ready":
@@ -100,6 +103,7 @@ def main() -> None:
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--token", default="")
     p.add_argument("--exercise", default="squat", choices=["squat", "bench_press", "deadlift"])
+    p.add_argument("--view", choices=["lateral", "frontal"], help="vista de la cámara")
     p.add_argument("--video", help="Archivo de video en lugar de la cámara web")
     p.add_argument("--synthetic", action="store_true", help="Imágenes vacías (útil con POSE_BACKEND=fake)")
     p.add_argument("--frames", type=int, default=600)

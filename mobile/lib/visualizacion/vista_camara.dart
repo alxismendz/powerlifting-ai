@@ -66,6 +66,27 @@ class MonitorVista {
   }
 }
 
+/// Aviso si la cámara no parece estar en la vista elegida, o `null`.
+///
+/// Solo en sentadilla y peso muerto (de pie). En press de banca la persona
+/// está acostada y la relación `r` no distingue las vistas, así que no se avisa.
+String? avisoVista(String ejercicio, String vista, MonitorVista monitor) {
+  if (!ejerciciosVistaLateral.contains(ejercicio)) return null;
+  final r = monitor.mediana;
+  final estado = monitor.estado;
+  if (r == null) return null;
+  final limite = limiteVistaLateral.toStringAsFixed(2);
+  if (vista == 'lateral' && estado == EstadoVista.noLateral) {
+    return 'La cámara no parece estar de perfil (r = ${r.toStringAsFixed(2)} > $limite, límite provisional). '
+        'Colócala a un lado de la persona para verla de perfil, o elige la vista "De frente".';
+  }
+  if (vista == 'frontal' && estado == EstadoVista.lateral) {
+    return 'La cámara no parece estar de frente (r = ${r.toStringAsFixed(2)} ≤ $limite, límite provisional). '
+        'Colócala delante de la persona, o elige la vista "De perfil".';
+  }
+  return null;
+}
+
 /// Posición inicial que espera el contador, por ejercicio.
 const Map<String, String> posicionInicial = {
   'squat': 'de pie con las rodillas extendidas',
