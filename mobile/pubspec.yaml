@@ -5,7 +5,7 @@ description: >
   las variables y la retroalimentación técnica. Conserva un modo local con
   Google ML Kit que funciona sin servidor.
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: '>=3.3.0 <4.0.0'

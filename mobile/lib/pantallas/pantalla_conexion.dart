@@ -10,6 +10,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../actualizacion/aviso_actualizacion.dart';
 import '../config/ajustes_conexion.dart';
 import '../cuenta/cliente_cuenta.dart';
 import '../cuenta/sesion_cuenta.dart';
@@ -60,6 +61,10 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Al abrir la app: si hay una versión nueva publicada, ofrece actualizar.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) buscarYAvisarActualizacion(context);
+    });
     _cuenta.cargar().catchError((_) {}).whenComplete(() {
       if (mounted) setState(() {});
     });
@@ -173,6 +178,11 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Buscar actualizaciones',
+            icon: const Icon(Icons.system_update),
+            onPressed: () => buscarYAvisarActualizacion(context, avisarSiAlDia: true),
+          ),
           IconButton(
             tooltip: 'Ajustes de captura',
             icon: const Icon(Icons.tune),

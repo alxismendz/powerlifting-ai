@@ -15,7 +15,9 @@ import java.util.concurrent.Executors
  * Actividad principal. Además de Flutter, expone el canal
  * "powerlifting_ai/imagen" para convertir fotogramas de la cámara
  * (NV21 o YUV_420_888 de 3 planos) a JPEG con el compresor nativo de
- * Android, en un hilo aparte para no bloquear la interfaz.
+ * Android, en un hilo aparte para no bloquear la interfaz, y el canal
+ * "powerlifting_ai/actualizacion" (ver ActualizadorApk) para actualizar la
+ * app desde la propia app.
  */
 class MainActivity : FlutterActivity() {
     private val canal = "powerlifting_ai/imagen"
@@ -24,6 +26,8 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "powerlifting_ai/actualizacion")
+            .setMethodCallHandler(ActualizadorApk(this))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, canal).setMethodCallHandler { call, result ->
             if (call.method != "aJpeg") {
                 result.notImplemented()
