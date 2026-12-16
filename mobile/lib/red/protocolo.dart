@@ -15,6 +15,29 @@ const Map<String, String> ejerciciosDisponibles = {
   'deadlift': 'Peso muerto',
 };
 
+/// Vistas de la cámara respecto al deportista (campo `view` del mensaje
+/// `start`, 2026-12-16): identificador del servidor -> nombre visible.
+const Map<String, String> vistasDisponibles = {
+  'lateral': 'De perfil',
+  'frontal': 'De frente',
+};
+
+/// Vista que usa el servidor si el cliente no envía ninguna (la de siempre).
+const Map<String, String> vistaPredeterminada = {
+  'squat': 'lateral',
+  'bench_press': 'frontal',
+  'deadlift': 'lateral',
+};
+
+String vistaDe(String ejercicio, String? vista) => vista ?? vistaPredeterminada[ejercicio] ?? 'lateral';
+
+/// Nombre del ejercicio con la vista, p. ej. "Sentadilla · De frente".
+String nombreConVista(String ejercicio, String? vista) {
+  final n = ejerciciosDisponibles[ejercicio] ?? ejercicio;
+  final v = vistasDisponibles[vistaDe(ejercicio, vista)];
+  return v == null ? n : '$n · $v';
+}
+
 /// Empaqueta un fotograma: [4 bytes longitud][encabezado JSON][JPEG].
 Uint8List empaquetarFotograma({
   required int seq,

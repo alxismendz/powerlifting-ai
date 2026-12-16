@@ -170,3 +170,22 @@ def test_progreso_lee_la_base_y_exporta(base, tmp_path):
     nombres = {a.name for a in archivos}
     assert {"progreso_squat.png", "sesiones_squat.csv", "resumen.txt"} <= nombres
     assert all(a.stat().st_size > 0 for a in archivos)
+
+
+def test_vista_de_la_sesion_en_el_nombre_y_la_senal(tmp_path):
+    """Vistas de cámara (2026-12-16): la vista nueva se nombra y su señal se grafica."""
+    from desktop.panel.datos import Sesion, senal_de
+
+    def ses(ejercicio, resumen):
+        return Sesion(id="x", ejercicio=ejercicio, inicio=None, fin=None, fotogramas=0, dispositivo="",
+                      usuario="", repeticiones=None, conteo="", fps=None, deteccion=None, jpeg_ms=None,
+                      ida_vuelta_ms=None, servidor_ms=None, no_cumple=0, grabacion=None, resumen=resumen)
+
+    assert ses("squat", {}).nombre_ejercicio == "Sentadilla"  # sesiones antiguas: sin vista
+    assert ses("squat", {"view": "lateral"}).nombre_ejercicio == "Sentadilla"
+    assert ses("squat", {"view": "frontal"}).nombre_ejercicio == "Sentadilla (de frente)"
+    assert ses("bench_press", {"view": "lateral"}).vista == "lateral"
+    assert senal_de("deadlift", "frontal") == "hip_height" and senal_de("deadlift", "lateral") == "hip_angle"
+    f = tmp_path / "landmarks.jsonl"
+    f.write_text(json.dumps({"t": 1.0, "metrics": {"hip_height": 2.0}}) + "\n", encoding="utf-8")
+    assert senal_grabada(tmp_path, "landmarks.jsonl", "squat", "frontal") == [(0.0, 2.0)]

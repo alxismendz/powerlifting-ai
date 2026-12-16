@@ -10,6 +10,9 @@ class SesionResumida {
   final int? repeticiones;
   final String motorPose;
 
+  /// Vista de la cámara ('lateral' o 'frontal'); null en sesiones antiguas.
+  final String? vista;
+
   const SesionResumida({
     required this.id,
     required this.ejercicio,
@@ -17,6 +20,7 @@ class SesionResumida {
     required this.fotogramas,
     required this.repeticiones,
     required this.motorPose,
+    this.vista,
   });
 
   factory SesionResumida.desdeJson(Map<String, dynamic> j) => SesionResumida(
@@ -26,6 +30,7 @@ class SesionResumida {
         fotogramas: (j['frames'] as num?)?.toInt() ?? 0,
         repeticiones: (j['repetitions'] as num?)?.toInt(),
         motorPose: j['pose_backend'] as String? ?? '',
+        vista: j['view'] as String?,
       );
 }
 
@@ -126,7 +131,11 @@ class SesionDetallada {
     this.estadoConteo = '',
     required this.diagnostico,
     required this.repeticiones,
+    this.vista,
   });
+
+  /// Vista de la cámara ('lateral' o 'frontal'); null en sesiones antiguas.
+  final String? vista;
 
   factory SesionDetallada.desdeJson(Map<String, dynamic> j) {
     final resumen = j['summary'] as Map<String, dynamic>? ?? {};
@@ -139,6 +148,7 @@ class SesionDetallada {
       tasaDeteccion: (resumen['detection_rate'] as num?)?.toDouble(),
       conteoActivo: resumen['counter_enabled'] as bool? ?? false,
       estadoConteo: resumen['counter_status'] as String? ?? '',
+      vista: resumen['view'] as String?,
       diagnostico: resumen['diagnostics'] as Map<String, dynamic>? ?? {},
       repeticiones: (j['repetitions'] as List<dynamic>? ?? [])
           .map((r) => RepeticionRegistrada.desdeJson(r as Map<String, dynamic>))

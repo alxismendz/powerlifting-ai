@@ -22,14 +22,15 @@ const Map<TipoObservacion, (IconData, Color, String)> _estilo = {
 
 class PanelPropuesta extends StatelessWidget {
   final String ejercicio;
+  final String? vista;
   final List<RepeticionRegistrada> repeticiones;
   final RegistroSesion? registro;
 
-  const PanelPropuesta({super.key, required this.ejercicio, required this.repeticiones, this.registro});
+  const PanelPropuesta({super.key, required this.ejercicio, this.vista, required this.repeticiones, this.registro});
 
   @override
   Widget build(BuildContext context) {
-    final obs = generarPropuesta(ejercicio: ejercicio, repeticiones: repeticiones, registro: registro);
+    final obs = generarPropuesta(ejercicio: ejercicio, vista: vista, repeticiones: repeticiones, registro: registro);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Text('Propuesta para mejorar la técnica', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
       const SizedBox(height: 2),

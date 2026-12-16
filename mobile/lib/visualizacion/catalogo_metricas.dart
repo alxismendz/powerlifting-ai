@@ -9,6 +9,8 @@
 /// `features.py`.
 library;
 
+import '../red/protocolo.dart';
+
 enum TipoMetrica {
   /// Ángulo articular en el vértice de tres puntos (0-180°).
   angulo,
@@ -239,18 +241,166 @@ const _codoHombro = InfoMetrica(
       'no detecta el contacto real de la barra con el pecho.',
 );
 
+// --- Vista frontal (sentadilla y peso muerto, 2026-12-16) -------------------
+
+const _alturaCadera = InfoMetrica(
+  clave: 'hip_height',
+  nombre: 'Altura de la cadera',
+  nombreCorto: 'Cadera',
+  unidad: '',
+  tipo: TipoMetrica.porcentaje,
+  minimo: 0,
+  maximo: 2.5,
+  decimales: 2,
+  descripcion: 'Altura del centro de la cadera sobre los tobillos, en longitudes de '
+      'pierna (rodilla–tobillo). De pie vale cerca de 2 y baja al flexionar. Es la '
+      'señal del contador en la vista de frente, donde no se ve la flexión de rodilla.',
+);
+
+const _rodillaFrontalIzq = InfoMetrica(
+  clave: 'knee_frontal_angle_left',
+  nombre: 'Rodilla izquierda vista de frente',
+  nombreCorto: 'Rodilla izq.',
+  unidad: '°',
+  tipo: TipoMetrica.angulo,
+  minimo: 90,
+  maximo: 180,
+  articulaciones: ['hip', 'knee', 'ankle'],
+  descripcion: 'Ángulo cadera–rodilla–tobillo de la pierna izquierda visto de frente. '
+      '180° = cadera, rodilla y tobillo alineados; menos indica que la rodilla se '
+      'sale de esa línea (hacia dentro o hacia fuera). No es la flexión de la rodilla.',
+);
+
+const _rodillaFrontalDer = InfoMetrica(
+  clave: 'knee_frontal_angle_right',
+  nombre: 'Rodilla derecha vista de frente',
+  nombreCorto: 'Rodilla der.',
+  unidad: '°',
+  tipo: TipoMetrica.angulo,
+  minimo: 90,
+  maximo: 180,
+  articulaciones: ['hip', 'knee', 'ankle'],
+  descripcion: 'Ángulo cadera–rodilla–tobillo de la pierna derecha visto de frente. '
+      '180° = alineados. No es la flexión de la rodilla.',
+);
+
+const _rodillaAdentro = InfoMetrica(
+  clave: 'knee_valgus',
+  nombre: 'Rodilla hacia dentro (la peor)',
+  nombreCorto: 'Rodillas',
+  unidad: '°',
+  tipo: TipoMetrica.bipolar,
+  minimo: -30,
+  maximo: 30,
+  decimales: 0,
+  positivo: 'hacia dentro',
+  negativo: 'hacia fuera',
+  descripcion: 'Ángulo de proyección en el plano frontal: cuánto se sale la rodilla de '
+      'la recta cadera–tobillo. Positivo = hacia dentro (hacia la otra pierna). Se '
+      'muestra la rodilla que más se desvía. Aproximación 2D.',
+);
+
+InfoMetrica _inclinacionLateral(String clave, String nombre, String corto, String que) => InfoMetrica(
+      clave: clave,
+      nombre: nombre,
+      nombreCorto: corto,
+      unidad: '°',
+      tipo: TipoMetrica.inclinacion,
+      minimo: 0,
+      maximo: 30,
+      decimales: 1,
+      descripcion: 'Inclinación de la línea entre $que respecto a la horizontal (0° = '
+          'nivelada). Solo es válida con la cámara nivelada. El eje llega a 30°.',
+    );
+
+final InfoMetrica _inclinacionHombros =
+    _inclinacionLateral('shoulder_tilt', 'Inclinación de los hombros', 'Hombros', 'ambos hombros');
+final InfoMetrica _inclinacionCadera =
+    _inclinacionLateral('hip_tilt', 'Inclinación de la cadera', 'Cadera (nivel)', 'ambas caderas');
+final InfoMetrica _inclinacionBarra =
+    _inclinacionLateral('bar_tilt', 'Inclinación de la barra', 'Barra', 'ambas muñecas (aprox. barra)');
+
+const _desplazamientoCadera = InfoMetrica(
+  clave: 'hip_shift',
+  nombre: 'Cadera desplazada hacia un lado',
+  nombreCorto: 'Cadera (lado)',
+  unidad: '',
+  tipo: TipoMetrica.bipolar,
+  minimo: 0,
+  maximo: 1,
+  decimales: 2,
+  descripcion: 'Distancia horizontal entre el centro de la cadera y el centro de los pies, '
+      'en anchos de cadera. 0 = cadera centrada sobre los pies.',
+);
+
+const _separacionRodillas = InfoMetrica(
+  clave: 'knee_width_ratio',
+  nombre: 'Separación de rodillas / tobillos',
+  nombreCorto: 'Rodillas/tobillos',
+  unidad: '',
+  tipo: TipoMetrica.bipolar,
+  minimo: 0,
+  maximo: 2,
+  decimales: 2,
+  descripcion: 'Distancia entre rodillas dividida por la distancia entre tobillos. 1 = '
+      'igual de separadas; menos de 1 = rodillas más juntas que los pies.',
+);
+
+// --- Press de banca de perfil (2026-12-16) ------------------------------------
+
+const _anguloCodoPerfil = InfoMetrica(
+  clave: 'elbow_angle',
+  nombre: 'Ángulo de codo (brazo cercano)',
+  nombreCorto: 'Codo',
+  unidad: '°',
+  tipo: TipoMetrica.angulo,
+  minimo: 0,
+  maximo: 180,
+  articulaciones: ['shoulder', 'elbow', 'wrist'],
+  descripcion: 'Ángulo hombro–codo–muñeca del brazo que está del lado de la cámara. '
+      '180° corresponde al brazo extendido.',
+);
+
+const _inclinacionAntebrazo = InfoMetrica(
+  clave: 'forearm_inclination',
+  nombre: 'Inclinación del antebrazo',
+  nombreCorto: 'Antebrazo',
+  unidad: '°',
+  tipo: TipoMetrica.inclinacion,
+  minimo: 0,
+  maximo: 90,
+  articulaciones: ['elbow', 'wrist'],
+  descripcion: 'Inclinación del antebrazo (codo–muñeca) respecto a la vertical. 0° = '
+      'antebrazo vertical. Se mira sobre todo en el punto más bajo.',
+);
+
 /// Variables por fotograma que se muestran para cada ejercicio, en orden. La
 /// primera es la señal de segmentación del contador (`counter.signal`).
-const Map<String, List<InfoMetrica>> metricasPorEjercicio = {
-  'squat': [_anguloRodilla, _anguloCadera, _inclinacionTronco, _profundidad],
-  'deadlift': [_anguloCadera, _anguloRodilla, _inclinacionTronco, _hombroBarra],
-  'bench_press': [_anguloCodo, _anguloCodoIzq, _anguloCodoDer, _simetria, _codoHombro],
+/// Clave: el ejercicio (vista predeterminada) o `ejercicio:vista`.
+final Map<String, List<InfoMetrica>> metricasPorEjercicio = {
+  'squat': const [_anguloRodilla, _anguloCadera, _inclinacionTronco, _profundidad],
+  'deadlift': const [_anguloCadera, _anguloRodilla, _inclinacionTronco, _hombroBarra],
+  'bench_press': const [_anguloCodo, _anguloCodoIzq, _anguloCodoDer, _simetria, _codoHombro],
+  'squat:frontal': [
+    _alturaCadera, _rodillaFrontalIzq, _rodillaFrontalDer, _inclinacionHombros, //
+    _rodillaAdentro, _desplazamientoCadera,
+  ],
+  'deadlift:frontal': [
+    _alturaCadera, _rodillaFrontalIzq, _rodillaFrontalDer, _inclinacionBarra, //
+    _rodillaAdentro, _desplazamientoCadera,
+  ],
+  'bench_press:lateral': const [_anguloCodoPerfil, _inclinacionAntebrazo, _codoHombro],
 };
 
-List<InfoMetrica> metricasDe(String ejercicio) => metricasPorEjercicio[ejercicio] ?? const [];
+/// Clave del catálogo para un ejercicio y una vista (null = predeterminada).
+String claveCatalogo(String ejercicio, [String? vista]) =>
+    vista == null || vista == vistaPredeterminada[ejercicio] ? ejercicio : '$ejercicio:$vista';
 
-InfoMetrica? infoMetrica(String ejercicio, String clave) {
-  for (final m in metricasDe(ejercicio)) {
+List<InfoMetrica> metricasDe(String ejercicio, [String? vista]) =>
+    metricasPorEjercicio[claveCatalogo(ejercicio, vista)] ?? metricasPorEjercicio[ejercicio] ?? const [];
+
+InfoMetrica? infoMetrica(String ejercicio, String clave, [String? vista]) {
+  for (final m in metricasDe(ejercicio, vista)) {
     if (m.clave == clave) return m;
   }
   return null;
@@ -331,6 +481,21 @@ final Map<String, InfoMetrica> caracteristicas = {
       'Mayor descenso de la barra (aprox. hombro o muñeca) mientras debía subir, '
           'en longitudes de segmento corporal. 0 = sin retroceso.'),
   ..._caracteristicasBanca,
+  // Vista frontal y banca de perfil (2026-12-16).
+  'min_hip_height': _derivada(_alturaCadera, 'min_hip_height', 'Altura mínima de la cadera'),
+  'hip_height_at_lockout': _derivada(_alturaCadera, 'hip_height_at_lockout', 'Altura de la cadera en el bloqueo'),
+  'max_knee_valgus': _derivada(_rodillaAdentro, 'max_knee_valgus', 'Máxima desviación de la rodilla hacia dentro'),
+  'min_knee_width_ratio':
+      _derivada(_separacionRodillas, 'min_knee_width_ratio', 'Mínima separación de rodillas / tobillos'),
+  'max_shoulder_tilt': _derivada(_inclinacionHombros, 'max_shoulder_tilt', 'Inclinación máxima de los hombros'),
+  'max_hip_tilt': _derivada(_inclinacionCadera, 'max_hip_tilt', 'Inclinación máxima de la cadera'),
+  'max_bar_tilt': _derivada(_inclinacionBarra, 'max_bar_tilt', 'Inclinación máxima de la barra'),
+  'max_hip_shift': _derivada(_desplazamientoCadera, 'max_hip_shift', 'Máximo desplazamiento lateral de la cadera'),
+  'forearm_inclination_bottom':
+      _derivada(_inclinacionAntebrazo, 'forearm_inclination_bottom', 'Inclinación del antebrazo en el punto bajo'),
+  'bar_horizontal_travel': _desplazamiento('bar_horizontal_travel', 'Recorrido horizontal de la barra',
+      'Barra (horizontal)', 'Diferencia entre la posición más hacia la cabeza y la más hacia los pies de la '
+          'muñeca (aprox. barra) en la repetición, en longitudes de antebrazo. Vista de perfil.'),
 };
 
 // Press de banca: medidas de referencia sin veredicto (pies y cadera).
@@ -382,6 +547,20 @@ const Map<String, String> caracteristicaDeRegla = {
   'bench_feet_flat': 'max_foot_rise',
   'bench_feet_still': 'max_foot_shift',
   'bench_hip_on_bench': 'max_hip_rise',
+  'squat_frontal_knee_valgus': 'max_knee_valgus',
+  'squat_frontal_knee_width': 'min_knee_width_ratio',
+  'squat_frontal_shoulder_tilt': 'max_shoulder_tilt',
+  'squat_frontal_hip_tilt': 'max_hip_tilt',
+  'squat_frontal_hip_shift': 'max_hip_shift',
+  'squat_frontal_depth': 'max_depth_offset',
+  'deadlift_frontal_knee_valgus': 'max_knee_valgus',
+  'deadlift_frontal_knee_width': 'min_knee_width_ratio',
+  'deadlift_frontal_bar_tilt': 'max_bar_tilt',
+  'deadlift_frontal_shoulder_tilt': 'max_shoulder_tilt',
+  'deadlift_frontal_hip_shift': 'max_hip_shift',
+  'deadlift_frontal_no_downward_movement': 'ascent_reversal',
+  'bench_lateral_forearm_vertical': 'forearm_inclination_bottom',
+  'bench_lateral_bar_path': 'bar_horizontal_travel',
 };
 
 /// Estados de la máquina del contador, en orden, con su nombre visible.

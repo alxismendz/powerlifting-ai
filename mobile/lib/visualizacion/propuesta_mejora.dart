@@ -14,6 +14,7 @@ library;
 import 'dart:math' as math;
 
 import '../modelos/sesion_registrada.dart';
+import '../red/protocolo.dart';
 import 'catalogo_metricas.dart';
 import 'registro_sesion.dart';
 
@@ -101,6 +102,7 @@ double _dispersion(InfoMetrica info, List<double> v) {
 
 List<Observacion> generarPropuesta({
   required String ejercicio,
+  String? vista,
   required List<RepeticionRegistrada> repeticiones,
   RegistroSesion? registro,
 }) {
@@ -205,7 +207,8 @@ List<Observacion> generarPropuesta({
 
   // 4. Calidad de la toma: si no se ven las articulaciones, no hay medida.
   final reg = registro;
-  final senal = metricasDe(ejercicio).isEmpty ? null : metricasDe(ejercicio).first;
+  final senales = metricasDe(ejercicio, vista);
+  final senal = senales.isEmpty ? null : senales.first;
   if (reg != null && !reg.vacio && senal != null) {
     final cobertura = reg.cobertura(senal.clave);
     if (cobertura < 0.9) {
@@ -213,7 +216,7 @@ List<Observacion> generarPropuesta({
         TipoObservacion.captura,
         'Mejora la toma de video',
         '${senal.nombre} solo se pudo medir en el ${(cobertura * 100).toStringAsFixed(0)} % de los '
-            'fotogramas. Coloca la cámara de lado, a la altura de la cadera, con todo el cuerpo en el encuadre '
+            'fotogramas. Coloca la cámara ${vistaDe(ejercicio, vista) == 'frontal' ? 'de frente' : 'de lado'}, a la altura de la cadera, con todo el cuerpo en el encuadre '
             'y buena luz, para que el análisis sea fiable.',
       ));
     }

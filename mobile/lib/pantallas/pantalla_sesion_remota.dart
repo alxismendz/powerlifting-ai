@@ -28,7 +28,10 @@ class PantallaSesionRemota extends StatefulWidget {
   final AjustesConexion ajustes;
   final String ejercicio;
 
-  const PantallaSesionRemota({super.key, required this.ajustes, required this.ejercicio});
+  /// Vista de la cámara elegida ('lateral' o 'frontal').
+  final String vista;
+
+  const PantallaSesionRemota({super.key, required this.ajustes, required this.ejercicio, required this.vista});
 
   @override
   State<PantallaSesionRemota> createState() => _PantallaSesionRemotaState();
@@ -51,7 +54,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
   /// El panel de medidores se puede ocultar para ver la cámara completa.
   bool _panelVisible = true;
 
-  String get _nombreEjercicio => ejerciciosDisponibles[widget.ejercicio] ?? widget.ejercicio;
+  String get _nombreEjercicio => nombreConVista(widget.ejercicio, widget.vista);
 
   @override
   void initState() {
@@ -82,6 +85,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
     final cliente = ClienteStream(
       ajustes: widget.ajustes,
       ejercicio: widget.ejercicio,
+      vista: widget.vista,
       camara: _direccion == CameraLensDirection.front ? 'front' : 'back',
     );
     cliente.addListener(() {
@@ -189,6 +193,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
     await Navigator.of(context).pushReplacement(MaterialPageRoute(
       builder: (_) => PantallaResultados(
         ejercicio: widget.ejercicio,
+        vista: widget.vista,
         nombreEjercicio: _nombreEjercicio,
         resumen: resumen,
         registro: _registro,
@@ -208,7 +213,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
             tooltip: 'Cómo leer el análisis',
             icon: const Icon(Icons.help_outline),
             onPressed: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => PantallaGuiaMetricas(ejercicioInicial: widget.ejercicio))),
+                .push(MaterialPageRoute(builder: (_) => PantallaGuiaMetricas(ejercicioInicial: widget.ejercicio, vistaInicial: widget.vista))),
           ),
           if (_camaras.length > 1)
             IconButton(tooltip: 'Cambiar cámara', icon: const Icon(Icons.cameraswitch), onPressed: _cambiarCamara),
@@ -256,6 +261,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
         if (r != null && _panelVisible)
           PanelEnVivo(
               ejercicio: widget.ejercicio,
+              vistaElegida: widget.vista,
               resultado: r,
               registro: _registro,
               estadoConteo: cliente?.estadoConteo ?? '',
@@ -311,6 +317,7 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
           CustomPaint(
             painter: PintorAngulos(
               ejercicio: widget.ejercicio,
+              vista: widget.vista,
               puntos: r.puntos,
               metricas: r.metricas,
               espejar: c.description.lensDirection == CameraLensDirection.front,
@@ -326,6 +333,9 @@ class _PantallaSesionRemotaState extends State<PantallaSesionRemota> with Widget
 /// del contador.
 class PanelEnVivo extends StatelessWidget {
   final String ejercicio;
+
+  /// Vista de la cámara elegida ('lateral' o 'frontal'); null = predeterminada.
+  final String? vistaElegida;
   final ResultadoPose resultado;
   final RegistroSesion registro;
 
@@ -341,6 +351,7 @@ class PanelEnVivo extends StatelessWidget {
   const PanelEnVivo(
       {super.key,
       required this.ejercicio,
+      this.vistaElegida,
       required this.resultado,
       required this.registro,
       this.estadoConteo = '',
@@ -350,7 +361,8 @@ class PanelEnVivo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = resultado;
-    final metricas = metricasDe(ejercicio);
+    final metricas = metricasDe(ejercicio, vistaElegida);
+    final aviso = vista == null ? null : avisoVista(ejercicio, vistaDe(ejercicio, vistaElegida), vista!);
     final medidores = metricas.where((m) => m.tipo != TipoMetrica.bipolar).toList();
     final bipolares = metricas.where((m) => m.tipo == TipoMetrica.bipolar).toList();
     final senal = metricas.isEmpty ? null : metricas.first;
@@ -384,13 +396,7 @@ class PanelEnVivo extends StatelessWidget {
           const SizedBox(height: 6),
           _estadosRepeticion(r.estadoRepeticion),
         ],
-        if (ejerciciosVistaLateral.contains(ejercicio) && vista != null && vista!.estado == EstadoVista.noLateral)
-          _aviso(
-              Icons.screen_rotation_alt,
-              'La cámara no parece estar de perfil (r = ${vista!.mediana!.toStringAsFixed(2)} > '
-              '${limiteVistaLateral.toStringAsFixed(2)}, límite provisional). Colócala a un lado de la persona '
-              'para verla de perfil.',
-              colorAdvertencia),
+        if (aviso != null) _aviso(Icons.screen_rotation_alt, aviso, colorAdvertencia),
         const SizedBox(height: 6),
         if (!r.detectado)
           const Padding(

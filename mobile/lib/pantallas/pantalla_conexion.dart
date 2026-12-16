@@ -34,6 +34,10 @@ class PantallaConexion extends StatefulWidget {
 class _PantallaConexionState extends State<PantallaConexion> with WidgetsBindingObserver {
   AjustesConexion? _ajustes;
   String _ejercicio = 'squat';
+
+  /// Vista de la cámara elegida para cada ejercicio (empieza en la de siempre).
+  final Map<String, String> _vistas = Map.of(vistaPredeterminada);
+  String get _vista => vistaDe(_ejercicio, _vistas[_ejercicio]);
   ResultadoConexion? _conexion;
   bool _ocupado = false;
   Timer? _vigilante;
@@ -155,7 +159,7 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
     if (!await _prepararCuenta() || !mounted) return;
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) =>
-          PantallaSesionRemota(ajustes: _ajustes!, ejercicio: _ejercicio),
+          PantallaSesionRemota(ajustes: _ajustes!, ejercicio: _ejercicio, vista: _vista),
     ));
   }
 
@@ -291,6 +295,29 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
                     );
                   }).toList(),
                 ),
+                const SizedBox(height: 22),
+                _encabezadoSeccion(
+                  'Vista de la cámara',
+                  'De perfil o de frente: cada vista mide ángulos distintos.',
+                ),
+                const SizedBox(height: 12),
+                SegmentedButton<String>(
+                  segments: [
+                    for (final v in vistasDisponibles.entries)
+                      ButtonSegment(
+                        value: v.key,
+                        label: Text(v.value),
+                        icon: Icon(v.key == 'lateral' ? Icons.switch_left : Icons.person_outline),
+                      ),
+                  ],
+                  selected: {_vista},
+                  onSelectionChanged: (s) => setState(() => _vistas[_ejercicio] = s.first),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _textoVista(_ejercicio, _vista),
+                  style: const TextStyle(fontSize: 12.5, color: textoSecundario),
+                ),
                 const SizedBox(height: 24),
                 FilledButton.icon(
                   onPressed: _servidorListo && !_ocupado ? _iniciar : null,
@@ -335,7 +362,7 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(
                         builder: (_) =>
-                            PantallaGuiaMetricas(ejercicioInicial: _ejercicio)),
+                            PantallaGuiaMetricas(ejercicioInicial: _ejercicio, vistaInicial: _vista)),
                   ),
                   icon: const Icon(Icons.help_outline),
                   label: const Text('Cómo leer el análisis'),
@@ -555,3 +582,21 @@ class _PantallaConexionState extends State<PantallaConexion> with WidgetsBinding
     await _conectar();
   }
 }
+
+/// Qué mide cada vista, para mostrarlo bajo el selector.
+String _textoVista(String ejercicio, String vista) {
+  final predeterminada = vista == vistaPredeterminada[ejercicio];
+  final texto = switch ((ejercicio, vista)) {
+    ('squat', 'lateral') => 'Rodilla, cadera, tronco y profundidad. Reglas en borrador.',
+    ('deadlift', 'lateral') => 'Cadera, rodilla, tronco, hombros y espalda. Reglas en borrador.',
+    ('bench_press', 'frontal') => 'Ambos codos, simetría y profundidad. Reglas en borrador.',
+    ('squat', 'frontal') || ('deadlift', 'frontal') =>
+      'Rodillas hacia dentro, nivel de hombros${ejercicio == 'deadlift' ? ', barra' : ''} y cadera. '
+          'Experimental: solo mide, todavía no juzga.',
+    ('bench_press', 'lateral') =>
+      'Codo y antebrazo del lado de la cámara y trayectoria de la barra. Experimental.',
+    _ => '',
+  };
+  return predeterminada ? texto : 'Nueva. $texto';
+}
+
